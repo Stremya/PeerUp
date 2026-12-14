@@ -2,9 +2,9 @@
 
 > **Учись эффективнее вместе.** Десктопное приложение для поиска идеального напарника по предмету, учебным целям и свободному графику вместо хаотичного поиска в общих чатах.
 
-![.NET](https://shields.io)
-![Avalonia UI](https://shields.io)
-![EF Core](https://shields.io)
+<img src="https://shields.io" alt=".NET 10" />
+<img src="https://shields.io" alt="Avalonia UI" />
+<img src="https://shields.io" alt="EF Core" />
 
 ---
 
