@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace PerrUp.ViewModels;
+namespace PeerUp.ViewModels;
 
 public abstract class ViewModelBase : ObservableObject
 {
