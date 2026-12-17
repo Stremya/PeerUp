@@ -1,6 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>PerrUp</RootNamespace>
+    <RootNamespace>PeerUp</RootNamespace>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -8,12 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
-    <Folder Include="Data\" />
-    <Folder Include="Core\" />
-    <Folder Include="Services\" />
-    <Folder Include="Interfaces\" />
   </ItemGroup>
 
   <ItemGroup>

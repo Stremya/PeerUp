@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace PerrUp.ViewModels;
+namespace PeerUp.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
