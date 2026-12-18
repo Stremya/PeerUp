@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using PeerUp.Interfaces;
 using System.Diagnostics;
+using PeerUp.Services;
 
 
 namespace PeerUp.Services.Network
@@ -15,11 +16,13 @@ namespace PeerUp.Services.Network
     public class ExternalApiClient : IExternalApiClient
     {
         private readonly HttpClient _httpClient;
+        private readonly FileLogger _logger;
 
         // конструктор принимает HttpClient
-        public ExternalApiClient(HttpClient? httpClient = null)
+        public ExternalApiClient(HttpClient? httpClient = null, FileLogger? logger = null)
         {
             _httpClient = httpClient ?? new HttpClient();
+            _logger = logger ?? new FileLogger();
 
             // API hh.ru требует обязательный заголовок User-Agent, иначе вернет ошибку 403
             if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
@@ -54,12 +57,20 @@ namespace PeerUp.Services.Network
                             .Select(i => i.Text!));
                     }
                 }
+                else
+                {
+                    // записываем код ошибки в лог-файл, если сервер вернул не 200 OK
+                    _logger.Log($"[ExternalApiClient] Сервер hh.ru вернул ошибку: {(int)response.StatusCode} {response.ReasonPhrase}");
+                }
             }
             catch (Exception ex)
             {
                 // вывод ошибки, чтобы видеть причину сбоя API
+                // выводит ошибку в консоль, окно отладки и записывает в .log через FileLogger
+                string errorMessage = $"[ExternalApiClient] Ошибка API: {ex.Message}";
                 Console.WriteLine($"[ExternalApiClient] Ошибка API: {ex.Message}");
                 Debug.WriteLine($"[ExternalApiClient] Ошибка API: {ex.Message}");
+                _logger.Log(errorMessage);
             }
 
 
