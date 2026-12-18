@@ -10,5 +10,9 @@ namespace PeerUp.Models
         public int SubjectId { get; set; } // id предмета (внешний ключ)
         public int GoalId { get; set; } // id целей обучения (внешний ключ)
         public int Level { get; set; } // уровень знаний студента по предмету
+
+        public Profile? Profile { get; set; }
+        public Subject? Subject { get; set; }
+        public StudyGoal? StudyGoal { get; set; }
     }
 }
