@@ -18,7 +18,7 @@ public partial class RegisterViewModel : ViewModelBase
     private bool _hasPasswordError;
     private bool _isBusy;
 
-    // Событие успешной регистрации для открытия мастера профиля
+    // Событие успешной регистрации для открытия мастера профиля (UC-01, шаг 3)
     public event Action<User>? RegistrationSucceeded;
 
     public RegisterViewModel(IAuthService authService)
@@ -62,7 +62,7 @@ public partial class RegisterViewModel : ViewModelBase
         set => SetProperty(ref _errorMessage, value);
     }
 
-    // Флаги для подсветки полей красной рамкой
+    // Флаги для подсветки полей красной рамкой #EF4444 в UI (ERR-01)
     public bool HasEmailError
     {
         get => _hasEmailError;
@@ -81,15 +81,15 @@ public partial class RegisterViewModel : ViewModelBase
         set => SetProperty(ref _isBusy, value);
     }
 
-    public IAsyncRelayCommand RegisterCommand => new AsyncRelayCommand(RegisterAsync);
-
+    // Атрибут генерирует свойство RegisterCommand один раз без пересоздания
+    [RelayCommand]
     private async Task RegisterAsync()
     {
         ErrorMessage = string.Empty;
         HasEmailError = false;
         HasPasswordError = false;
 
-        // Проверка формата email
+        // Проверка формата email (ERR-01)
         if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
         {
             HasEmailError = true;
@@ -97,7 +97,7 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        // Проверка минимальной длины пароля < 6 символов
+        // Проверка минимальной длины пароля < 6 символов (ERR-01)
         if (string.IsNullOrWhiteSpace(Password) || Password.Length < 6)
         {
             HasPasswordError = true;
@@ -105,8 +105,8 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        // Проверка совпадения паролей
-        if (!string.IsNullOrEmpty(ConfirmPassword) && Password != ConfirmPassword)
+        // Проверка, что подтверждение заполнено и совпадает с паролем
+        if (string.IsNullOrWhiteSpace(ConfirmPassword) || Password != ConfirmPassword)
         {
             HasPasswordError = true;
             ErrorMessage = "Пароли не совпадают.";
@@ -126,7 +126,6 @@ public partial class RegisterViewModel : ViewModelBase
                 return;
             }
 
-            // Уведомляем навигатор, что пора открыть мастер заполнения профиля 
             RegistrationSucceeded?.Invoke(createdUser);
         }
         catch (Exception ex)

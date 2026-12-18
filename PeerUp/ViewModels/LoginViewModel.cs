@@ -17,7 +17,7 @@ public partial class LoginViewModel : ViewModelBase
     private bool _hasPasswordError;
     private bool _isBusy;
 
-    // Событие успешного входа для переключения экрана на личный кабинет
+    // Событие успешного входа для переключения экрана на личный кабинет (F-02)
     public event Action<User>? LoginSucceeded;
 
     public LoginViewModel(IAuthService authService)
@@ -31,7 +31,7 @@ public partial class LoginViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _email, value))
-                HasEmailError = false; 
+                HasEmailError = false;
         }
     }
 
@@ -41,7 +41,7 @@ public partial class LoginViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _password, value))
-                HasPasswordError = false; 
+                HasPasswordError = false;
         }
     }
 
@@ -51,7 +51,7 @@ public partial class LoginViewModel : ViewModelBase
         set => SetProperty(ref _errorMessage, value);
     }
 
-    // Флаги для подсветки полей красной рамкой
+    // Флаги для подсветки полей красной рамкой #EF4444 в UI (ERR-01)
     public bool HasEmailError
     {
         get => _hasEmailError;
@@ -70,14 +70,15 @@ public partial class LoginViewModel : ViewModelBase
         set => SetProperty(ref _isBusy, value);
     }
 
-    public IAsyncRelayCommand LoginCommand => new AsyncRelayCommand(LoginAsync);
-
+    // Атрибут генерирует свойство LoginCommand один раз без пересоздания
+    [RelayCommand]
     private async Task LoginAsync()
     {
         ErrorMessage = string.Empty;
         HasEmailError = false;
         HasPasswordError = false;
 
+        // Валидация согласно ERR-01
         if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
         {
             HasEmailError = true;
@@ -106,7 +107,6 @@ public partial class LoginViewModel : ViewModelBase
                 return;
             }
 
-            // Уведомляем навигатор об успешной авторизации
             LoginSucceeded?.Invoke(user);
         }
         catch (Exception ex)
