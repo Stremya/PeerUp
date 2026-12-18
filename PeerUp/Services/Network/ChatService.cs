@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +17,10 @@ namespace PeerUp.Services.Network
         private readonly FileLogger _logger;
 
         // конструктор принимает контекст базы данных и файловый логгер
-        public ChatService(AppDbContext dbContext, FileLogger? logger = null)
+        public ChatService(AppDbContext dbContext, FileLogger logger)
         {
             _dbContext = dbContext;
-            _logger = logger ?? new FileLogger();
+            _logger = logger;
         }
 
         // отправить новое сообщение в чат по конкретной заявке
@@ -49,11 +48,8 @@ namespace PeerUp.Services.Network
             }
             catch (Exception ex)
             {
-                // записываю ошибку в лог-файл и отладку при сбое сохранения сообщения
-                string errorMessage = $"[ChatService] Ошибка при отправке сообщения (RequestId={requestId}, SenderId={senderId}): {ex.Message}";
-                Console.WriteLine(errorMessage);
-                Debug.WriteLine(errorMessage);
-                _logger.Log(errorMessage);
+                // записываю ошибку в лог-файл при сбое сохранения сообщения
+                _logger.Log($"[ChatService] Ошибка при отправке сообщения (RequestId={requestId}, SenderId={senderId}): {ex.Message}");
                 throw;
             }
         }
@@ -71,11 +67,8 @@ namespace PeerUp.Services.Network
             }
             catch (Exception ex)
             {
-                // логирую ошибку и возвращаем пустой список, чтобы интерфейс чата не упал
-                string errorMessage = $"[ChatService] Ошибка при загрузке сообщений (RequestId={requestId}): {ex.Message}";
-                Console.WriteLine(errorMessage);
-                Debug.WriteLine(errorMessage);
-                _logger.Log(errorMessage);
+                // записываем ошибку в лог-файл и возвращаем пустой список, чтобы интерфейс чата не упал
+                _logger.Log($"[ChatService] Ошибка при загрузке сообщений (RequestId={requestId}): {ex.Message}");
                 return new List<ChatMessage>();
             }
         }
