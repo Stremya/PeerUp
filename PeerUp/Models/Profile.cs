@@ -10,7 +10,7 @@ namespace PeerUp.Models
         public int UserId { get; set; } // id пользователя (внешний ключ)
         public string FullName { get; set; } = string.Empty; // имя отображаемое в профиле
         public string University { get; set; } = string.Empty; // учебное заведение
-        public string Bio {  get; set; } = string.Empty; // описание профиля
+        public string? Bio {  get; set; } // описание профиля
         public int TimeZoneOffset { get; set; } // часовой пояс
 
         public User? User { get; set; } // владелец профиля 

@@ -21,5 +21,6 @@ namespace PeerUp.Models
         public DateTime CreatedAt { get; set; } // когда создана заявка
 
         public List<ChatMessage> Messages { get; set; } = new();
+        public ICollection<ChatMessage>? ChatMessages { get; set; }
     }
 }
