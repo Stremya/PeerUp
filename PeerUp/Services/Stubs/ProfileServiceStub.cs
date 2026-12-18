@@ -22,5 +22,11 @@ namespace PeerUp.Services.Stubs
 
         // заглушка реализации сохранения профиля 
         public Task SaveProfileAsync(Profile profile) => Task.CompletedTask;
+
+        public Task<List<Subject>> GetSubjectAsync()
+            => Task.FromResult(new List<Subject>());
+
+        public Task<List<StudyGoal>> GetStudyGoalAsync()
+            => Task.FromResult(new List<StudyGoal>());
     }
 }
