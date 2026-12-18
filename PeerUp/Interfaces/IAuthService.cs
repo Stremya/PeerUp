@@ -4,7 +4,7 @@ using PeerUp.Models;
 
 namespace PeerUp.Interfaces
 {
-    // интерфейс окна аутентификации
+    // контракт авторизации
     public interface IAuthService
     {
         // регистрация

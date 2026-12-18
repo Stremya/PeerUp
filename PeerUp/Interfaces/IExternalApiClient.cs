@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace PeerUp.Interfaces
 {
-    // интерфейс класса, который ходит на внешний червер и возвращает реальный список учебных заведений
+    // контракт внешнего API: тянет список учебных заведений с сервера
     public interface IExternalApiClient
     {
         // вернуть список учебных заведений
