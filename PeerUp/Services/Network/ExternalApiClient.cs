@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using PeerUp.Interfaces;
+using System.Diagnostics;
+
 
 namespace PeerUp.Services.Network
 {
@@ -53,10 +55,13 @@ namespace PeerUp.Services.Network
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // если интернета нет или сервер не ответил, то ошибка не роняет приложение, используется резервный список
+                // вывод ошибки, чтобы видеть причину сбоя API
+                Console.WriteLine($"[ExternalApiClient] Ошибка API: {ex.Message}");
+                Debug.WriteLine($"[ExternalApiClient] Ошибка API: {ex.Message}");
             }
+
 
             // объединяю полученные данные с базовым списком и убираю дубликаты
             resultList.AddRange(GetFallbackUniversities());
