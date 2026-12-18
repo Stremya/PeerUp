@@ -1,6 +1,6 @@
 ﻿using Avalonia.Controls;
 
-namespace PerrUp.Views;
+namespace PeerUp.Views;
 
 public partial class MainWindow : Window
 {

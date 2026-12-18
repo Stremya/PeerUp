@@ -4,7 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using PeerUp.ViewModels;
-using PerrUp.Views;
+using PeerUp.Views;
 using PeerUp.Interfaces;
 using PeerUp.Services.Stubs;
 
