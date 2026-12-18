@@ -7,8 +7,10 @@ using PeerUp.Data;
 using PeerUp.Interfaces;
 using PeerUp.Services.Stubs;
 using PeerUp.ViewModels;
-using PerrUp.Views;
+using PeerUp.Views;
+using PeerUp.Services.Network;
 using System;
+using PeerUp.Services;
 
 namespace PeerUp;
 
@@ -27,6 +29,9 @@ public partial class App : Application
         var services = new ServiceCollection();
         services.AddSingleton<IAuthService, AuthServiceStub>();
         services.AddSingleton<IProfileService, ProfileServiceStub>();
+        services.AddSingleton<IExternalApiClient, ExternalApiClient>();
+
+        services.AddSingleton<FileLogger>();
 
         Provider = services.BuildServiceProvider();
 
