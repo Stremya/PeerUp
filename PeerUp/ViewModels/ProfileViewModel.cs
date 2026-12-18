@@ -17,7 +17,7 @@ public partial class ProfileViewModel : ViewModelBase
     private string _fullName = string.Empty;
     private string _university = string.Empty;
     private string _bio = string.Empty;
-    private int _timeZoneOffset = 9; 
+    private int _timeZoneOffset = 9;
 
     // Поля для добавления нового предмета и цели обучения
     private Subject? _selectedSubject;
@@ -36,7 +36,7 @@ public partial class ProfileViewModel : ViewModelBase
     private bool _hasUniversityError;
     private bool _isBusy;
 
-    // Событие после успешного сохранения анкеты
+    // Событие после успешного сохранения анкеты 
     public event Action<Profile>? ProfileSaved;
 
     // Внедряем сервис профиля через конструктор
@@ -82,7 +82,7 @@ public partial class ProfileViewModel : ViewModelBase
     public ObservableCollection<ProfileSubject> ProfileSubjects { get; } = new();
     public ObservableCollection<AvailabilitySlot> AvailabilitySlots { get; } = new();
 
-    // Справочники доступных предметов и целей (заполняются извне или при загрузке)
+    // Справочники доступных предметов и целей (загружаются из IProfileService)
     public ObservableCollection<Subject> AvailableSubjects { get; } = new();
     public ObservableCollection<StudyGoal> AvailableGoals { get; } = new();
 
@@ -155,7 +155,7 @@ public partial class ProfileViewModel : ViewModelBase
         set => SetProperty(ref _isBusy, value);
     }
 
-    // Загрузка существующего профиля пользователя по его UserId
+    // Загрузка справочников и существующего профиля пользователя по его UserId
     public async Task LoadProfileAsync(int userId)
     {
         _userId = userId;
@@ -166,10 +166,26 @@ public partial class ProfileViewModel : ViewModelBase
         {
             IsBusy = true;
 
+            // 1. Загружаем справочники предметов и целей для выпадающих списков
+            var subjects = await _profileService.GetSubjectAsync();
+            AvailableSubjects.Clear();
+            foreach (var subject in subjects)
+            {
+                AvailableSubjects.Add(subject);
+            }
+
+            var goals = await _profileService.GetStudyGoalAsync();
+            AvailableGoals.Clear();
+            foreach (var goal in goals)
+            {
+                AvailableGoals.Add(goal);
+            }
+
+            // 2. Загружаем сам профиль пользователя
             Profile? profile = await _profileService.GetProfileAsync(userId);
             if (profile == null)
             {
-                // Если анкета ещё не создана — оставляем поля пустыми для первичного заполнения
+                // Если анкета ещё не создана — оставляем поля пустыми для первичного заполнения 
                 _profileId = 0;
                 return;
             }
