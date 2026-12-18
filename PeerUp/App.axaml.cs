@@ -30,7 +30,7 @@ public partial class App : Application
         services.AddSingleton<IAuthService, AuthServiceStub>();
         services.AddSingleton<IProfileService, ProfileServiceStub>();
         services.AddSingleton<IExternalApiClient, ExternalApiClient>();
-
+        services.AddSingleton<IChatService, ChatServiceStub>();
         services.AddSingleton<FileLogger>();
 
         Provider = services.BuildServiceProvider();
