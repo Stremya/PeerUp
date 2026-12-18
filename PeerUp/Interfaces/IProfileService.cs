@@ -11,7 +11,14 @@ namespace PeerUp.Interfaces
     {
         // получение профиля по id пользователя
         Task<Profile?> GetProfileAsync(int userId);
+
         // сохранение профиля
         Task SaveProfileAsync(Profile profile);
+
+        // учебные предметы в профиле
+        Task<List<Subject>> GetSubjectAsync();
+
+        // цели обучения в профиле
+        Task<List<StudyGoal>> GetStudyGoalAsync();
     }
 }
