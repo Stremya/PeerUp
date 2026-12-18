@@ -13,7 +13,7 @@ namespace PeerUp;
 
 public partial class App : Application
 {
-    public static IServiceProvider Provider { get; private set; }
+    public static IServiceProvider? Provider { get; private set; }
 
     public override void Initialize()
     {
