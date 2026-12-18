@@ -10,5 +10,7 @@ namespace PeerUp.Models
         public byte DayOfWeek { get; set; } // свободный день недели
         public byte StartHour { get; set; } // начало свободных часов
         public byte EndHour { get; set; } // конец свободных часов
+
+        public Profile? Profile { get; set; }
     }
 }
