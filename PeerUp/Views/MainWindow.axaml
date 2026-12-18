@@ -3,20 +3,326 @@
         xmlns:vm="using:PeerUp.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Class="PerrUp.Views.MainWindow"
+        mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+        x:Class="PeerUp.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="PerrUp">
+        Icon="/Assets/logo.png"
+        Title="PeerUP"
+        Width="1440"
+        Height="900"
+        MinWidth="1120"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgPrimaryBrush}">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+	<Design.DataContext>
+		<vm:MainViewModel />
+	</Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+	<!-- Локальный стиль всплывающего меню профиля -->
+	<Window.Styles>
+		<Style Selector="FlyoutPresenter">
+			<Setter Property="Background" Value="{StaticResource BgSurfaceBrush}" />
+			<Setter Property="BorderBrush" Value="{StaticResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="8" />
+		</Style>
+	</Window.Styles>
 
+	<Grid RowDefinitions="Auto,*,Auto">
+
+		
+		<!-- ВЕРХНЯЯ ПАНЕЛЬ (TOPBAR + FLOATING DOCK) -->
+		<!-- Для Лёши: скрывать шапку на экране AuthView через IsVisible="{Binding IsAuthorizedOrGuest}" -->
+		
+		<Border Grid.Row="0"
+                Background="{StaticResource BgPrimaryBrush}"
+                BorderBrush="{StaticResource BgSurfaceBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="36,14">
+			<Grid ColumnDefinitions="Auto,*,Auto">
+
+				<!-- Логотип -->
+				<StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="12"
+                            VerticalAlignment="Center">
+					<Border Width="36" Height="36" CornerRadius="9" ClipToBounds="True">
+						<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
+					</Border>
+					<TextBlock Text="PeerUP"
+                               FontSize="19"
+                               FontWeight="ExtraBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+				</StackPanel>
+
+				<!-- Центральный Floating Dock -->
+				<Border Grid.Column="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="999"
+                        Padding="5">
+					<StackPanel Orientation="Horizontal" Spacing="4">
+
+						<!-- Для Лёши: Command="{Binding NavigateHomeCommand}", класс active по CurrentTab -->
+						<Button Classes="nav-item active" Content="Главная" />
+
+						<!-- Для Лёши: Command="{Binding NavigateRequestsCommand}", скрывать в гостевом режиме -->
+						<Button Classes="nav-item">
+							<StackPanel Orientation="Horizontal" Spacing="7">
+								<TextBlock Text="Заявки" VerticalAlignment="Center" />
+								<!-- Для Лёши: Text="{Binding PendingRequestsCount}", IsVisible при > 0 -->
+								<Border Background="{StaticResource AccentIndigoBrush}"
+                                        CornerRadius="999"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+									<TextBlock Text="2" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
+								</Border>
+							</StackPanel>
+						</Button>
+
+						<!-- Для Лёши: Command="{Binding NavigateChatCommand}", скрывать в гостевом режиме -->
+						<Button Classes="nav-item">
+							<StackPanel Orientation="Horizontal" Spacing="7">
+								<TextBlock Text="Чат" VerticalAlignment="Center" />
+								<!-- Для Лёши: Text="{Binding UnreadMessagesCount}", IsVisible при > 0 -->
+								<Border Background="{StaticResource BorderDefaultBrush}"
+                                        CornerRadius="999"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+									<TextBlock Text="1" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+								</Border>
+							</StackPanel>
+						</Button>
+
+						<!-- Для Лёши: Command="{Binding NavigateProfileCommand}", скрывать в гостевом режиме -->
+						<Button Classes="nav-item" Content="Профиль" />
+
+						<!-- Разделитель перед вкладками персонала -->
+						<!-- Для Лёши: IsVisible="{Binding IsModeratorOrAdmin}" -->
+						<Border Width="1"
+                                Height="22"
+                                Background="{StaticResource BorderDefaultBrush}"
+                                Margin="4,0"
+                                VerticalAlignment="Center" />
+
+						<!-- Для Лёши: Command="{Binding NavigateModerationCommand}", IsVisible="{Binding IsModeratorOrAdmin}", класс active-mod -->
+						<Button Classes="nav-item" Foreground="#FBBF24">
+							<StackPanel Orientation="Horizontal" Spacing="7">
+								<TextBlock Text="Модерация" VerticalAlignment="Center" />
+								<!-- Для Лёши: Text="{Binding OpenReportsCount}" -->
+								<Border Background="#33F59E0B"
+                                        CornerRadius="999"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+									<TextBlock Text="3" FontSize="11" FontWeight="Bold" Foreground="#FBBF24" />
+								</Border>
+							</StackPanel>
+						</Button>
+
+						<!-- Для Лёши: Command="{Binding NavigateAdminCommand}", IsVisible="{Binding IsAdmin}", класс active-adm -->
+						<Button Classes="nav-item"
+                                Foreground="#F87171"
+                                Content="Админка" />
+					</StackPanel>
+				</Border>
+
+				<!-- Плашка профиля справа + выпадающее меню -->
+				<Button Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="999"
+                        Height="42"
+                        Padding="6,4,14,4">
+					<StackPanel Orientation="Horizontal" Spacing="9">
+						<!-- Аватар с индикатором онлайна -->
+						<Grid Width="30" Height="30">
+							<Border Background="{StaticResource AccentIndigoBrush}" CornerRadius="999">
+								<!-- Для Лёши: Text="{Binding CurrentUserInitials}" -->
+								<TextBlock Text="ДС"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+							</Border>
+							<Border Width="9"
+                                    Height="9"
+                                    CornerRadius="999"
+                                    Background="{StaticResource SuccessGreenBrush}"
+                                    BorderBrush="{StaticResource BgSurfaceBrush}"
+                                    BorderThickness="2"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom" />
+						</Grid>
+
+						<!-- Для Лёши: Text="{Binding CurrentUserFullName}" -->
+						<TextBlock Text="Даниил Смирнов"
+                                   FontSize="13"
+                                   FontWeight="Medium"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+
+						<!-- Бейдж роли (Модер / Админ) -->
+						<!-- Для Лёши: IsVisible="{Binding IsModeratorOrAdmin}", текст и цвет по User.Role -->
+						<Border Background="#29F59E0B"
+                                BorderBrush="#73F59E0B"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="8,2"
+                                VerticalAlignment="Center">
+							<TextBlock Text="Студент"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="#FBBF24" />
+						</Border>
+					</StackPanel>
+
+					<!-- Выпадающее меню профиля (открывается кликом по плашке) -->
+					<Button.Flyout>
+						<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+							<StackPanel Width="252" Spacing="4">
+
+								<!-- Шапка меню: имя + email -->
+								<StackPanel Orientation="Horizontal" Spacing="10" Margin="8,6,8,8">
+									<Border Width="34"
+                                            Height="34"
+                                            CornerRadius="999"
+                                            Background="{StaticResource AccentIndigoBrush}">
+										<TextBlock Text="ДС"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+									<StackPanel VerticalAlignment="Center" Spacing="1">
+										<!-- Для Лёши: Text="{Binding CurrentUserFullName}" -->
+										<TextBlock Text="Даниил Смирнов"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" />
+										<!-- Для Лёши: Text="{Binding CurrentUserEmail}" -->
+										<TextBlock Text="d.smirnov@edu.ru"
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource TextMutedBrush}" />
+									</StackPanel>
+								</StackPanel>
+
+								<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+
+								<!-- Переключатель темы -->
+								<Grid ColumnDefinitions="*,Auto" Margin="10,4">
+									<TextBlock Grid.Column="0"
+                                               Text="Тёмная тема"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+									<!-- Для Лёши: IsChecked="{Binding IsDarkTheme}" (менять Application.RequestedThemeVariant) -->
+									<ToggleSwitch Grid.Column="1"
+                                                  IsChecked="True"
+                                                  OnContent=""
+                                                  OffContent=""
+                                                  MinWidth="0"
+                                                  Padding="0" />
+								</Grid>
+
+								<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+
+								<!-- Кнопка выхода -->
+								<!-- Для Лёши: Command="{Binding LogoutCommand}" -->
+								<Button Background="#14EF4444"
+                                        Foreground="#F87171"
+                                        Height="38"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Left"
+                                        Padding="10,0"
+                                        Content="Выйти из аккаунта" />
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+			</Grid>
+		</Border>
+
+		
+		<!-- РАБОЧАЯ ОБЛАСТЬ ЭКРАНОВ -->
+		<!-- Для Лёши: заменить заглушку на Content="{Binding CurrentPage}" (ViewLocator подставит View) -->
+		
+		<ContentControl Grid.Row="1">
+			<Border Classes="card-soft"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Padding="36,28"
+                    MaxWidth="520">
+				<StackPanel Spacing="10" HorizontalAlignment="Center">
+					<TextBlock Classes="h2"
+                               Text="Каркас PeerUP готов"
+                               HorizontalAlignment="Center" />
+					<TextBlock Classes="sub"
+                               Text="Временная заглушка рабочей области. В следующих ветках сюда будут подгружаться экраны Авторизации, Главной, Поиска, Заявок, Чата, Профиля, Модерации и Админки."
+                               TextAlignment="Center" />
+				</StackPanel>
+			</Border>
+		</ContentControl>
+
+		
+		<!-- НИЖНИЙ СТАТУС-БАР  -->
+		
+		<Border Grid.Row="2"
+                Height="36"
+                Background="{StaticResource BgStatusBarBrush}"
+                BorderBrush="{StaticResource BgSurfaceBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="36,0">
+			<Grid ColumnDefinitions="*,Auto">
+
+				<!-- Левая группа: онлайн и счётчики -->
+				<StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            VerticalAlignment="Center">
+					<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+						<Border Width="7" Height="7" CornerRadius="999" Background="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+						<!-- Для Лёши: Text="{Binding OnlineStatusText}" -->
+						<TextBlock Text="Онлайн: 128 студентов"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+					</StackPanel>
+					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
+					<!-- Для Лёши: Text="{Binding StatusSummaryText}" (для модера — открытые жалобы, для админа — статистика БД) -->
+					<TextBlock Text="Активных заявок: 2"
+                               FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}" />
+				</StackPanel>
+
+				<!-- Правая группа: статус БД и версия -->
+				<StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            VerticalAlignment="Center">
+					<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+						<Border Width="7" Height="7" CornerRadius="999" Background="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+						<!-- Для Лёши: Text="{Binding DbConnectionText}" -->
+						<TextBlock Text="SQL Server: Подключено (12 мс)"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+					</StackPanel>
+					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
+					<TextBlock Text="UTC+9 (Чита)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
+					<TextBlock Text="PeerUP v1.0 (.NET 10)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+				</StackPanel>
+			</Grid>
+		</Border>
+	</Grid>
 </Window>
