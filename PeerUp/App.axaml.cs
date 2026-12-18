@@ -8,6 +8,8 @@ namespace PerrUp;
 
 public partial class App : Application
 {
+    public static IServiceProvider? Provider { get; private set; }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
