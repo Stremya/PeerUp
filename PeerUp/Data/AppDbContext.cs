@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PeerUp.Models;
 
-/*
+
 namespace PeerUp.Data
 {
     // контекст базы данных
@@ -24,7 +24,7 @@ namespace PeerUp.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Настройка таблицы User
+            // Настройка таблицы Users
             modelBuilder.Entity<User>(entity =>
             {
                 // Уникальный email
@@ -39,8 +39,8 @@ namespace PeerUp.Data
                 entity.ToTable(t => t.HasCheckConstraint("CK_User_PasswordHashNotEmpty", "[PasswordHash] <> ''"));
             });
 
-            // Настройка таблицы Profile
-            modelBuilder.Entity<Profile>(entity => 
+            // Настройка таблицы Profiles
+            modelBuilder.Entity<Profile>(entity =>
             {
                 // Связь User и Profile один ко одному
                 entity.HasOne(p => p.User) // у профиля один пользователь
@@ -49,12 +49,15 @@ namespace PeerUp.Data
                       .OnDelete(DeleteBehavior.Cascade); // при удалении одного удаляет другой
 
                 // огранчения
-                entity.ToTable(t => t.HasCheckConstraint("CK_Profile_FullNameNotEmpty", "[FullName] <> ''"));
-                entity.ToTable(t => t.HasCheckConstraint("CK_Profile_UniversityNotEmpty", "[University] <> ''"));
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Profile_FullNameNotEmpty", "[FullName] <> ''");
+                    t.HasCheckConstraint("CK_Profile_UniversityNotEmpty", "[University] <> ''");
+                });
             });
 
-            // Настройка таблицы AvailabilitySlot
-            modelBuilder.Entity<AvailabilitySlot>(entity => 
+            // Настройка таблицы AvailabilitySlots
+            modelBuilder.Entity<AvailabilitySlot>(entity =>
             {
                 // связь с Profile
                 entity.HasOne(s => s.Profile)
@@ -62,23 +65,101 @@ namespace PeerUp.Data
                       .HasForeignKey(s => s.ProfileId)
                       .OnDelete(DeleteBehavior.Cascade);
 
-                // конец слота должен быть больше начала
-                entity.ToTable(t => t.HasCheckConstraint("CK_Slot_TimeOrder", "[EndHour] > [StartHour]"));
+                entity.ToTable(t =>
+                {
+                    // конец слота должен быть больше начала
+                    t.HasCheckConstraint("CK_Slot_TimeOrder", "[EndHour] > [StartHour]");
 
-                // слот должен быть в пределе суток
-                entity.ToTable(t => t.HasCheckConstraint("CK_Slot_HoursValid", "[EndHour] <= 23 AND [StartHour] >= 0"));
+                    // слот должен быть в пределе суток
+                    t.HasCheckConstraint("CK_Slot_HoursValid", "[EndHour] <= 23 AND [StartHour] >= 0");
+                });
             });
 
-            modelBuilder.Entity<Subject>(entity => 
+            // Настройка таблицы Subjects
+            modelBuilder.Entity<Subject>(entity =>
             {
                 // уникальное название предмета
                 entity.HasIndex(s => s.Name).IsUnique();
 
+                entity.ToTable(t =>
+                {
+                    // ограничения
+                    t.HasCheckConstraint("CK_Subject_NameNotEmpty", "[Name] <> ''");
+                    t.HasCheckConstraint("CK_Subject_CategoryNotEmpty", "[Category] <> ''");
+                });
+            });
+
+            // Настройка таблицы StudyGoals
+            modelBuilder.Entity<StudyGoal>(entity =>
+            {
+                entity.HasIndex(g => g.Title);
+
                 // ограничения
-                entity.ToTable(t => t.HasCheckConstraint("CK_Profile_NameNotEmpty", "[Name] <> ''"));
-                entity.ToTable(t => t.HasCheckConstraint("CK_Profile_CategoryNotEmpty", "[Category] <> ''"));
+                entity.ToTable(t => t.HasCheckConstraint("CK_StudyGoal_TitleNotEmpty", "[Title] <> ''"));
+            });
+
+            // Настройка таблицы ProfileSubjects
+            modelBuilder.Entity<ProfileSubject>(entity =>
+            {
+                // связь с Profile
+                entity.HasOne(ps => ps.Profile)
+                      .WithMany(ps => ps.ProfileSubjects)
+                      .HasForeignKey(ps => ps.ProfileId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // связь с Subject
+                entity.HasOne(ps => ps.Subject)
+                      .WithMany(ps => ps.ProfileSubjects)
+                      .HasForeignKey(ps => ps.SubjectId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // связь с StudyGoal
+                entity.HasOne(ps => ps.StudyGoal)
+                      .WithMany(ps => ps.ProfileSubjects)
+                      .HasForeignKey(ps => ps.GoalId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t => t.HasCheckConstraint("CK_PS_LevelRange", "[Level] >= 1 AND [Level] <= 5"));
+
+                entity.HasIndex(ps => new { ps.ProfileId, ps.SubjectId, ps.GoalId }).IsUnique();
+            });
+
+            // Настройка таблицы BuddyRequests
+            modelBuilder.Entity<BuddyRequest>(entity =>
+            {
+                entity.HasIndex(r => r.SenderId);
+                entity.HasIndex(r => r.ReceiverId);
+
+                // дефолтные значения
+                entity.Property(r => r.Status).HasDefaultValue(RequestStatus.Pending);
+                entity.Property(r => r.CreatedAt).HasDefaultValueSql("GETDATE()");
+            });
+
+            // Настройка таблицы ChatMessages
+            modelBuilder.Entity<ChatMessage>(entity =>
+            {
+                // связь с Request
+                entity.HasOne(m => m.Request)
+                      .WithMany(m => m.ChatMessages)
+                      .HasForeignKey(m => m.RequestId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(m => m.SendAt).HasDefaultValueSql("GETDATE()");
+
+                entity.ToTable(t => t.HasCheckConstraint("CK_ChatMessages_ContentNotEmpty", "[Content] <> ''"));
+            });
+
+            // Настройка таблицы Complaints
+            modelBuilder.Entity<Complaint>(entity =>
+            {
+                entity.HasIndex(c => c.ReporterId);
+                entity.HasIndex(c => c.ReportedUserId);
+
+                entity.Property(c => c.Status).HasDefaultValue(ComplaintStatus.Pending);
+                entity.Property(c => c.CreatedAt).HasDefaultValueSql("GETDATE()");
+
+                entity.ToTable(t => t.HasCheckConstraint("CK_Complaints_ReasonNotEmpty", "[Reason] <> ''"));
             });
         }
     }
 }
-*/
