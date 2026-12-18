@@ -1,10 +1,15 @@
 ﻿using Avalonia;
+using System;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using PerrUp.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using PeerUp.ViewModels;
 using PerrUp.Views;
+using PeerUp.Interfaces;
+using PeerUp.Services.Stubs;
 
-namespace PerrUp;
+namespace PeerUp;
+
 
 public partial class App : Application
 {
@@ -17,6 +22,11 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAuthService, AuthServiceStub>();
+        services.AddSingleton<IProfileService, ProfileServiceStub>();
+        Provider = services.BuildServiceProvider();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
