@@ -1,10 +1,334 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
+using PeerUp.Interfaces;
+using PeerUp.Models;
 
-namespace PeerUp.ViewModels
+namespace PeerUp.ViewModels;
+
+public partial class ProfileViewModel : ViewModelBase
 {
-    internal class ProfileViewModel
+    private readonly IProfileService _profileService;
+
+    private int _profileId;
+    private int _userId;
+    private string _fullName = string.Empty;
+    private string _university = string.Empty;
+    private string _bio = string.Empty;
+    private int _timeZoneOffset = 9; 
+
+    // Поля для добавления нового предмета и цели обучения
+    private Subject? _selectedSubject;
+    private StudyGoal? _selectedStudyGoal;
+    private int _selectedLevel = 1;
+
+    // Поля для добавления нового свободного слота времени
+    private byte _selectedDayOfWeek = 1; 
+    private byte _startHour = 18;
+    private byte _endHour = 20;
+
+    // Статусы, ошибки и индикатор загрузки
+    private string _errorMessage = string.Empty;
+    private string _statusMessage = string.Empty;
+    private bool _hasFullNameError;
+    private bool _hasUniversityError;
+    private bool _isBusy;
+
+    // Событие после успешного сохранения анкеты
+    public event Action<Profile>? ProfileSaved;
+
+    // Внедряем сервис профиля через конструктор
+    public ProfileViewModel(IProfileService profileService)
     {
+        _profileService = profileService;
+    }
+
+    // Основные поля анкеты
+    public string FullName
+    {
+        get => _fullName;
+        set
+        {
+            if (SetProperty(ref _fullName, value))
+                HasFullNameError = false;
+        }
+    }
+
+    public string University
+    {
+        get => _university;
+        set
+        {
+            if (SetProperty(ref _university, value))
+                HasUniversityError = false;
+        }
+    }
+
+    public string Bio
+    {
+        get => _bio;
+        set => SetProperty(ref _bio, value);
+    }
+
+    public int TimeZoneOffset
+    {
+        get => _timeZoneOffset;
+        set => SetProperty(ref _timeZoneOffset, value);
+    }
+
+    // Коллекции выбранных дисциплин и свободных временных слотов студента
+    public ObservableCollection<ProfileSubject> ProfileSubjects { get; } = new();
+    public ObservableCollection<AvailabilitySlot> AvailabilitySlots { get; } = new();
+
+    // Справочники доступных предметов и целей (заполняются извне или при загрузке)
+    public ObservableCollection<Subject> AvailableSubjects { get; } = new();
+    public ObservableCollection<StudyGoal> AvailableGoals { get; } = new();
+
+    // Свойства для формы добавления новой дисциплины
+    public Subject? SelectedSubject
+    {
+        get => _selectedSubject;
+        set => SetProperty(ref _selectedSubject, value);
+    }
+
+    public StudyGoal? SelectedStudyGoal
+    {
+        get => _selectedStudyGoal;
+        set => SetProperty(ref _selectedStudyGoal, value);
+    }
+
+    public int SelectedLevel
+    {
+        get => _selectedLevel;
+        set => SetProperty(ref _selectedLevel, value);
+    }
+
+    // Свойства для формы добавления свободного слота
+    public byte SelectedDayOfWeek
+    {
+        get => _selectedDayOfWeek;
+        set => SetProperty(ref _selectedDayOfWeek, value);
+    }
+
+    public byte StartHour
+    {
+        get => _startHour;
+        set => SetProperty(ref _startHour, value);
+    }
+
+    public byte EndHour
+    {
+        get => _endHour;
+        set => SetProperty(ref _endHour, value);
+    }
+
+    // Сообщения об ошибках, статусе и флаги валидации UI
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        set => SetProperty(ref _errorMessage, value);
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set => SetProperty(ref _statusMessage, value);
+    }
+
+    public bool HasFullNameError
+    {
+        get => _hasFullNameError;
+        set => SetProperty(ref _hasFullNameError, value);
+    }
+
+    public bool HasUniversityError
+    {
+        get => _hasUniversityError;
+        set => SetProperty(ref _hasUniversityError, value);
+    }
+
+    public bool IsBusy
+    {
+        get => _isBusy;
+        set => SetProperty(ref _isBusy, value);
+    }
+
+    // Загрузка существующего профиля пользователя по его UserId
+    public async Task LoadProfileAsync(int userId)
+    {
+        _userId = userId;
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+
+        try
+        {
+            IsBusy = true;
+
+            Profile? profile = await _profileService.GetProfileAsync(userId);
+            if (profile == null)
+            {
+                // Если анкета ещё не создана — оставляем поля пустыми для первичного заполнения
+                _profileId = 0;
+                return;
+            }
+
+            _profileId = profile.Id;
+            FullName = profile.FullName;
+            University = profile.University;
+            Bio = profile.Bio ?? string.Empty;
+            TimeZoneOffset = profile.TimeZoneOffset;
+
+            ProfileSubjects.Clear();
+            foreach (var subject in profile.ProfileSubjects)
+            {
+                ProfileSubjects.Add(subject);
+            }
+
+            AvailabilitySlots.Clear();
+            foreach (var slot in profile.AvailabilitySlots)
+            {
+                AvailabilitySlots.Add(slot);
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Не удалось загрузить профиль: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // Команда добавления изучаемой дисциплины и цели обучения
+    [RelayCommand]
+    private void AddSubject()
+    {
+        ErrorMessage = string.Empty;
+
+        if (SelectedSubject == null || SelectedStudyGoal == null)
+        {
+            ErrorMessage = "Выберите предмет и цель обучения.";
+            return;
+        }
+
+        // Проверяем, чтобы один и тот же предмет с той же целью не дублировался
+        bool alreadyExists = ProfileSubjects.Any(ps =>
+            ps.SubjectId == SelectedSubject.Id && ps.GoalId == SelectedStudyGoal.Id);
+
+        if (alreadyExists)
+        {
+            ErrorMessage = "Эта дисциплина с выбранной целью уже добавлена.";
+            return;
+        }
+
+        ProfileSubjects.Add(new ProfileSubject
+        {
+            ProfileId = _profileId,
+            SubjectId = SelectedSubject.Id,
+            GoalId = SelectedStudyGoal.Id,
+            Level = SelectedLevel,
+            Subject = SelectedSubject,
+            StudyGoal = SelectedStudyGoal
+        });
+    }
+
+    // Команда удаления дисциплины из списка
+    [RelayCommand]
+    private void RemoveSubject(ProfileSubject? item)
+    {
+        if (item != null)
+        {
+            ProfileSubjects.Remove(item);
+        }
+    }
+
+    // Команда добавления свободного временного слота
+    [RelayCommand]
+    private void AddSlot()
+    {
+        ErrorMessage = string.Empty;
+
+        if (StartHour >= EndHour || EndHour > 24)
+        {
+            ErrorMessage = "Время окончания должно быть больше времени начала.";
+            return;
+        }
+
+        AvailabilitySlots.Add(new AvailabilitySlot
+        {
+            ProfileId = _profileId,
+            DayOfWeek = SelectedDayOfWeek,
+            StartHour = StartHour,
+            EndHour = EndHour
+        });
+    }
+
+    // Команда удаления временного слота
+    [RelayCommand]
+    private void RemoveSlot(AvailabilitySlot? slot)
+    {
+        if (slot != null)
+        {
+            AvailabilitySlots.Remove(slot);
+        }
+    }
+
+    // Команда сохранения профиля через интерфейс IProfileService
+    [RelayCommand]
+    private async Task SaveProfileAsync()
+    {
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+        HasFullNameError = false;
+        HasUniversityError = false;
+
+        // Проверка обязательных полей анкеты
+        if (string.IsNullOrWhiteSpace(FullName))
+        {
+            HasFullNameError = true;
+            ErrorMessage = "Укажите отображаемое имя.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(University))
+        {
+            HasUniversityError = true;
+            ErrorMessage = "Укажите учебное заведение.";
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+
+            // Собираем модель Profile для передачи в сервис
+            var profile = new Profile
+            {
+                Id = _profileId,
+                UserId = _userId,
+                FullName = FullName.Trim(),
+                University = University.Trim(),
+                Bio = string.IsNullOrWhiteSpace(Bio) ? null : Bio.Trim(),
+                TimeZoneOffset = TimeZoneOffset,
+                ProfileSubjects = ProfileSubjects.ToList(),
+                AvailabilitySlots = AvailabilitySlots.ToList()
+            };
+
+            await _profileService.SaveProfileAsync(profile);
+
+            StatusMessage = "Профиль успешно сохранён.";
+            ProfileSaved?.Invoke(profile);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Ошибка при сохранении профиля: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }
