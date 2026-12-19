@@ -1,0 +1,130 @@
+﻿using System;
+using System.Security.Cryptography;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using PeerUp.Data;
+using PeerUp.Interfaces;
+using PeerUp.Models;
+
+namespace PeerUp.Services
+{
+    // реализация авторизации через бд
+    public class AuthServiceImpl : IAuthService
+    {
+        private readonly AppDbContext _dbContext;
+        private readonly FileLogger _logger;
+
+        // конструктор
+        public AuthServiceImpl(AppDbContext dbContext, FileLogger logger)
+        {
+            _dbContext = dbContext;
+            _logger = logger;
+        }
+
+        // Регистрация
+        public async Task<User?> RegisterAsync(string email, string password)
+        {
+            try
+            {
+                // проверка не занят ли email
+                bool exists = await _dbContext.Users.AnyAsync(u => u.Email == email);
+                if (exists)
+                {
+                    _logger.Log($"[Auth] Попытка регистрации существующего email: {email}");
+                    return null;
+                }
+
+                // генерация соли для хеширования
+                byte[] salt = GenerateSalt();
+
+                // хеширование пароля
+                byte[] hashBytes = HashPassword(password, salt);
+
+                // создания объекта пользователя
+                var newUser = new User
+                {
+                    Email = email.Trim().ToLower(),
+                    PasswordHash = Convert.ToBase64String(hashBytes),
+                    Salt = Convert.ToBase64String(salt),
+                    CreatedAt = DateTime.Now,
+                    Role = UserRole.Student,
+                    IsBlocked = false
+                };
+
+                // сохранение в бд
+                await _dbContext.Users.AddAsync(newUser);
+                await _dbContext.SaveChangesAsync();
+
+                _logger.Log($"[Auth] Пользователь успешно зарегистрирован: {email}");
+                return newUser;
+            }
+            catch (Exception ex) 
+            {
+                _logger.Log($"[Auth] Ошибка при регистрации ({email}): {ex.Message}");
+                throw;
+            }
+        }
+
+        // вход 
+        public async Task<User?> LoginAsync(string email, string password)
+        {
+            try
+            {
+                // поиск пользователя по email
+                var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == email.Trim().ToLower());
+                if (user == null)
+                {
+                    _logger.Log($"[Auth] Неудачный вход: пользователь не найден ({email})");
+                    return null; // такого пользователя нет
+                }
+
+                // получение соли из базы данных
+                byte[] storedSalt = Convert.FromBase64String(user.Salt ?? "");
+                byte[] storedHashBytes = Convert.FromBase64String(user.PasswordHash);
+
+                // Хеширование введенного пароля той же солью
+                byte[] inputHashBytes = HashPassword(password, storedSalt);
+
+                // сравнение хэшов побайтно
+                if (!storedHashBytes.SequenceEqual(inputHashBytes))
+                {
+                    _logger.Log($"[Auth] Неудачный вход: неверный пароль ({email})");
+                    return null; // пароли не совпадают 
+                }
+
+                _logger.Log($"[Auth] Успешный вход: {email}");
+                return user;
+            } catch (Exception ex)
+            {
+                _logger.Log($"[Auth] Ошибка при входе ({email}): {ex.Message}");
+                throw;
+            }
+        }
+
+        // генерация соли
+        private static byte[] GenerateSalt()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            byte[] salt = new byte[16];
+            rng.GetBytes(salt);
+            return salt;
+        }
+
+        // хеширование пароля с солью
+        private static byte[] HashPassword(string password, byte[] salt)
+        {
+            // объединение пароля и соли в один массив байтов
+            byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
+            byte[] combined = new byte[salt.Length + passwordBytes.Length];
+
+            Buffer.BlockCopy(salt, 0, combined, 0, salt.Length);
+            Buffer.BlockCopy(passwordBytes, 0, combined, salt.Length, passwordBytes.Length);
+
+            // шифрование через SHA256
+            using var sha256 = SHA256.Create();
+            return sha256.ComputeHash(combined);
+        }
+    }
+}

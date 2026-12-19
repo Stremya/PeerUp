@@ -27,7 +27,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IAuthService, AuthServiceStub>();
+        services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddSingleton<IProfileService, ProfileServiceStub>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {

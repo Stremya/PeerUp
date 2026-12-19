@@ -16,6 +16,7 @@ namespace PeerUp.Models
         public int Id { get; set; } // id пользователя
         public string Email { get; set; } = string.Empty; // email пользователя
         public string PasswordHash { get; set; } = string.Empty; // пароль от аккаунта пользователя
+        public string? Salt { get; set; } // соль пароля
         public DateTime CreatedAt { get; set; } // когда создан аккаунт
         public bool IsBlocked { get; set; } // заблокирован ли пользователь
         public UserRole Role { get; set; } // роль 
