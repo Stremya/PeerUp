@@ -41,9 +41,9 @@
                         CornerRadius="10"
                         Padding="4">
 					<Grid ColumnDefinitions="*,*">
-						<!-- Для Лёши: Command="{Binding NavigateToLoginCommand}" -->
 						<Button Grid.Column="0"
                                 Content="Вход"
+                                Command="{Binding NavigateToLoginCommand}"
                                 Height="36"
                                 CornerRadius="7"
                                 Background="Transparent"
@@ -64,7 +64,7 @@
 					</Grid>
 				</Border>
 
-				<!-- Блок ошибки валидации / регистрации (ERR-01) -->
+				<!-- Блок ошибки валидации / регистрации -->
 				<Border Background="#1FEF4444"
                         BorderBrush="#66EF4444"
                         BorderThickness="1"
@@ -86,7 +86,7 @@
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextSecondaryBrush}" />
 						<TextBox Text="{Binding Email}"
-                                 PlaceholderText="student@edu.ru"
+                                 Watermark="student@edu.ru"
                                  Height="42"
                                  Classes.error="{Binding HasEmailError}"
                                  IsEnabled="{Binding !IsBusy}" />
@@ -99,7 +99,7 @@
                                    Foreground="{StaticResource TextSecondaryBrush}" />
 						<TextBox Text="{Binding Password}"
                                  PasswordChar="•"
-                                 PlaceholderText="Минимум 6 символов"
+                                 Watermark="Минимум 6 символов"
                                  Height="42"
                                  Classes.error="{Binding HasPasswordError}"
                                  IsEnabled="{Binding !IsBusy}" />
@@ -112,9 +112,9 @@
                                    Foreground="{StaticResource TextSecondaryBrush}" />
 						<TextBox Text="{Binding ConfirmPassword}"
                                  PasswordChar="•"
-                                 PlaceholderText="Повторите пароль"
+                                 Watermark="Повторите пароль"
                                  Height="42"
-                                 Classes.error="{Binding HasPasswordError}"
+                                 Classes.error="{Binding HasConfirmPasswordError}"
                                  IsEnabled="{Binding !IsBusy}" />
 					</StackPanel>
 				</StackPanel>
