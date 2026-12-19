@@ -29,9 +29,21 @@ public partial class App : Application
         var services = new ServiceCollection();
         services.AddSingleton<IAuthService, AuthServiceStub>();
         services.AddSingleton<IProfileService, ProfileServiceStub>();
-        services.AddSingleton<IExternalApiClient, ExternalApiClient>();
-        services.AddSingleton<IChatService, ChatServiceStub>();
+        services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
+        {
+            // таймаут если все зависнет
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddScoped<IChatService, ChatService>();
+        services.AddSingleton<ICallService, CallServiceStub>();
         services.AddSingleton<FileLogger>();
+        services.AddDbContext<AppDbContext>(options => 
+            options.UseSqlServer("Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True"));
+
+        services.AddTransient<LoginViewModel>();
+        services.AddTransient<RegisterViewModel>();
+        services.AddTransient<ProfileViewModel>();
+        services.AddSingleton<MainViewModel>();
 
         Provider = services.BuildServiceProvider();
 
