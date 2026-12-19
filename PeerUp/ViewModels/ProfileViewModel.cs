@@ -14,6 +14,7 @@ public partial class ProfileViewModel : ViewModelBase
 
     private int _profileId;
     private int _userId;
+    private bool _isOnboardingMode;
     private string _fullName = string.Empty;
     private string _university = string.Empty;
     private string _bio = string.Empty;
@@ -25,7 +26,7 @@ public partial class ProfileViewModel : ViewModelBase
     private int _selectedLevel = 1;
 
     // Поля для добавления нового свободного слота времени
-    private byte _selectedDayOfWeek = 1; 
+    private byte _selectedDayOfWeek = 1;
     private byte _startHour = 18;
     private byte _endHour = 20;
 
@@ -36,14 +37,36 @@ public partial class ProfileViewModel : ViewModelBase
     private bool _hasUniversityError;
     private bool _isBusy;
 
-    // Событие после успешного сохранения анкеты 
+    // Событие после успешного сохранения анкеты
     public event Action<Profile>? ProfileSaved;
 
-    // Внедряем сервис профиля через конструктор
     public ProfileViewModel(IProfileService profileService)
     {
         _profileService = profileService;
     }
+
+    // Флаг режима первичного заполнения после регистрации (true = мастер, false = редактирование)
+    public bool IsOnboardingMode
+    {
+        get => _isOnboardingMode;
+        set
+        {
+            if (SetProperty(ref _isOnboardingMode, value))
+            {
+                OnPropertyChanged(nameof(ScreenTitle));
+                OnPropertyChanged(nameof(SaveButtonText));
+            }
+        }
+    }
+
+    // Динамические подписи для UI в зависимости от режима
+    public string ScreenTitle => IsOnboardingMode
+        ? "Настройка профиля студента"
+        : "Мой профиль";
+
+    public string SaveButtonText => IsOnboardingMode
+        ? "Завершить и перейти к поиску"
+        : "Сохранить изменения";
 
     // Основные поля анкеты
     public string FullName
@@ -156,9 +179,10 @@ public partial class ProfileViewModel : ViewModelBase
     }
 
     // Загрузка справочников и существующего профиля пользователя по его UserId
-    public async Task LoadProfileAsync(int userId)
+    public async Task LoadProfileAsync(int userId, bool isOnboarding = false)
     {
         _userId = userId;
+        IsOnboardingMode = isOnboarding;
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
 
@@ -185,7 +209,6 @@ public partial class ProfileViewModel : ViewModelBase
             Profile? profile = await _profileService.GetProfileAsync(userId);
             if (profile == null)
             {
-                // Если анкета ещё не создана — оставляем поля пустыми для первичного заполнения 
                 _profileId = 0;
                 return;
             }
@@ -208,9 +231,9 @@ public partial class ProfileViewModel : ViewModelBase
                 AvailabilitySlots.Add(slot);
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Не удалось загрузить профиль: {ex.Message}";
+            ErrorMessage = "Не удалось подключиться к базе данных. Проверьте соединение и повторите попытку.";
         }
         finally
         {
@@ -273,6 +296,18 @@ public partial class ProfileViewModel : ViewModelBase
             return;
         }
 
+        // Проверка на пересечение с уже добавленными слотами в этот же день недели
+        bool hasOverlap = AvailabilitySlots.Any(s =>
+            s.DayOfWeek == SelectedDayOfWeek &&
+            StartHour < s.EndHour &&
+            EndHour > s.StartHour);
+
+        if (hasOverlap)
+        {
+            ErrorMessage = "Этот временной слот пересекается с уже добавленным.";
+            return;
+        }
+
         AvailabilitySlots.Add(new AvailabilitySlot
         {
             ProfileId = _profileId,
@@ -296,6 +331,8 @@ public partial class ProfileViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveProfileAsync()
     {
+        if (IsBusy) return;
+
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
         HasFullNameError = false;
@@ -320,7 +357,6 @@ public partial class ProfileViewModel : ViewModelBase
         {
             IsBusy = true;
 
-            // Собираем модель Profile для передачи в сервис
             var profile = new Profile
             {
                 Id = _profileId,
@@ -332,15 +368,13 @@ public partial class ProfileViewModel : ViewModelBase
                 ProfileSubjects = ProfileSubjects.ToList(),
                 AvailabilitySlots = AvailabilitySlots.ToList()
             };
-
             await _profileService.SaveProfileAsync(profile);
-
             StatusMessage = "Профиль успешно сохранён.";
             ProfileSaved?.Invoke(profile);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Ошибка при сохранении профиля: {ex.Message}";
+            ErrorMessage = "Не удалось подключиться к базе данных. Проверьте соединение и повторите попытку.";
         }
         finally
         {
