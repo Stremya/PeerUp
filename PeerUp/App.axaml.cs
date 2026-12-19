@@ -11,6 +11,7 @@ using PeerUp.Views;
 using PeerUp.Services.Network;
 using System;
 using PeerUp.Services;
+using PeerUp.Core;
 
 namespace PeerUp;
 
@@ -29,6 +30,7 @@ public partial class App : Application
         var services = new ServiceCollection();
         services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddSingleton<IProfileService, ProfileServiceFromDb>();
+        services.AddSingleton<IMatchingEngine, MatchingEngine>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {
             // таймаут если все зависнет
