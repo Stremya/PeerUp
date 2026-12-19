@@ -28,7 +28,7 @@ public partial class App : Application
     {
         var services = new ServiceCollection();
         services.AddScoped<IAuthService, AuthServiceImpl>();
-        services.AddSingleton<IProfileService, ProfileServiceStub>();
+        services.AddSingleton<IProfileService, ProfileServiceFromDb>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {
             // таймаут если все зависнет
