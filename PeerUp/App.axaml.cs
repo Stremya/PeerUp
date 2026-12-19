@@ -31,6 +31,7 @@ public partial class App : Application
         services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddSingleton<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
+        services.AddScoped<ISearchService, SearchServiceFromDb>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {
             // таймаут если все зависнет
@@ -38,6 +39,7 @@ public partial class App : Application
         });
         services.AddScoped<IChatService, ChatService>();
         services.AddSingleton<ICallService, CallServiceStub>();
+        services.AddSingleton<IRequestService, RequestServiceStub>();
         services.AddSingleton<FileLogger>();
         services.AddDbContext<AppDbContext>(options => 
             options.UseSqlServer("Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True"));
