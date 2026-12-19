@@ -203,6 +203,7 @@ namespace PeerUp.Services.Network //TCP-логика
                 if (string.IsNullOrEmpty(response) || !response.StartsWith("ACCEPT:"))
                 {
                     _logger.Log($"[CallService] Звонок отклонен: {response ?? "нет ответа"}");
+                    CloseAndDisposeUdp(localUdp);
                     await HangUpAsync();
                     return;
                 }
@@ -211,6 +212,7 @@ namespace PeerUp.Services.Network //TCP-логика
                     remoteMediaPort is < 1 or > 65535)
                 {
                     _logger.Log("[CallService] Ошибка парсинга порта из ответа ACCEPT.");
+                    CloseAndDisposeUdp(localUdp);
                     await HangUpAsync();
                     return;
                 }
@@ -387,10 +389,16 @@ namespace PeerUp.Services.Network //TCP-логика
                 while (Volatile.Read(ref _disposed) == 0)
                 {
                     TcpClient? client;
-                    lock (_connectionLock) { client = _activeTcpClient; }
+                    bool hasSession;
+                    lock (_connectionLock)
+                    {
+                        client = _activeTcpClient;
+                        hasSession = _hasActiveSession;
+                    }
+
                     if (client == null || client != expectedClient || !client.Connected)
                     {
-                        if (_hasActiveSession)
+                        if (hasSession)
                         {
                             CleanupCallResources(notifyCallEnded: true);
                         }

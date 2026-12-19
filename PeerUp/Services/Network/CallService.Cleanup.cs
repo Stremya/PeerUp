@@ -98,6 +98,7 @@ namespace PeerUp.Services.Network // остановка потоков, закр
                 _videoCapture = null;
             }
 
+            // Строго вне _connectionLock, чтобы в UI/ViewModel не словили дедлок
             callEndedHandler?.Invoke();
         }
     }
