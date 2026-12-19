@@ -14,6 +14,7 @@ using PeerUp.Services;
 
 namespace PeerUp;
 
+
 public partial class App : Application
 {
     public static IServiceProvider? Provider { get; private set; }
@@ -26,19 +27,11 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
-
-        // Ваши текущие сервисы без изменений
         services.AddSingleton<IAuthService, AuthServiceStub>();
         services.AddSingleton<IProfileService, ProfileServiceStub>();
         services.AddSingleton<IExternalApiClient, ExternalApiClient>();
         services.AddSingleton<IChatService, ChatServiceStub>();
         services.AddSingleton<FileLogger>();
-
-        // Только то, что нужно для работы MainViewModel(IServiceProvider)
-        services.AddTransient<LoginViewModel>();
-        services.AddTransient<RegisterViewModel>();
-        services.AddTransient<ProfileViewModel>();
-        services.AddSingleton<MainViewModel>();
 
         Provider = services.BuildServiceProvider();
 
@@ -46,7 +39,7 @@ public partial class App : Application
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = Provider.GetRequiredService<MainViewModel>(),
+                DataContext = new MainViewModel(),
             };
         }
 
