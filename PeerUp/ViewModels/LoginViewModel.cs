@@ -17,8 +17,11 @@ public partial class LoginViewModel : ViewModelBase
     private bool _hasPasswordError;
     private bool _isBusy;
 
-    // Событие успешного входа для переключения экрана на личный кабинет (F-02)
+    // Событие успешного входа для переключения экрана на личный кабинет
     public event Action<User>? LoginSucceeded;
+
+    // Событие перехода на экран регистрации 
+    public event Action? NavigateToRegisterRequested;
 
     public LoginViewModel(IAuthService authService)
     {
@@ -51,7 +54,6 @@ public partial class LoginViewModel : ViewModelBase
         set => SetProperty(ref _errorMessage, value);
     }
 
-    // Флаги для подсветки полей красной рамкой #EF4444 в UI (ERR-01)
     public bool HasEmailError
     {
         get => _hasEmailError;
@@ -70,15 +72,23 @@ public partial class LoginViewModel : ViewModelBase
         set => SetProperty(ref _isBusy, value);
     }
 
-    // Атрибут генерирует свойство LoginCommand один раз без пересоздания
+    // Команда перехода на форму регистрации (NavigateToRegisterCommand)
+    [RelayCommand]
+    private void NavigateToRegister()
+    {
+        NavigateToRegisterRequested?.Invoke();
+    }
+
+    // Команда авторизации пользователя (LoginCommand)
     [RelayCommand]
     private async Task LoginAsync()
     {
+        if (IsBusy) return;
+
         ErrorMessage = string.Empty;
         HasEmailError = false;
         HasPasswordError = false;
 
-        // Валидация согласно ERR-01
         if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
         {
             HasEmailError = true;
@@ -103,15 +113,15 @@ public partial class LoginViewModel : ViewModelBase
             {
                 HasEmailError = true;
                 HasPasswordError = true;
-                ErrorMessage = "Неверный логин или пароль";
+                ErrorMessage = "Неверный логин или пароль.";
                 return;
             }
 
             LoginSucceeded?.Invoke(user);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Ошибка при входе: {ex.Message}";
+            ErrorMessage = "Не удалось подключиться к базе данных. Проверьте соединение и повторите попытку.";
         }
         finally
         {

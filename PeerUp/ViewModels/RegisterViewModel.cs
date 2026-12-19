@@ -16,10 +16,14 @@ public partial class RegisterViewModel : ViewModelBase
     private string _errorMessage = string.Empty;
     private bool _hasEmailError;
     private bool _hasPasswordError;
+    private bool _hasConfirmPasswordError;
     private bool _isBusy;
 
-    // Событие успешной регистрации для открытия мастера профиля (UC-01, шаг 3)
+    // Событие успешной регистрации для открытия мастера профиля
     public event Action<User>? RegistrationSucceeded;
+
+    // Событие возврата на экран авторизации
+    public event Action? NavigateToLoginRequested;
 
     public RegisterViewModel(IAuthService authService)
     {
@@ -52,7 +56,7 @@ public partial class RegisterViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _confirmPassword, value))
-                HasPasswordError = false;
+                HasConfirmPasswordError = false;
         }
     }
 
@@ -62,7 +66,6 @@ public partial class RegisterViewModel : ViewModelBase
         set => SetProperty(ref _errorMessage, value);
     }
 
-    // Флаги для подсветки полей красной рамкой #EF4444 в UI (ERR-01)
     public bool HasEmailError
     {
         get => _hasEmailError;
@@ -75,21 +78,37 @@ public partial class RegisterViewModel : ViewModelBase
         set => SetProperty(ref _hasPasswordError, value);
     }
 
+    public bool HasConfirmPasswordError
+    {
+        get => _hasConfirmPasswordError;
+        set => SetProperty(ref _hasConfirmPasswordError, value);
+    }
+
     public bool IsBusy
     {
         get => _isBusy;
         set => SetProperty(ref _isBusy, value);
     }
 
-    // Атрибут генерирует свойство RegisterCommand один раз без пересоздания
+    // Команда возврата на экран входа (NavigateToLoginCommand)
+    [RelayCommand]
+    private void NavigateToLogin()
+    {
+        NavigateToLoginRequested?.Invoke();
+    }
+
+    // Команда регистрации нового студента (RegisterCommand)
     [RelayCommand]
     private async Task RegisterAsync()
     {
+        if (IsBusy) return;
+
         ErrorMessage = string.Empty;
         HasEmailError = false;
         HasPasswordError = false;
+        HasConfirmPasswordError = false;
 
-        // Проверка формата email (ERR-01)
+        // Проверка формата email
         if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
         {
             HasEmailError = true;
@@ -97,7 +116,6 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        // Проверка минимальной длины пароля < 6 символов (ERR-01)
         if (string.IsNullOrWhiteSpace(Password) || Password.Length < 6)
         {
             HasPasswordError = true;
@@ -105,10 +123,10 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        // Проверка, что подтверждение заполнено и совпадает с паролем
+        // Проверка подтверждения пароля
         if (string.IsNullOrWhiteSpace(ConfirmPassword) || Password != ConfirmPassword)
         {
-            HasPasswordError = true;
+            HasConfirmPasswordError = true;
             ErrorMessage = "Пароли не совпадают.";
             return;
         }
@@ -122,15 +140,15 @@ public partial class RegisterViewModel : ViewModelBase
             if (createdUser == null)
             {
                 HasEmailError = true;
-                ErrorMessage = "Пользователь с таким email уже существует";
+                ErrorMessage = "Пользователь с таким email уже существует.";
                 return;
             }
 
             RegistrationSucceeded?.Invoke(createdUser);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Ошибка при регистрации: {ex.Message}";
+            ErrorMessage = "Не удалось подключиться к базе данных. Проверьте соединение и повторите попытку.";
         }
         finally
         {

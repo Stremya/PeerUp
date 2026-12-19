@@ -2,41 +2,43 @@
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    private ViewModelBase? _currentPage;
-    private string _currentTab = "Home";
-    private string _currentUserFullName = "Гость";
-    private string _roleBadgeText = "Гость";
+    private readonly IServiceProvider _serviceProvider;
+    private User? _currentUser;
 
-    public string Greeting { get; } = "Welcome to PeerUP!";
+    private ViewModelBase? _currentPage;
+    private string _currentTab = "Search";
+    private string _currentUserFullName = string.Empty;
+    private string _currentUserEmail = string.Empty;
+    private string _currentUserInitials = string.Empty;
     private bool _isAuthenticated;
-    private bool _isModeratorOrAdmin;
-    private bool _isAdmin;
     private int _pendingRequestsCount;
     private int _unreadMessagesCount;
-    private int _openReportsCount;
     private string _statusSummaryText = "Активных заявок: 0";
     private bool _isDarkTheme = true;
 
-    public MainViewModel()
+    public MainViewModel(IServiceProvider serviceProvider)
     {
-        // По умолчанию открываем вкладку Главная
-        NavigateHome();
+        _serviceProvider = serviceProvider;
+
+        // При запуске приложения открываем экран авторизации (шапка скрыта)
+        ShowLogin();
     }
 
-    // Текущий экран, который подставляется в рабочую область (Content="{Binding CurrentPage}")
+    // Текущий экран, который подставляется в рабочую область
     public ViewModelBase? CurrentPage
     {
         get => _currentPage;
         set => SetProperty(ref _currentPage, value);
     }
 
-    // Имя текущей активной вкладки (Home, Requests, Chat, Profile, Moderation, Admin)
+    // Имя текущей активной вкладки (Search, Requests, Chat, Profile)
     public string CurrentTab
     {
         get => _currentTab;
@@ -44,59 +46,53 @@ public partial class MainViewModel : ViewModelBase
         {
             if (SetProperty(ref _currentTab, value))
             {
-                // Уведомляем интерфейс об изменении активных вкладок для подсветки кнопок
-                OnPropertyChanged(nameof(IsHomeTab));
+                OnPropertyChanged(nameof(IsSearchTab));
                 OnPropertyChanged(nameof(IsRequestsTab));
                 OnPropertyChanged(nameof(IsChatTab));
                 OnPropertyChanged(nameof(IsProfileTab));
-                OnPropertyChanged(nameof(IsModerationTab));
-                OnPropertyChanged(nameof(IsAdminTab));
             }
         }
     }
 
-    // Флаги для привязки классов подсветки (Classes.active / active-mod / active-adm) в XAML
-    public bool IsHomeTab => CurrentTab == "Home";
+    // Флаги подсветки активной вкладки в меню навигации
+    public bool IsSearchTab => CurrentTab == "Search";
     public bool IsRequestsTab => CurrentTab == "Requests";
     public bool IsChatTab => CurrentTab == "Chat";
     public bool IsProfileTab => CurrentTab == "Profile";
-    public bool IsModerationTab => CurrentTab == "Moderation";
-    public bool IsAdminTab => CurrentTab == "Admin";
 
+    // Флаг авторизации и видимости верхней шапки (на экранах входа/регистрации шапка скрыта)
+    public bool IsAuthenticated
+    {
+        get => _isAuthenticated;
+        set
+        {
+            if (SetProperty(ref _isAuthenticated, value))
+                OnPropertyChanged(nameof(IsHeaderVisible));
+        }
+    }
 
-    // Информация о текущем пользователе в шапке
+    public bool IsHeaderVisible => IsAuthenticated;
+
+    // Информация о текущем студенте для шапки и меню профиля
     public string CurrentUserFullName
     {
         get => _currentUserFullName;
         set => SetProperty(ref _currentUserFullName, value);
     }
 
-    public string RoleBadgeText
+    public string CurrentUserEmail
     {
-        get => _roleBadgeText;
-        set => SetProperty(ref _roleBadgeText, value);
+        get => _currentUserEmail;
+        set => SetProperty(ref _currentUserEmail, value);
     }
 
-    // Флаги видимости разделов по ролям и авторизации
-    public bool IsAuthenticated
+    public string CurrentUserInitials
     {
-        get => _isAuthenticated;
-        set => SetProperty(ref _isAuthenticated, value);
+        get => _currentUserInitials;
+        set => SetProperty(ref _currentUserInitials, value);
     }
 
-    public bool IsModeratorOrAdmin
-    {
-        get => _isModeratorOrAdmin;
-        set => SetProperty(ref _isModeratorOrAdmin, value);
-    }
-
-    public bool IsAdmin
-    {
-        get => _isAdmin;
-        set => SetProperty(ref _isAdmin, value);
-    }
-
-    // Счётчики для бейджей в меню
+    // Счётчики для бейджей в верхнем меню
     public int PendingRequestsCount
     {
         get => _pendingRequestsCount;
@@ -121,12 +117,6 @@ public partial class MainViewModel : ViewModelBase
 
     public bool HasUnreadMessages => UnreadMessagesCount > 0;
 
-    public int OpenReportsCount
-    {
-        get => _openReportsCount;
-        set => SetProperty(ref _openReportsCount, value);
-    }
-
     // Текст в нижней строке состояния
     public string StatusSummaryText
     {
@@ -149,12 +139,53 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    // Открытие экрана входа и подписка на его события
+    private void ShowLogin()
+    {
+        var loginVm = _serviceProvider.GetRequiredService<LoginViewModel>();
+        loginVm.NavigateToRegisterRequested += ShowRegister;
+        loginVm.LoginSucceeded += OnLoginSucceeded;
+        CurrentPage = loginVm;
+    }
+
+    // Открытие экрана регистрации и подписка на его события
+    private void ShowRegister()
+    {
+        var registerVm = _serviceProvider.GetRequiredService<RegisterViewModel>();
+        registerVm.NavigateToLoginRequested += ShowLogin;
+        registerVm.RegistrationSucceeded += OnRegistrationSucceeded;
+        CurrentPage = registerVm;
+    }
+
+    // Обработка успешного входа
+    private void OnLoginSucceeded(User user)
+    {
+        SetCurrentUser(user);
+
+        // Если профиль ещё не заполнен — открываем мастер настройки, иначе витрину напарников
+        if (user.Profile == null)
+        {
+            OpenProfileScreen(isOnboarding: true);
+        }
+        else
+        {
+            NavigateSearch();
+        }
+    }
+
+    // Обработка успешной регистрации
+    private void OnRegistrationSucceeded(User user)
+    {
+        SetCurrentUser(user);
+        OpenProfileScreen(isOnboarding: true);
+    }
+
     // Команды навигации по кнопкам верхнего меню
     [RelayCommand]
-    private void NavigateHome()
+    private void NavigateSearch()
     {
-        CurrentTab = "Home";
-        // TODO: Подставить HomeViewModel / MatchingViewModel, когда экран будет готов
+        CurrentTab = "Search";
+        // TODO: Подставить SearchViewModel, когда экран будет готов
     }
 
     [RelayCommand]
@@ -174,58 +205,83 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void NavigateProfile()
     {
+        OpenProfileScreen(isOnboarding: false);
+    }
+
+    // Открытие экрана профиля (в режиме мастера или обычного редактирования)
+    private async void OpenProfileScreen(bool isOnboarding)
+    {
+        if (_currentUser == null) return;
+
         CurrentTab = "Profile";
-        // TODO: Подставить ProfileViewModel
+        var profileVm = _serviceProvider.GetRequiredService<ProfileViewModel>();
+
+        profileVm.ProfileSaved += updatedProfile =>
+        {
+            if (_currentUser != null)
+            {
+                _currentUser.Profile = updatedProfile;
+                SetCurrentUser(_currentUser);
+            }
+
+            // После завершения мастера сразу переходим на витрину поиска
+            if (isOnboarding)
+            {
+                NavigateSearch();
+            }
+        };
+
+        CurrentPage = profileVm;
+        await profileVm.LoadProfileAsync(_currentUser.Id, isOnboarding);
     }
 
-    [RelayCommand]
-    private void NavigateModeration()
-    {
-        CurrentTab = "Moderation";
-        // TODO: Подставить ModerationViewModel
-    }
-
-    [RelayCommand]
-    private void NavigateAdmin()
-    {
-        CurrentTab = "Admin";
-        // TODO: Подставить AdminViewModel
-    }
-
+    // Выход из учётной записи
     [RelayCommand]
     private void Logout()
     {
-        // Сбрасываем данные пользователя в гостевой режим
+        _currentUser = null;
         IsAuthenticated = false;
-        IsModeratorOrAdmin = false;
-        IsAdmin = false;
-        CurrentUserFullName = "Гость";
-        RoleBadgeText = "Гость";
+        CurrentUserFullName = string.Empty;
+        CurrentUserEmail = string.Empty;
+        CurrentUserInitials = string.Empty;
         PendingRequestsCount = 0;
         UnreadMessagesCount = 0;
-        CurrentTab = "Home";
-        // TODO: Открыть экран авторизации (LoginViewModel)
+        ShowLogin();
     }
 
-    // Метод для обновления шапки и прав доступа после входа пользователя (принимает модель User)
+    // Обновление данных пользователя в шапке и вычисление инициалов
     public void SetCurrentUser(User user)
     {
+        _currentUser = user;
         IsAuthenticated = true;
+        CurrentUserEmail = user.Email;
 
-        // Если профиль заполнен — берём имя оттуда, иначе подставляем Email
-        CurrentUserFullName = !string.IsNullOrWhiteSpace(user.Profile?.FullName)
+        string displayName = !string.IsNullOrWhiteSpace(user.Profile?.FullName)
             ? user.Profile.FullName
             : user.Email;
 
-        // Проверяем enum UserRole из модели User.cs (Student = 0, Moder = 1, Admin = 2)
-        IsAdmin = user.Role == UserRole.Admin;
-        IsModeratorOrAdmin = user.Role == UserRole.Moder || user.Role == UserRole.Admin;
+        CurrentUserFullName = displayName;
+        CurrentUserInitials = BuildInitials(displayName, user.Email);
+    }
 
-        RoleBadgeText = user.Role switch
+    // Формирование 1–2 заглавных букв инициалов для аватарки в шапке
+    private static string BuildInitials(string fullName, string email)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
         {
-            UserRole.Admin => "Администратор",
-            UserRole.Moder => "Модератор",
-            _ => "Студент"
-        };
+            char first = char.ToUpperInvariant(parts[0][0]);
+            char second = char.ToUpperInvariant(parts[1][0]);
+            return $"{first}{second}";
+        }
+
+        if (parts.Length == 1 && parts[0].Length > 0 && !parts[0].Contains('@'))
+        {
+            return char.ToUpperInvariant(parts[0][0]).ToString();
+        }
+
+        return !string.IsNullOrWhiteSpace(email)
+            ? char.ToUpperInvariant(email[0]).ToString()
+            : "U";
     }
 }

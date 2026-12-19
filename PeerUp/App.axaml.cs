@@ -11,6 +11,7 @@ using PeerUp.Views;
 using PeerUp.Services.Network;
 using System;
 using PeerUp.Services;
+using PeerUp.Core;
 
 namespace PeerUp;
 
@@ -27,8 +28,10 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IAuthService, AuthServiceStub>();
-        services.AddSingleton<IProfileService, ProfileServiceStub>();
+        services.AddScoped<IAuthService, AuthServiceImpl>();
+        services.AddSingleton<IProfileService, ProfileServiceFromDb>();
+        services.AddSingleton<IMatchingEngine, MatchingEngine>();
+        services.AddScoped<ISearchService, SearchServiceFromDb>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {
             // таймаут если все зависнет
@@ -36,6 +39,7 @@ public partial class App : Application
         });
         services.AddScoped<IChatService, ChatService>();
         services.AddSingleton<ICallService, CallServiceStub>();
+        services.AddSingleton<IRequestService, RequestServiceStub>();
         services.AddSingleton<FileLogger>();
         services.AddDbContext<AppDbContext>(options => 
             options.UseSqlServer("Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True"));
@@ -51,7 +55,7 @@ public partial class App : Application
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = Provider.GetRequiredService<MainViewModel>(),
             };
         }
 
