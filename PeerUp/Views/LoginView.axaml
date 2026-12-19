@@ -1,0 +1,158 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PeerUp.ViewModels"
+             x:Class="PeerUp.Views.LoginView"
+             x:DataType="vm:LoginViewModel"
+             Background="{StaticResource BgPrimaryBrush}">
+
+	<Grid>
+		<Border Width="440"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="36,32">
+			<StackPanel Spacing="20">
+
+				<!-- Логотип и заголовок -->
+				<StackPanel Spacing="10" HorizontalAlignment="Center">
+					<StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+						<Border Width="42" Height="42" CornerRadius="11" ClipToBounds="True">
+							<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
+						</Border>
+						<TextBlock Text="PeerUP"
+                                   FontSize="24"
+                                   FontWeight="ExtraBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+					</StackPanel>
+					<TextBlock Text="Войдите, чтобы найти напарников по учёбе"
+                               FontSize="13"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               TextAlignment="Center" />
+				</StackPanel>
+
+				<!-- Переключатель Вход / Регистрация -->
+				<Border Background="{StaticResource BgPrimaryBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="4">
+					<Grid ColumnDefinitions="*,*">
+						<Button Grid.Column="0"
+                                Content="Вход"
+                                Height="36"
+                                CornerRadius="7"
+                                Background="{StaticResource AccentIndigoBrush}"
+                                Foreground="#FFFFFF"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" />
+						<!-- Для Лёши: Command="{Binding NavigateToRegisterCommand}" -->
+						<Button Grid.Column="1"
+                                Content="Регистрация"
+                                Height="36"
+                                CornerRadius="7"
+                                Background="Transparent"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                FontWeight="Medium"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                IsEnabled="{Binding !IsBusy}" />
+					</Grid>
+				</Border>
+
+				<!-- Блок ошибки валидации / авторизации (ERR-01) -->
+				<Border Background="#1FEF4444"
+                        BorderBrush="#66EF4444"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+					<TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="#F87171"
+                               TextWrapping="Wrap" />
+				</Border>
+
+				<!-- Поля ввода -->
+				<StackPanel Spacing="14">
+					<StackPanel Spacing="6">
+						<TextBlock Text="Email"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+						<TextBox Text="{Binding Email}"
+                                 PlaceholderText="student@edu.ru"
+                                 Height="42"
+                                 Classes.error="{Binding HasEmailError}"
+                                 IsEnabled="{Binding !IsBusy}" />
+					</StackPanel>
+
+					<StackPanel Spacing="6">
+						<TextBlock Text="Пароль"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+						<TextBox Text="{Binding Password}"
+                                 PasswordChar="•"
+                                 PlaceholderText="Минимум 6 символов"
+                                 Height="42"
+                                 Classes.error="{Binding HasPasswordError}"
+                                 IsEnabled="{Binding !IsBusy}" />
+					</StackPanel>
+				</StackPanel>
+
+				<!-- Кнопка входа и индикатор загрузки -->
+				<StackPanel Spacing="10">
+					<Button Content="Войти"
+                            Command="{Binding LoginCommand}"
+                            IsEnabled="{Binding !IsBusy}"
+                            IsDefault="True"
+                            Height="44"
+                            CornerRadius="10"
+                            Background="{StaticResource AccentIndigoBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+
+					<ProgressBar IsIndeterminate="True"
+                                 Height="3"
+                                 IsVisible="{Binding IsBusy}" />
+				</StackPanel>
+
+				<!-- Разделитель -->
+				<Grid ColumnDefinitions="*,Auto,*">
+					<Border Grid.Column="0" Height="1" Background="{StaticResource BorderSoftBrush}" VerticalAlignment="Center" />
+					<TextBlock Grid.Column="1"
+                               Text="или"
+                               FontSize="12"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="12,0" />
+					<Border Grid.Column="2" Height="1" Background="{StaticResource BorderSoftBrush}" VerticalAlignment="Center" />
+				</Grid>
+
+				<!-- Гостевой вход -->
+				<!-- Для Лёши: Command="{Binding ContinueAsGuestCommand}" -->
+				<Button Content="Продолжить как гость"
+                        IsEnabled="{Binding !IsBusy}"
+                        Height="42"
+                        CornerRadius="10"
+                        Background="Transparent"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        FontSize="13"
+                        FontWeight="Medium"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
+
+			</StackPanel>
+		</Border>
+	</Grid>
+</UserControl>
