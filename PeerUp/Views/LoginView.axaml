@@ -50,9 +50,9 @@
                                 FontWeight="SemiBold"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" />
-						<!-- Для Лёши: Command="{Binding NavigateToRegisterCommand}" -->
 						<Button Grid.Column="1"
                                 Content="Регистрация"
+                                Command="{Binding NavigateToRegisterCommand}"
                                 Height="36"
                                 CornerRadius="7"
                                 Background="Transparent"
@@ -64,7 +64,7 @@
 					</Grid>
 				</Border>
 
-				<!-- Блок ошибки валидации / авторизации (ERR-01) -->
+				<!-- Блок ошибки валидации / авторизации -->
 				<Border Background="#1FEF4444"
                         BorderBrush="#66EF4444"
                         BorderThickness="1"
@@ -86,7 +86,7 @@
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextSecondaryBrush}" />
 						<TextBox Text="{Binding Email}"
-                                 PlaceholderText="student@edu.ru"
+                                 Watermark="student@edu.ru"
                                  Height="42"
                                  Classes.error="{Binding HasEmailError}"
                                  IsEnabled="{Binding !IsBusy}" />
@@ -99,7 +99,7 @@
                                    Foreground="{StaticResource TextSecondaryBrush}" />
 						<TextBox Text="{Binding Password}"
                                  PasswordChar="•"
-                                 PlaceholderText="Минимум 6 символов"
+                                 Watermark="Минимум 6 символов"
                                  Height="42"
                                  Classes.error="{Binding HasPasswordError}"
                                  IsEnabled="{Binding !IsBusy}" />
@@ -125,32 +125,6 @@
                                  Height="3"
                                  IsVisible="{Binding IsBusy}" />
 				</StackPanel>
-
-				<!-- Разделитель -->
-				<Grid ColumnDefinitions="*,Auto,*">
-					<Border Grid.Column="0" Height="1" Background="{StaticResource BorderSoftBrush}" VerticalAlignment="Center" />
-					<TextBlock Grid.Column="1"
-                               Text="или"
-                               FontSize="12"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               Margin="12,0" />
-					<Border Grid.Column="2" Height="1" Background="{StaticResource BorderSoftBrush}" VerticalAlignment="Center" />
-				</Grid>
-
-				<!-- Гостевой вход -->
-				<!-- Для Лёши: Command="{Binding ContinueAsGuestCommand}" -->
-				<Button Content="Продолжить как гость"
-                        IsEnabled="{Binding !IsBusy}"
-                        Height="42"
-                        CornerRadius="10"
-                        Background="Transparent"
-                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                        BorderThickness="1"
-                        Foreground="{StaticResource TextSecondaryBrush}"
-                        FontSize="13"
-                        FontWeight="Medium"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center" />
 
 			</StackPanel>
 		</Border>
