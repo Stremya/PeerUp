@@ -15,5 +15,7 @@ namespace PeerUp.Services.Stubs
 
         public Task<List<ChatMessage>> GetMessagesAsync(int requestId)
             => Task.FromResult(new List<ChatMessage>());
+
+        public Task MarkAsReadAsync(int requestId, int readerId) => Task.CompletedTask;
     }
 }

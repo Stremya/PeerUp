@@ -11,5 +11,8 @@ namespace PeerUp.Interfaces
         Task SendMessageAsync(int requestId, int senderId, string content);
         // получить историю сообщений
         Task<List<ChatMessage>> GetMessagesAsync(int requestId);
+
+        // Пометить прочитанными все входящие сообщения диалога для указанного читателя
+        Task MarkAsReadAsync(int requestId, int readerId);
     }
 }
