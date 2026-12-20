@@ -24,5 +24,8 @@ namespace PeerUp.Services.Stubs
         public Task StartOutgoingCallAsync(string targetIp, int port) => Task.CompletedTask; // звонок на конкретный адрес
         public Task AcceptIncomingCallAsync() => Task.CompletedTask;// принятие входящего звонка
         public Task HangUpAsync() => Task.CompletedTask; // завершение активного звонка
+
+        public Task<byte[]> GetRemoteVideoFrameBytesAsync()
+            => Task.FromResult(Array.Empty<byte>());
     }
 }

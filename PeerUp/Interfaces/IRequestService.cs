@@ -27,5 +27,8 @@ namespace PeerUp.Interfaces
         // Опционально: Проверить, есть ли уже активная заявка между двумя юзерами
         // Чтобы не спамить кнопкой "Заявка" повторно
         Task<bool> HasActiveRequestAsync(int userA, int userB);
+
+        // Отменить свою исходящую заявку (пока она Pending)
+        Task CancelRequestAsync(int requestId);
     }
 }
