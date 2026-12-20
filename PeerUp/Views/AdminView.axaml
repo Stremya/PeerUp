@@ -1,0 +1,810 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PeerUp.Views.AdminView"
+             Background="{StaticResource BgPrimaryBrush}">
+
+	<!-- TODO: добавить xmlns:vm="using:PeerUp.ViewModels" и x:DataType="vm:AdminViewModel" после появления VM -->
+
+	<ScrollViewer VerticalScrollBarVisibility="Auto">
+		<StackPanel MaxWidth="1180"
+                    Margin="36,24,36,40"
+                    Spacing="20">
+
+			<!-- Заголовок раздела + кнопка обновления -->
+			<Grid ColumnDefinitions="*,Auto">
+				<StackPanel Grid.Column="0" Spacing="6">
+					<TextBlock Text="Панель администратора"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+					<TextBlock Text="Управление аккаунтами, ролями, блокировками и учебными справочниками"
+                               FontSize="13"
+                               Foreground="{StaticResource TextMutedBrush}" />
+				</StackPanel>
+
+				<!-- TODO: Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" -->
+				<Button Grid.Column="1"
+                        Content="Обновить"
+                        Height="38"
+                        Padding="16,0"
+                        CornerRadius="10"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        FontSize="13"
+                        FontWeight="Medium"
+                        VerticalAlignment="Center"
+                        VerticalContentAlignment="Center" />
+			</Grid>
+
+			<!-- Индикатор загрузки -->
+			<!-- TODO: IsVisible="{Binding IsBusy}" -->
+			<ProgressBar IsIndeterminate="True"
+                         Height="3"
+                         IsVisible="False" />
+
+			<!-- Блок ошибки -->
+			<!-- TODO: IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" -->
+			<Border Background="#1FEF4444"
+                    BorderBrush="#66EF4444"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,10"
+                    IsVisible="False">
+				<!-- TODO: Text="{Binding ErrorMessage}" -->
+				<TextBlock Text="Не удалось сохранить изменения."
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="#F87171"
+                           TextWrapping="Wrap" />
+			</Border>
+
+			<!-- Переключатель вкладок (Пользователи / Справочники) -->
+			<Grid ColumnDefinitions="Auto,*">
+				<Border Grid.Column="0"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="4">
+					<StackPanel Orientation="Horizontal" Spacing="4">
+
+						<!-- TODO: Command="{Binding SelectUsersTabCommand}" Classes.active="{Binding IsUsersTab}" -->
+						<Button Height="38"
+                                Padding="16,0"
+                                CornerRadius="9"
+                                Background="{StaticResource AccentIndigoBrush}"
+                                Foreground="#FFFFFF"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                VerticalContentAlignment="Center">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="Пользователи" VerticalAlignment="Center" />
+								<Border Background="#33FFFFFF"
+                                        CornerRadius="999"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+									<!-- TODO: Text="{Binding UsersCount}" -->
+									<TextBlock Text="3"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+							</StackPanel>
+						</Button>
+
+						<!-- TODO: Command="{Binding SelectDictionariesTabCommand}" Classes.active="{Binding IsDictionariesTab}" -->
+						<Button Height="38"
+                                Padding="16,0"
+                                CornerRadius="9"
+                                Background="Transparent"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                FontSize="13"
+                                FontWeight="Medium"
+                                VerticalContentAlignment="Center">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="Справочники" VerticalAlignment="Center" />
+								<Border Background="{StaticResource BorderDefaultBrush}"
+                                        CornerRadius="999"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+									<!-- TODO: Text="{Binding DictionariesCount}" -->
+									<TextBlock Text="8"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+								</Border>
+							</StackPanel>
+						</Button>
+
+					</StackPanel>
+				</Border>
+			</Grid>
+
+			
+			<!-- ВКЛАДКА 1: УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ -->
+			<!-- TODO: IsVisible="{Binding IsUsersTab}" -->
+			
+			<StackPanel Spacing="16">
+
+				<!-- Краткая сводка -->
+				<Grid ColumnDefinitions="*,14,*,14,*">
+					<Border Grid.Column="0"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18,14">
+						<StackPanel Spacing="4">
+							<TextBlock Text="ВСЕГО АККАУНТОВ"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+							<!-- TODO: Text="{Binding TotalUsersCount}" -->
+							<TextBlock Text="42"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+						</StackPanel>
+					</Border>
+
+					<Border Grid.Column="2"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18,14">
+						<StackPanel Spacing="4">
+							<TextBlock Text="МОДЕРАТОРОВ"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+							<!-- TODO: Text="{Binding ModeratorsCount}" -->
+							<TextBlock Text="3"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="#A5B4FC" />
+						</StackPanel>
+					</Border>
+
+					<Border Grid.Column="4"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18,14">
+						<StackPanel Spacing="4">
+							<TextBlock Text="ЗАБЛОКИРОВАНО"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+							<!-- TODO: Text="{Binding BlockedUsersCount}" -->
+							<TextBlock Text="2"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="#F87171" />
+						</StackPanel>
+					</Border>
+				</Grid>
+
+				<!-- Поиск и фильтры по ролям / статусу блокировки -->
+				<Border Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="16">
+					<Grid ColumnDefinitions="*,16,Auto">
+						<!-- TODO: Text="{Binding UserSearchQuery}" -->
+						<TextBox Grid.Column="0"
+                                 PlaceholderText="Поиск по ID, email или имени профиля..."
+                                 Height="38" />
+
+						<WrapPanel Grid.Column="2"
+                                   Orientation="Horizontal"
+                                   VerticalAlignment="Center">
+							<!-- TODO: Command="{Binding FilterUsersCommand}" CommandParameter="All" -->
+							<Button Content="Все"
+                                    Height="34"
+                                    Padding="12,0"
+                                    Margin="0,0,6,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding FilterUsersCommand}" CommandParameter="Student" -->
+							<Button Content="Студенты"
+                                    Height="34"
+                                    Padding="12,0"
+                                    Margin="0,0,6,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                    FontSize="12"
+                                    FontWeight="Medium"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding FilterUsersCommand}" CommandParameter="Moder" -->
+							<Button Content="Модераторы"
+                                    Height="34"
+                                    Padding="12,0"
+                                    Margin="0,0,6,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                    FontSize="12"
+                                    FontWeight="Medium"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding FilterUsersCommand}" CommandParameter="Admin" -->
+							<Button Content="Админы"
+                                    Height="34"
+                                    Padding="12,0"
+                                    Margin="0,0,6,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                    FontSize="12"
+                                    FontWeight="Medium"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding FilterUsersCommand}" CommandParameter="Blocked" -->
+							<Button Content="Заблокированные"
+                                    Height="34"
+                                    Padding="12,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="#F87171"
+                                    FontSize="12"
+                                    FontWeight="Medium"
+                                    VerticalContentAlignment="Center" />
+						</WrapPanel>
+					</Grid>
+				</Border>
+
+				<!-- Список пользователей -->
+				<!-- TODO: заменить StackPanel на ItemsControl с ItemsSource="{Binding FilteredUsers}" -->
+				<StackPanel Spacing="10">
+
+					<!-- Пользователь 1 (Student, активен) -->
+					<Border Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="18,14">
+						<Grid ColumnDefinitions="Auto,*,Auto,Auto">
+							<Border Grid.Column="0"
+                                    Width="44"
+                                    Height="44"
+                                    Margin="0,0,14,0"
+                                    Background="{StaticResource AccentIndigoBrush}"
+                                    CornerRadius="999">
+								<TextBlock Text="МВ"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,16,0">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<TextBlock Text="Мария Волкова"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<TextBlock Text="#15"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Background="#2410B981"
+                                            BorderBrush="#5510B981"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2"
+                                            VerticalAlignment="Center">
+										<TextBlock Text="Активен"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessGreenBrush}" />
+									</Border>
+								</StackPanel>
+
+								<TextBlock Text="m.volkova@zabgu.ru • Регистрация: 12.11.2026"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+
+							<!-- Смена UserRole -->
+							<!-- TODO: SelectedItem="{Binding Role}" + команда/обработка смены роли -->
+							<ComboBox Grid.Column="2"
+                                      Width="140"
+                                      Height="36"
+                                      Margin="0,0,10,0"
+                                      SelectedIndex="0"
+                                      VerticalAlignment="Center">
+								<ComboBoxItem Content="Student" />
+								<ComboBoxItem Content="Moder" />
+								<ComboBoxItem Content="Admin" />
+							</ComboBox>
+
+							<!-- Блокировка / разблокировка (IsBlocked) -->
+							<!-- TODO: Command="{Binding ToggleBlockUserCommand}" CommandParameter="{Binding}" -->
+							<Button Grid.Column="3"
+                                    Content="Заблокировать"
+                                    Height="36"
+                                    Padding="14,0"
+                                    CornerRadius="8"
+                                    Background="#14EF4444"
+                                    Foreground="#F87171"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center"
+                                    VerticalContentAlignment="Center" />
+						</Grid>
+					</Border>
+
+					<!-- Пользователь 2 (Moder, активен) -->
+					<Border Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="18,14">
+						<Grid ColumnDefinitions="Auto,*,Auto,Auto">
+							<Border Grid.Column="0"
+                                    Width="44"
+                                    Height="44"
+                                    Margin="0,0,14,0"
+                                    Background="#0EA5E9"
+                                    CornerRadius="999">
+								<TextBlock Text="АК"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,16,0">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<TextBlock Text="Алексей Кузнецов"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<TextBlock Text="#8"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Background="#2410B981"
+                                            BorderBrush="#5510B981"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2"
+                                            VerticalAlignment="Center">
+										<TextBlock Text="Активен"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessGreenBrush}" />
+									</Border>
+								</StackPanel>
+
+								<TextBlock Text="a.kuznetsov@zabgu.ru • Регистрация: 05.11.2026"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+
+							<ComboBox Grid.Column="2"
+                                      Width="140"
+                                      Height="36"
+                                      Margin="0,0,10,0"
+                                      SelectedIndex="1"
+                                      VerticalAlignment="Center">
+								<ComboBoxItem Content="Student" />
+								<ComboBoxItem Content="Moder" />
+								<ComboBoxItem Content="Admin" />
+							</ComboBox>
+
+							<Button Grid.Column="3"
+                                    Content="Заблокировать"
+                                    Height="36"
+                                    Padding="14,0"
+                                    CornerRadius="8"
+                                    Background="#14EF4444"
+                                    Foreground="#F87171"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center"
+                                    VerticalContentAlignment="Center" />
+						</Grid>
+					</Border>
+
+					<!-- Пользователь 3 (Student, IsBlocked = true) -->
+					<Border Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="#66EF4444"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="18,14">
+						<Grid ColumnDefinitions="Auto,*,Auto,Auto">
+							<Border Grid.Column="0"
+                                    Width="44"
+                                    Height="44"
+                                    Margin="0,0,14,0"
+                                    Background="#64748B"
+                                    CornerRadius="999">
+								<TextBlock Text="ИС"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,16,0">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<TextBlock Text="Иван Соколов"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<TextBlock Text="#42"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Background="#1FEF4444"
+                                            BorderBrush="#66EF4444"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2"
+                                            VerticalAlignment="Center">
+										<TextBlock Text="Заблокирован"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#F87171" />
+									</Border>
+								</StackPanel>
+
+								<TextBlock Text="i.sokolov@zabgu.ru • Регистрация: 01.12.2026"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+
+							<ComboBox Grid.Column="2"
+                                      Width="140"
+                                      Height="36"
+                                      Margin="0,0,10,0"
+                                      SelectedIndex="0"
+                                      VerticalAlignment="Center">
+								<ComboBoxItem Content="Student" />
+								<ComboBoxItem Content="Moder" />
+								<ComboBoxItem Content="Admin" />
+							</ComboBox>
+
+							<Button Grid.Column="3"
+                                    Content="Разблокировать"
+                                    Height="36"
+                                    Padding="14,0"
+                                    CornerRadius="8"
+                                    Background="#2410B981"
+                                    Foreground="{StaticResource SuccessGreenBrush}"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center"
+                                    VerticalContentAlignment="Center" />
+						</Grid>
+					</Border>
+
+				</StackPanel>
+			</StackPanel>
+
+			
+			<!-- ВКЛАДКА 2: СПРАВОЧНИКИ (Subject и StudyGoal) -->
+			<!-- TODO: IsVisible="{Binding IsDictionariesTab}" -->
+			
+			<Grid ColumnDefinitions="*,20,*" IsVisible="False">
+
+				<!-- Справочник предметов (Subject) -->
+				<Border Grid.Column="0"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20">
+					<StackPanel Spacing="14">
+						<StackPanel Spacing="3">
+							<TextBlock Text="Предметы (Subjects)"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+							<TextBlock Text="Список доступных дисциплин в анкете и поиске"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+						</StackPanel>
+
+						<Grid ColumnDefinitions="*,Auto">
+							<!-- TODO: Text="{Binding NewSubjectName}" -->
+							<TextBox Grid.Column="0"
+                                     PlaceholderText="Название нового предмета..."
+                                     Height="38"
+                                     Margin="0,0,10,0" />
+
+							<!-- TODO: Command="{Binding AddSubjectCommand}" -->
+							<Button Grid.Column="1"
+                                    Content="+ Добавить"
+                                    Height="38"
+                                    Padding="16,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+						</Grid>
+
+						<!-- TODO: заменить StackPanel на ItemsControl с ItemsSource="{Binding Subjects}" -->
+						<StackPanel Spacing="8">
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="C# и .NET"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<!-- TODO: Command="{Binding DeleteSubjectCommand}" CommandParameter="{Binding}" -->
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Базы данных (MS SQL)"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Алгоритмы и структуры данных"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="C++"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+				<!-- Справочник целей обучения (StudyGoal) -->
+				<Border Grid.Column="2"
+                        Background="{StaticResource BgSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20">
+					<StackPanel Spacing="14">
+						<StackPanel Spacing="3">
+							<TextBlock Text="Цели обучения (StudyGoals)"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+							<TextBlock Text="Варианты целей, которые студенты выбирают в профиле"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+						</StackPanel>
+
+						<Grid ColumnDefinitions="*,Auto">
+							<!-- TODO: Text="{Binding NewStudyGoalName}" -->
+							<TextBox Grid.Column="0"
+                                     PlaceholderText="Название новой цели..."
+                                     Height="38"
+                                     Margin="0,0,10,0" />
+
+							<!-- TODO: Command="{Binding AddStudyGoalCommand}" -->
+							<Button Grid.Column="1"
+                                    Content="+ Добавить"
+                                    Height="38"
+                                    Padding="16,0"
+                                    CornerRadius="8"
+                                    Background="{StaticResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+						</Grid>
+
+						<!-- TODO: заменить StackPanel на ItemsControl с ItemsSource="{Binding StudyGoals}" -->
+						<StackPanel Spacing="8">
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Подготовка к экзамену / зачёту"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<!-- TODO: Command="{Binding DeleteStudyGoalCommand}" CommandParameter="{Binding}" -->
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Совместная работа над курсовой"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Разбор лабораторных и домашек"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,10">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Подготовка к собеседованию"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+                                            Content="Удалить"
+                                            Height="28"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+							</Border>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+			</Grid>
+
+		</StackPanel>
+	</ScrollViewer>
+</UserControl> 
