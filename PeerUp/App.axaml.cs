@@ -46,6 +46,7 @@ public partial class App : Application
             return new CallService(sp.GetRequiredService<FileLogger>(), listenPort: port);
         });
         services.AddScoped<IRequestService, RequestServiceFromDb>();
+        services.AddSingleton<IEmailService, EmailService>();
         services.AddSingleton<FileLogger>();
         services.AddDbContext<AppDbContext>(options => 
             options.UseSqlServer("Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True"));

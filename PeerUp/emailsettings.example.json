@@ -1,0 +1,11 @@
+{
+  "_comment": "Скопируй этот файл в тот же файл под именем emailsettings.json(создай его) и впиши логин и пароль приложения от почты проекта (саму копию Git игнорирует).",
+  "Smtp": {
+    "Host": "smtp.mail.ru",
+    "Port": 465,
+    "UseSsl": true,
+    "UserName": "peerup@mail.ru",
+    "Password": "ПАРОЛЬ_ПРИЛОЖЕНИЯ_СЮДА",
+    "FromName": "PeerUp"
+  }
+}
