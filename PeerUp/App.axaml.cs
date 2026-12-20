@@ -47,6 +47,9 @@ public partial class App : Application
         services.AddTransient<LoginViewModel>();
         services.AddTransient<RegisterViewModel>();
         services.AddTransient<ProfileViewModel>();
+        services.AddTransient<SearchViewModel>();
+        services.AddTransient<RequestsViewModel>();
+        services.AddTransient<ChatViewModel>();
         services.AddSingleton<MainViewModel>();
 
         Provider = services.BuildServiceProvider();
