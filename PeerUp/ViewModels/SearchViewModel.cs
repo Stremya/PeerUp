@@ -17,6 +17,7 @@ public partial class SearchViewModel : ViewModelBase
     private readonly IRequestService _requestService;
 
     private int _currentUserId;
+    private int _filterVersion;
     private CancellationTokenSource? _filterCts;
 
     [ObservableProperty] private string _searchQuery = string.Empty;
@@ -41,7 +42,13 @@ public partial class SearchViewModel : ViewModelBase
     public ObservableCollection<StudyGoal> Goals { get; } = [];
 
     public int CandidatesCount => Candidates.Count;
+    public bool HasResults => !IsLoading && Candidates.Count > 0;
     public bool IsEmpty => !IsLoading && Candidates.Count == 0 && !IsProfileIncomplete;
+    public string ResultsSummaryText => IsLoading
+        ? "Поиск..."
+        : IsProfileIncomplete
+            ? "Заполните профиль для подбора"
+            : $"Найдено студентов: {Candidates.Count}";
 
     public IReadOnlyList<string> ScheduleFilters { get; } =
     [
@@ -54,7 +61,13 @@ public partial class SearchViewModel : ViewModelBase
     partial void OnSelectedSubjectChanged(Subject? value) => QueueFilterRefresh();
     partial void OnSelectedGoalChanged(StudyGoal? value) => QueueFilterRefresh();
     partial void OnSelectedScheduleFilterChanged(string? value) => QueueFilterRefresh();
-    partial void OnIsLoadingChanged(bool value) => NotifyCollectionStateChanged();
+
+    partial void OnIsLoadingChanged(bool value)
+    {
+        NotifyCollectionStateChanged();
+        SearchCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnIsProfileIncompleteChanged(bool value) => NotifyCollectionStateChanged();
 
     public async Task LoadCandidatesAsync(int currentUserId)
@@ -65,10 +78,9 @@ public partial class SearchViewModel : ViewModelBase
 
         try
         {
-            var items = await _searchService.GetRecommendedCandidatesAsync(currentUserId);
-            var safeItems = items ?? [];
-            IsProfileIncomplete = safeItems.Count == 0;
-            PopulateFilterOptions(safeItems);
+            var items = await _searchService.GetRecommendedCandidatesAsync(currentUserId) ?? [];
+            IsProfileIncomplete = items.Count == 0;
+            PopulateFilterOptions(items);
             await ApplyFiltersCoreAsync(CancellationToken.None);
         }
         catch (Exception)
@@ -83,7 +95,7 @@ public partial class SearchViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanSearch))]
-    private Task SearchAsync() => ApplyFiltersAsync();
+    private Task SearchAsync() => ApplyFiltersCoreAsync(CancellationToken.None);
 
     private bool CanSearch() => _currentUserId != 0 && !IsLoading;
 
@@ -93,10 +105,14 @@ public partial class SearchViewModel : ViewModelBase
     [RelayCommand]
     private async Task ResetFiltersAsync()
     {
+        _filterCts?.Cancel();
+        _filterVersion++;
+
         SearchQuery = string.Empty;
         SelectedSubject = null;
         SelectedGoal = null;
         SelectedScheduleFilter = null;
+
         await ApplyFiltersCoreAsync(CancellationToken.None);
     }
 
@@ -156,16 +172,16 @@ public partial class SearchViewModel : ViewModelBase
 
         _filterCts?.Cancel();
         _filterCts?.Dispose();
-        var cts = new CancellationTokenSource();
-        _filterCts = cts;
+        _filterCts = new CancellationTokenSource();
 
-        _ = ApplyFiltersCoreAsync(cts.Token);
+        _ = ApplyFiltersCoreAsync(_filterCts.Token);
     }
 
     private async Task ApplyFiltersCoreAsync(CancellationToken ct)
     {
         if (_currentUserId == 0) return;
 
+        int version = ++_filterVersion;
         IsLoading = true;
         StatusMessage = null;
 
@@ -177,7 +193,7 @@ public partial class SearchViewModel : ViewModelBase
                 SelectedSubject?.Id,
                 SelectedGoal?.Id);
 
-            if (ct.IsCancellationRequested) return;
+            if (ct.IsCancellationRequested || version != _filterVersion) return;
 
             Candidates.Clear();
             foreach (var candidate in ApplyScheduleFilter(filtered ?? []))
@@ -187,15 +203,16 @@ public partial class SearchViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            // Игнорируем отменённый устаревший запрос при быстрой смене фильтров
+            // Устаревший запрос отменён при новой смене фильтров
         }
         catch (Exception)
         {
-            StatusMessage = "Ошибка при фильтрации списка.";
+            if (version == _filterVersion)
+                StatusMessage = "Ошибка при фильтрации списка.";
         }
         finally
         {
-            if (ReferenceEquals(_filterCts?.Token, ct) || !ct.IsCancellationRequested)
+            if (version == _filterVersion)
                 IsLoading = false;
         }
     }
@@ -243,7 +260,9 @@ public partial class SearchViewModel : ViewModelBase
     private void NotifyCollectionStateChanged()
     {
         OnPropertyChanged(nameof(CandidatesCount));
+        OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(ResultsSummaryText));
     }
 
     private IEnumerable<MatchResult> ApplyScheduleFilter(IEnumerable<MatchResult> source)

@@ -13,9 +13,11 @@ namespace PeerUp.ViewModels;
 public partial class ChatViewModel : ViewModelBase
 {
     public const int MaxMessageLength = 1000;
+    public const int DefaultCallPort = 5000;
 
     private readonly IChatService _chatService;
     private readonly IRequestService _requestService;
+    private readonly ICallService? _callService;
 
     private int _currentUserId;
     private CancellationTokenSource? _loadMessagesCts;
@@ -25,11 +27,34 @@ public partial class ChatViewModel : ViewModelBase
     [ObservableProperty] private bool _isSending;
     [ObservableProperty] private string? _errorMessage;
     [ObservableProperty] private string? _callStatusMessage;
+    [ObservableProperty] private bool _isInCall;
+    [ObservableProperty] private bool _isMicrophoneEnabled = true;
+    [ObservableProperty] private bool _isCameraEnabled;
+    [ObservableProperty] private string? _incomingCallSource;
+    [ObservableProperty] private string _callTargetHost = string.Empty;
+    [ObservableProperty] private int _callTargetPort = DefaultCallPort;
 
     public ChatViewModel(IChatService chatService, IRequestService requestService)
+        : this(chatService, requestService, null)
+    {
+    }
+
+    public ChatViewModel(
+        IChatService chatService,
+        IRequestService requestService,
+        ICallService? callService)
     {
         _chatService = chatService;
         _requestService = requestService;
+        _callService = callService;
+
+        if (_callService != null)
+        {
+            _callService.IncomingCallReceived += OnIncomingCallReceived;
+            _callService.CallEnded += OnCallEnded;
+            _callService.MicrophoneToggled += OnMicrophoneToggled;
+            _isInCall = _callService.IsInCall;
+        }
     }
 
     public ObservableCollection<BuddyRequest> Conversations { get; } = [];
@@ -117,12 +142,14 @@ public partial class ChatViewModel : ViewModelBase
         ErrorMessage = null;
 
         var conversation = SelectedConversation;
-        if (conversation == null) return;
+        if (conversation == null)
+            return;
 
         try
         {
             var history = await _chatService.GetMessagesAsync(conversation.Id);
-            if (cts.IsCancellationRequested) return;
+            if (cts.IsCancellationRequested) 
+                return;
 
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
@@ -138,7 +165,8 @@ public partial class ChatViewModel : ViewModelBase
                 try
                 {
                     await _chatService.MarkAsReadAsync(conversation.Id, _currentUserId);
-                    if (cts.IsCancellationRequested) return;
+                    if (cts.IsCancellationRequested)
+                        return;
 
                     foreach (var msg in Messages)
                     {
@@ -189,7 +217,7 @@ public partial class ChatViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void StartCall()
+    public async Task StartCallAsync()
     {
         if (SelectedConversation == null)
         {
@@ -197,6 +225,106 @@ public partial class ChatViewModel : ViewModelBase
             return;
         }
 
-        CallStatusMessage = "Функция созвона ещё не подключена.";
+        if (_callService == null)
+        {
+            CallStatusMessage = "Сервис звонков не подключён.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CallTargetHost) || CallTargetPort <= 0)
+        {
+            CallStatusMessage = "Не указан адрес или порт собеседника для звонка.";
+            return;
+        }
+
+        try
+        {
+            CallStatusMessage = $"Вызов {CallTargetHost}:{CallTargetPort}...";
+            await _callService.StartOutgoingCallAsync(CallTargetHost.Trim(), CallTargetPort);
+            IsInCall = _callService.IsInCall;
+            CallStatusMessage = "Созвон активен.";
+        }
+        catch (Exception)
+        {
+            IsInCall = _callService.IsInCall;
+            CallStatusMessage = "Не удалось начать созвон.";
+        }
     }
+
+    [RelayCommand]
+    public async Task AcceptIncomingCallAsync()
+    {
+        if (_callService == null)
+            return;
+
+        try
+        {
+            await _callService.AcceptIncomingCallAsync();
+            IncomingCallSource = null;
+            IsInCall = _callService.IsInCall;
+            CallStatusMessage = "Входящий звонок принят.";
+        }
+        catch (Exception)
+        {
+            CallStatusMessage = "Не удалось принять звонок.";
+        }
+    }
+
+    [RelayCommand]
+    public async Task HangUpAsync()
+    {
+        if (_callService == null) 
+            return;
+
+        try
+        {
+            await _callService.HangUpAsync();
+        }
+        catch (Exception)
+        {
+            CallStatusMessage = "Ошибка при завершении звонка.";
+        }
+        finally
+        {
+            IsInCall = _callService.IsInCall;
+            IncomingCallSource = null;
+        }
+    }
+
+    [RelayCommand]
+    public void ToggleMicrophone()
+    {
+        if (_callService == null)
+            return;
+
+        bool next = !IsMicrophoneEnabled;
+        _callService.ToggleMicrophone(next);
+        IsMicrophoneEnabled = next;
+    }
+
+    [RelayCommand]
+    public void ToggleCamera()
+    {
+        if (_callService == null)
+            return;
+
+        bool next = !IsCameraEnabled;
+        _callService.ToggleCamera(next);
+        IsCameraEnabled = next;
+    }
+
+    private void OnIncomingCallReceived(string callerId)
+    {
+        IncomingCallSource = callerId;
+        CallStatusMessage = $"Входящий звонок: {callerId}";
+    }
+
+    private void OnCallEnded()
+    {
+        IsInCall = false;
+        IncomingCallSource = null;
+        CallStatusMessage = "Звонок завершён.";
+    }
+
+    private void OnMicrophoneToggled(bool enabled) => IsMicrophoneEnabled = enabled;
 }
