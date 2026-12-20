@@ -1,0 +1,577 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PeerUp.Views.ModeratorView"
+             Background="{StaticResource BgPrimaryBrush}">
+
+	<!-- TODO: добавить xmlns:vm="using:PeerUp.ViewModels" и x:DataType="vm:ModeratorViewModel" после появления VM -->
+
+	<Grid ColumnDefinitions="380,*">
+
+		
+		<!-- ЛЕВАЯ КОЛОНКА: ОЧЕРЕДЬ ЖАЛОБ -->
+		
+		<Border Grid.Column="0"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderDefaultBrush}"
+                BorderThickness="0,0,1,0">
+			<Grid RowDefinitions="Auto,Auto,Auto,*">
+
+				<!-- Заголовок + счётчик активных + кнопка обновления -->
+				<Grid Grid.Row="0"
+                      ColumnDefinitions="*,Auto,Auto"
+                      Margin="20,20,20,12">
+					<TextBlock Grid.Column="0"
+                               Text="Модерация"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+
+					<Border Grid.Column="1"
+                            Background="#26F59E0B"
+                            BorderBrush="#66F59E0B"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Padding="10,3"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center">
+						<!-- TODO: Text="{Binding PendingCountText}" -->
+						<TextBlock Text="2 новых"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FBBF24" />
+					</Border>
+
+					<!-- TODO: Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" -->
+					<Button Grid.Column="2"
+                            Content="Обновить"
+                            Height="30"
+                            Padding="10,0"
+                            CornerRadius="8"
+                            Background="{StaticResource BgPrimaryBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            FontSize="11"
+                            FontWeight="Medium"
+                            VerticalContentAlignment="Center" />
+				</Grid>
+
+				<!-- Поиск по жалобам -->
+				<Border Grid.Row="1" Margin="20,0,20,12">
+					<!-- TODO: Text="{Binding SearchQuery}" -->
+					<TextBox PlaceholderText="Поиск по ID, пользователю или причине..."
+                             Height="38" />
+				</Border>
+
+				<!-- Фильтры по ComplaintStatus (Все / Pending / Resolved / Rejected) -->
+				<WrapPanel Grid.Row="2"
+                           Orientation="Horizontal"
+                           Margin="20,0,14,12">
+					<!-- TODO: Command="{Binding FilterByStatusCommand}" CommandParameter="All" -->
+					<Button Content="Все (3)"
+                            Height="30"
+                            Padding="12,0"
+                            Margin="0,0,6,6"
+                            CornerRadius="8"
+                            Background="{StaticResource AccentIndigoBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            VerticalContentAlignment="Center" />
+
+					<!-- TODO: Command="{Binding FilterByStatusCommand}" CommandParameter="Pending" -->
+					<Button Content="На рассмотрении"
+                            Height="30"
+                            Padding="12,0"
+                            Margin="0,0,6,6"
+                            CornerRadius="8"
+                            Background="{StaticResource BgPrimaryBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            FontSize="11"
+                            FontWeight="Medium"
+                            VerticalContentAlignment="Center" />
+
+					<!-- TODO: Command="{Binding FilterByStatusCommand}" CommandParameter="Resolved" -->
+					<Button Content="Принятые"
+                            Height="30"
+                            Padding="12,0"
+                            Margin="0,0,6,6"
+                            CornerRadius="8"
+                            Background="{StaticResource BgPrimaryBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            FontSize="11"
+                            FontWeight="Medium"
+                            VerticalContentAlignment="Center" />
+
+					<!-- TODO: Command="{Binding FilterByStatusCommand}" CommandParameter="Rejected" -->
+					<Button Content="Отклонённые"
+                            Height="30"
+                            Padding="12,0"
+                            Margin="0,0,6,6"
+                            CornerRadius="8"
+                            Background="{StaticResource BgPrimaryBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            FontSize="11"
+                            FontWeight="Medium"
+                            VerticalContentAlignment="Center" />
+				</WrapPanel>
+
+				<!-- Список жалоб -->
+				<!-- TODO: заменить StackPanel на ListBox с ItemsSource="{Binding Complaints}" SelectedItem="{Binding SelectedComplaint}" -->
+				<ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+					<StackPanel Margin="12,0,12,16" Spacing="8">
+
+						<!-- Активная выбранная жалоба 1 (Pending) -->
+						<Border Background="#246366F1"
+                                BorderBrush="#666366F1"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14">
+							<StackPanel Spacing="6">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Жалоба #104"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Grid.Column="1"
+                                            Background="#26F59E0B"
+                                            BorderBrush="#66F59E0B"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2">
+										<TextBlock Text="На рассмотрении"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#FBBF24" />
+									</Border>
+								</Grid>
+
+								<TextBlock Text="На: Иван Соколов (ID #42)"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+
+								<TextBlock Text="Оскорбления в чате и спам ссылками на сторонние каналы во время обсуждения задания."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxLines="2"
+                                           TextWrapping="Wrap" />
+
+								<TextBlock Text="20.12.2026 • 14:15"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+						</Border>
+
+						<!-- Жалоба 2 (Pending) -->
+						<Border Background="{StaticResource BgPrimaryBrush}"
+                                BorderBrush="{StaticResource BorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14">
+							<StackPanel Spacing="6">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Жалоба #103"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Grid.Column="1"
+                                            Background="#26F59E0B"
+                                            BorderBrush="#66F59E0B"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2">
+										<TextBlock Text="На рассмотрении"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#FBBF24" />
+									</Border>
+								</Grid>
+
+								<TextBlock Text="На: Дмитрий Орлов (ID #19)"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+
+								<TextBlock Text="Некорректное описание в анкете профиля, реклама платных курсовых."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxLines="2"
+                                           TextWrapping="Wrap" />
+
+								<TextBlock Text="19.12.2026 • 22:40"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+						</Border>
+
+						<!-- Жалоба 3 (Resolved) -->
+						<Border Background="{StaticResource BgPrimaryBrush}"
+                                BorderBrush="{StaticResource BorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14">
+							<StackPanel Spacing="6">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Жалоба #102"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+									<Border Grid.Column="1"
+                                            Background="#2410B981"
+                                            BorderBrush="#5510B981"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="8,2">
+										<TextBlock Text="Принята"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessGreenBrush}" />
+									</Border>
+								</Grid>
+
+								<TextBlock Text="На: Артём Белов (ID #31)"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+
+								<TextBlock Text="Фейковый аккаунт с чужим фото и неактуальными данными."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxLines="2"
+                                           TextWrapping="Wrap" />
+
+								<TextBlock Text="18.12.2026 • 17:05"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+						</Border>
+
+					</StackPanel>
+				</ScrollViewer>
+			</Grid>
+		</Border>
+
+		
+		<!-- ПРАВАЯ КОЛОНКА: ДЕТАЛИ ВЫБРАННОЙ ЖАЛОБЫ -->
+		
+		<Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+
+			<!-- Шапка карточки жалобы -->
+			<Border Grid.Row="0"
+                    Background="{StaticResource BgSurfaceBrush}"
+                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="28,18">
+				<Grid ColumnDefinitions="*,Auto">
+					<StackPanel Grid.Column="0" Spacing="4">
+						<StackPanel Orientation="Horizontal" Spacing="10">
+							<!-- TODO: Text="{Binding SelectedComplaint.Id, StringFormat='Жалоба #{0}'}" -->
+							<TextBlock Text="Жалоба #104"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+
+							<Border Background="#26F59E0B"
+                                    BorderBrush="#66F59E0B"
+                                    BorderThickness="1"
+                                    CornerRadius="999"
+                                    Padding="10,3"
+                                    VerticalAlignment="Center">
+								<!-- TODO: Text="{Binding SelectedComplaint.StatusText}" -->
+								<TextBlock Text="На рассмотрении"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FBBF24" />
+							</Border>
+						</StackPanel>
+
+						<!-- TODO: Text="{Binding SelectedComplaint.CreatedAt, StringFormat='Создана: {0:dd.MM.yyyy в HH:mm}'}" -->
+						<TextBlock Text="Создана: 20.12.2026 в 14:15"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- Индикатор загрузки и блок ошибки -->
+			<StackPanel Grid.Row="1">
+				<!-- TODO: IsVisible="{Binding IsBusy}" -->
+				<ProgressBar IsIndeterminate="True"
+                             Height="3"
+                             IsVisible="False" />
+
+				<!-- TODO: IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" -->
+				<Border Background="#1FEF4444"
+                        BorderBrush="#66EF4444"
+                        BorderThickness="0,0,0,1"
+                        Padding="28,10"
+                        IsVisible="False">
+					<!-- TODO: Text="{Binding ErrorMessage}" -->
+					<TextBlock Text="Не удалось обновить статус жалобы."
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="#F87171"
+                               TextWrapping="Wrap" />
+				</Border>
+			</StackPanel>
+
+			<!-- Основное содержимое жалобы -->
+			<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+				<StackPanel Margin="28,24,28,24" Spacing="20">
+
+					<!-- Участники: Отправитель и Нарушитель -->
+					<Grid ColumnDefinitions="*,16,*">
+
+						<!-- Кто пожаловался (ReporterId) -->
+						<Border Grid.Column="0"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                BorderBrush="{StaticResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18">
+							<StackPanel Spacing="12">
+								<TextBlock Text="ОТПРАВИТЕЛЬ ЖАЛОБЫ"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+
+								<Grid ColumnDefinitions="Auto,*">
+									<Border Grid.Column="0"
+                                            Width="42"
+                                            Height="42"
+                                            Margin="0,0,12,0"
+                                            Background="{StaticResource AccentIndigoBrush}"
+                                            CornerRadius="999">
+										<!-- TODO: Text="{Binding SelectedComplaint.ReporterInitials}" -->
+										<TextBlock Text="МВ"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+
+									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+										<!-- TODO: Text="{Binding SelectedComplaint.ReporterName}" -->
+										<TextBlock Text="Мария Волкова"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" />
+										<!-- TODO: Text="{Binding SelectedComplaint.ReporterId, StringFormat='User ID: #{0}'}" -->
+										<TextBlock Text="User ID: #15 • Студент"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextMutedBrush}" />
+									</StackPanel>
+								</Grid>
+							</StackPanel>
+						</Border>
+
+						<!-- На кого пожаловались (ReportedUserId) -->
+						<Border Grid.Column="2"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                BorderBrush="#66EF4444"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18">
+							<StackPanel Spacing="12">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="НАРУШИТЕЛЬ"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#F87171"
+                                               VerticalAlignment="Center" />
+
+									<!-- TODO: Command="{Binding OpenReportedProfileCommand}" -->
+									<Button Grid.Column="1"
+                                            Content="Профиль"
+                                            Height="26"
+                                            Padding="10,0"
+                                            CornerRadius="6"
+                                            Background="Transparent"
+                                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                            FontSize="11"
+                                            VerticalContentAlignment="Center" />
+								</Grid>
+
+								<Grid ColumnDefinitions="Auto,*">
+									<Border Grid.Column="0"
+                                            Width="42"
+                                            Height="42"
+                                            Margin="0,0,12,0"
+                                            Background="#DC2626"
+                                            CornerRadius="999">
+										<!-- TODO: Text="{Binding SelectedComplaint.ReportedInitials}" -->
+										<TextBlock Text="ИС"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+
+									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+										<!-- TODO: Text="{Binding SelectedComplaint.ReportedUserName}" -->
+										<TextBlock Text="Иван Соколов"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" />
+										<!-- TODO: Text="{Binding SelectedComplaint.ReportedUserId, StringFormat='User ID: #{0}'}" -->
+										<TextBlock Text="User ID: #42 • Студент"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextMutedBrush}" />
+									</StackPanel>
+								</Grid>
+							</StackPanel>
+						</Border>
+
+					</Grid>
+
+					<!-- Причина жалобы (Reason) -->
+					<Border Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="20">
+						<StackPanel Spacing="10">
+							<TextBlock Text="ПРИЧИНА ЖАЛОБЫ"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+
+							<Border Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="16,14">
+								<!-- TODO: Text="{Binding SelectedComplaint.Reason}" -->
+								<TextBlock Text="Оскорбления в чате и спам ссылками на сторонние каналы во время обсуждения задания по алгоритмам. После просьбы прекратить продолжил присылать рекламные сообщения."
+                                           FontSize="13"
+                                           LineHeight="20"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap" />
+							</Border>
+						</StackPanel>
+					</Border>
+
+					<!-- Заметка модератора (опционально для внутреннего решения) -->
+					<Border Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="20">
+						<StackPanel Spacing="10">
+							<TextBlock Text="КОММЕНТАРИЙ К РЕШЕНИЮ"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+
+							<!-- TODO: Text="{Binding ModeratorComment}" IsEnabled="{Binding !IsBusy}" -->
+							<TextBox PlaceholderText="Укажите основание для принятия или отклонения жалобы..."
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MinHeight="84" />
+						</StackPanel>
+					</Border>
+
+				</StackPanel>
+			</ScrollViewer>
+
+			<!-- Нижняя панель действий модератора -->
+			<Border Grid.Row="3"
+                    Background="{StaticResource BgSurfaceBrush}"
+                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="28,16">
+				<Grid ColumnDefinitions="*,Auto">
+					<TextBlock Grid.Column="0"
+                               Text="Выберите действие — статус жалобы обновится сразу"
+                               FontSize="12"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+
+					<StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="10">
+						<!-- TODO: Command="{Binding RejectComplaintCommand}" IsEnabled="{Binding CanModerateSelected}" -->
+						<Button Content="Отклонить"
+                                Height="40"
+                                Padding="18,0"
+                                CornerRadius="10"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                VerticalContentAlignment="Center" />
+
+						<!-- TODO: Command="{Binding ResolveComplaintCommand}" IsEnabled="{Binding CanModerateSelected}" -->
+						<Button Content="Принять (Предупредить)"
+                                Height="40"
+                                Padding="18,0"
+                                CornerRadius="10"
+                                Background="{StaticResource AccentIndigoBrush}"
+                                Foreground="#FFFFFF"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                VerticalContentAlignment="Center" />
+
+						<!-- TODO: Command="{Binding BanUserCommand}" IsEnabled="{Binding CanModerateSelected}" -->
+						<Button Content="Принять и заблокировать"
+                                Height="40"
+                                Padding="18,0"
+                                CornerRadius="10"
+                                Background="#DC2626"
+                                Foreground="#FFFFFF"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                VerticalContentAlignment="Center" />
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- Пустое состояние (когда жалоба не выбрана) -->
+			<!-- TODO: IsVisible="{Binding !HasSelectedComplaint}" -->
+			<Border Grid.Row="0" Grid.RowSpan="4"
+                    Background="{StaticResource BgPrimaryBrush}"
+                    IsVisible="False">
+				<StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8">
+					<TextBlock Text="Выберите жалобу из списка"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               HorizontalAlignment="Center" />
+					<TextBlock Text="Нажмите на обращение слева, чтобы посмотреть детали и вынести решение."
+                               FontSize="13"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               HorizontalAlignment="Center" />
+				</StackPanel>
+			</Border>
+
+		</Grid>
+
+	</Grid>
+</UserControl>
