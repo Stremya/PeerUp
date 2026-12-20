@@ -12,10 +12,10 @@ using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
-    private readonly IRequestService _requestService;
+    private IServiceScope? _pageScope;
     private User? _currentUser;
 
     private ViewModelBase? _currentPage;
@@ -32,15 +32,19 @@ public partial class MainViewModel : ViewModelBase
     private string _databaseStatusText = "SQL Server: Проверка...";
     private bool _isDarkTheme = true;
 
-    public MainViewModel(
-        IServiceProvider serviceProvider,
-        IRequestService requestService)
+    public MainViewModel(IServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
-        _requestService = requestService;
 
         // При запуске открываем экран входа (шапка скрыта до авторизации)
         ShowLogin();
+    }
+
+    private T ResolvePage<T>() where T : notnull
+    {
+        _pageScope?.Dispose();
+        _pageScope = _serviceProvider.CreateScope();
+        return _pageScope.ServiceProvider.GetRequiredService<T>();
     }
 
     public int? CurrentUserId => _currentUser?.Id;
@@ -172,7 +176,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowLogin()
     {
-        var loginVm = _serviceProvider.GetRequiredService<LoginViewModel>();
+        var loginVm = ResolvePage<LoginViewModel>();
         loginVm.NavigateToRegisterRequested += ShowRegister;
         loginVm.LoginSucceeded += OnLoginSucceeded;
         CurrentPage = loginVm;
@@ -180,7 +184,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowRegister()
     {
-        var registerVm = _serviceProvider.GetRequiredService<RegisterViewModel>();
+        var registerVm = ResolvePage<RegisterViewModel>();
         registerVm.NavigateToLoginRequested += ShowLogin;
         registerVm.RegistrationSucceeded += OnRegistrationSucceeded;
         CurrentPage = registerVm;
@@ -188,20 +192,34 @@ public partial class MainViewModel : ViewModelBase
 
     private async void OnLoginSucceeded(User user)
     {
-        SetCurrentUser(user);
-        await RefreshCountersAndStatusAsync();
+        try
+        {
+            SetCurrentUser(user);
+            await RefreshCountersAndStatusAsync();
 
-        if (user.Profile == null)
-            OpenProfileScreen(isOnboarding: true);
-        else
-            await NavigateSearch();
+            if (user.Profile == null)
+                OpenProfileScreen(isOnboarding: true);
+            else
+                await NavigateSearch();
+        }
+        catch (Exception)
+        {
+            DatabaseStatusText = "SQL Server: Ошибка после входа";
+        }
     }
 
     private async void OnRegistrationSucceeded(User user)
     {
-        SetCurrentUser(user);
-        await RefreshCountersAndStatusAsync();
-        OpenProfileScreen(isOnboarding: true);
+        try
+        {
+            SetCurrentUser(user);
+            await RefreshCountersAndStatusAsync();
+            OpenProfileScreen(isOnboarding: true);
+        }
+        catch (Exception)
+        {
+            DatabaseStatusText = "SQL Server: Ошибка после регистрации";
+        }
     }
 
     [RelayCommand]
@@ -210,7 +228,7 @@ public partial class MainViewModel : ViewModelBase
         if (_currentUser == null) return;
 
         CurrentTab = "Search";
-        var searchVm = _serviceProvider.GetRequiredService<SearchViewModel>();
+        var searchVm = ResolvePage<SearchViewModel>();
         CurrentPage = searchVm;
         await searchVm.LoadCandidatesAsync(_currentUser.Id);
     }
@@ -221,7 +239,7 @@ public partial class MainViewModel : ViewModelBase
         if (_currentUser == null) return;
 
         CurrentTab = "Requests";
-        var requestsVm = _serviceProvider.GetRequiredService<RequestsViewModel>();
+        var requestsVm = ResolvePage<RequestsViewModel>();
         CurrentPage = requestsVm;
         await requestsVm.RefreshAsync(_currentUser.Id);
     }
@@ -234,7 +252,7 @@ public partial class MainViewModel : ViewModelBase
         if (_currentUser == null) return;
 
         CurrentTab = "Chat";
-        var chatVm = _serviceProvider.GetRequiredService<ChatViewModel>();
+        var chatVm = ResolvePage<ChatViewModel>();
         CurrentPage = chatVm;
         await chatVm.LoadConversationsAsync(_currentUser.Id, requestId);
     }
@@ -246,23 +264,37 @@ public partial class MainViewModel : ViewModelBase
     {
         if (_currentUser == null) return;
 
-        CurrentTab = "Profile";
-        var profileVm = _serviceProvider.GetRequiredService<ProfileViewModel>();
-
-        profileVm.ProfileSaved += updatedProfile =>
+        try
         {
-            if (_currentUser != null)
+            CurrentTab = "Profile";
+            var profileVm = ResolvePage<ProfileViewModel>();
+
+            profileVm.ProfileSaved += async updatedProfile =>
             {
-                _currentUser.Profile = updatedProfile;
-                SetCurrentUser(_currentUser);
-            }
+                try
+                {
+                    if (_currentUser != null)
+                    {
+                        _currentUser.Profile = updatedProfile;
+                        SetCurrentUser(_currentUser);
+                    }
 
-            if (isOnboarding)
-                _ = NavigateSearch();
-        };
+                    if (isOnboarding)
+                        await NavigateSearch();
+                }
+                catch (Exception)
+                {
+                    DatabaseStatusText = "SQL Server: Ошибка перехода к поиску";
+                }
+            };
 
-        CurrentPage = profileVm;
-        await profileVm.LoadProfileAsync(_currentUser.Id, isOnboarding);
+            CurrentPage = profileVm;
+            await profileVm.LoadProfileAsync(_currentUser.Id, isOnboarding);
+        }
+        catch (Exception)
+        {
+            DatabaseStatusText = "SQL Server: Ошибка загрузки профиля";
+        }
     }
 
     [RelayCommand]
@@ -277,15 +309,15 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
-            var incoming = await _requestService.GetIncomingRequestsAsync(_currentUser.Id);
-            var outgoing = await _requestService.GetOutgoingRequestsAsync(_currentUser.Id);
+            using var scope = _serviceProvider.CreateScope();
+            var requestService = scope.ServiceProvider.GetRequiredService<IRequestService>();
+            var chatService = scope.ServiceProvider.GetRequiredService<IChatService>();
+
+            var incoming = await requestService.GetIncomingRequestsAsync(_currentUser.Id);
+            var outgoing = await requestService.GetOutgoingRequestsAsync(_currentUser.Id);
 
             PendingRequestsCount = CountPending(incoming);
             OutgoingRequestsCount = CountPending(outgoing);
-
-            // IChatService имеет Scoped-время жизни, поэтому резолвим его в scope на время чтения счётчика
-            using var scope = _serviceProvider.CreateScope();
-            var chatService = scope.ServiceProvider.GetRequiredService<IChatService>();
 
             var acceptedRequests = incoming
                 .Concat(outgoing)
@@ -360,5 +392,11 @@ public partial class MainViewModel : ViewModelBase
         return !string.IsNullOrWhiteSpace(email)
             ? char.ToUpperInvariant(email[0]).ToString()
             : "U";
+    }
+
+    public void Dispose()
+    {
+        _pageScope?.Dispose();
+        _pageScope = null;
     }
 }
