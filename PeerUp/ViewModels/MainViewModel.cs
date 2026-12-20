@@ -23,6 +23,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private string _currentUserFullName = string.Empty;
     private string _currentUserEmail = string.Empty;
     private string _currentUserInitials = string.Empty;
+    private string _currentUserTimeZone = string.Empty;
     private bool _isAuthenticated;
     private int _pendingRequestsCount;
     private int _outgoingRequestsCount;
@@ -36,7 +37,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         _serviceProvider = serviceProvider;
 
-        // При запуске открываем экран входа (шапка скрыта до авторизации)
+        // При запуске открываем экран входа (шапка и статусбар скрыты до авторизации)
         ShowLogin();
     }
 
@@ -81,11 +82,15 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         set
         {
             if (SetProperty(ref _isAuthenticated, value))
+            {
                 OnPropertyChanged(nameof(IsHeaderVisible));
+                OnPropertyChanged(nameof(IsStatusBarVisible));
+            }
         }
     }
 
     public bool IsHeaderVisible => IsAuthenticated;
+    public bool IsStatusBarVisible => IsAuthenticated;
 
     public string CurrentUserFullName
     {
@@ -103,6 +108,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         get => _currentUserInitials;
         set => SetProperty(ref _currentUserInitials, value);
+    }
+
+    public string CurrentUserTimeZone
+    {
+        get => _currentUserTimeZone;
+        set
+        {
+            if (SetProperty(ref _currentUserTimeZone, value))
+                UpdateStatusSummary();
+        }
     }
 
     public int PendingRequestsCount
@@ -346,8 +361,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private static int CountPending(IEnumerable<BuddyRequest> requests) =>
         requests.Count(r => r.Status == RequestStatus.Pending);
 
-    private void UpdateStatusSummary() =>
-        StatusSummaryText = $"Входящих: {PendingRequestsCount} · Исходящих: {OutgoingRequestsCount}";
+    private void UpdateStatusSummary()
+    {
+        var summary = $"Входящих: {PendingRequestsCount} · Исходящих: {OutgoingRequestsCount}";
+        StatusSummaryText = string.IsNullOrWhiteSpace(CurrentUserTimeZone)
+            ? summary
+            : $"{summary} · {CurrentUserTimeZone}";
+    }
 
     [RelayCommand]
     private void Logout()
@@ -357,6 +377,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentUserFullName = string.Empty;
         CurrentUserEmail = string.Empty;
         CurrentUserInitials = string.Empty;
+        CurrentUserTimeZone = string.Empty;
         PendingRequestsCount = 0;
         OutgoingRequestsCount = 0;
         UnreadMessagesCount = 0;
@@ -378,7 +399,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
         CurrentUserFullName = displayName;
         CurrentUserInitials = BuildInitials(displayName, user.Email);
+        CurrentUserTimeZone = user.Profile != null
+            ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
+            : string.Empty;
     }
+
+    private static string FormatTimeZoneOffset(int offset) =>
+        offset >= 0 ? $"UTC+{offset}" : $"UTC{offset}";
 
     private static string BuildInitials(string fullName, string email)
     {
