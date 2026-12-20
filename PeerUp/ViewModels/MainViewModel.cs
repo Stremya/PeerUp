@@ -1,8 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using PeerUp.Interfaces;
 using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
@@ -10,6 +15,7 @@ namespace PeerUp.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     private readonly IServiceProvider _serviceProvider;
+    private readonly IRequestService _requestService;
     private User? _currentUser;
 
     private ViewModelBase? _currentPage;
@@ -19,26 +25,32 @@ public partial class MainViewModel : ViewModelBase
     private string _currentUserInitials = string.Empty;
     private bool _isAuthenticated;
     private int _pendingRequestsCount;
+    private int _outgoingRequestsCount;
     private int _unreadMessagesCount;
     private string _statusSummaryText = "Активных заявок: 0";
+    private bool _isDatabaseConnected;
+    private string _databaseStatusText = "SQL Server: Проверка...";
     private bool _isDarkTheme = true;
 
-    public MainViewModel(IServiceProvider serviceProvider)
+    public MainViewModel(
+        IServiceProvider serviceProvider,
+        IRequestService requestService)
     {
         _serviceProvider = serviceProvider;
+        _requestService = requestService;
 
-        // При запуске приложения открываем экран авторизации (шапка скрыта)
+        // При запуске открываем экран входа (шапка скрыта до авторизации)
         ShowLogin();
     }
 
-    // Текущий экран, который подставляется в рабочую область
+    public int? CurrentUserId => _currentUser?.Id;
+
     public ViewModelBase? CurrentPage
     {
         get => _currentPage;
         set => SetProperty(ref _currentPage, value);
     }
 
-    // Имя текущей активной вкладки (Search, Requests, Chat, Profile)
     public string CurrentTab
     {
         get => _currentTab;
@@ -54,13 +66,11 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    // Флаги подсветки активной вкладки в меню навигации
     public bool IsSearchTab => CurrentTab == "Search";
     public bool IsRequestsTab => CurrentTab == "Requests";
     public bool IsChatTab => CurrentTab == "Chat";
     public bool IsProfileTab => CurrentTab == "Profile";
 
-    // Флаг авторизации и видимости верхней шапки (на экранах входа/регистрации шапка скрыта)
     public bool IsAuthenticated
     {
         get => _isAuthenticated;
@@ -73,7 +83,6 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsHeaderVisible => IsAuthenticated;
 
-    // Информация о текущем студенте для шапки и меню профиля
     public string CurrentUserFullName
     {
         get => _currentUserFullName;
@@ -92,18 +101,30 @@ public partial class MainViewModel : ViewModelBase
         set => SetProperty(ref _currentUserInitials, value);
     }
 
-    // Счётчики для бейджей в верхнем меню
     public int PendingRequestsCount
     {
         get => _pendingRequestsCount;
         set
         {
             if (SetProperty(ref _pendingRequestsCount, value))
+            {
                 OnPropertyChanged(nameof(HasPendingRequests));
+                UpdateStatusSummary();
+            }
         }
     }
 
     public bool HasPendingRequests => PendingRequestsCount > 0;
+
+    public int OutgoingRequestsCount
+    {
+        get => _outgoingRequestsCount;
+        set
+        {
+            if (SetProperty(ref _outgoingRequestsCount, value))
+                UpdateStatusSummary();
+        }
+    }
 
     public int UnreadMessagesCount
     {
@@ -117,14 +138,24 @@ public partial class MainViewModel : ViewModelBase
 
     public bool HasUnreadMessages => UnreadMessagesCount > 0;
 
-    // Текст в нижней строке состояния
+    public bool IsDatabaseConnected
+    {
+        get => _isDatabaseConnected;
+        set => SetProperty(ref _isDatabaseConnected, value);
+    }
+
+    public string DatabaseStatusText
+    {
+        get => _databaseStatusText;
+        set => SetProperty(ref _databaseStatusText, value);
+    }
+
     public string StatusSummaryText
     {
         get => _statusSummaryText;
         set => SetProperty(ref _statusSummaryText, value);
     }
 
-    // Переключатель тёмной/светлой темы приложения
     public bool IsDarkTheme
     {
         get => _isDarkTheme;
@@ -139,7 +170,6 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    // Открытие экрана входа и подписка на его события
     private void ShowLogin()
     {
         var loginVm = _serviceProvider.GetRequiredService<LoginViewModel>();
@@ -148,7 +178,6 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage = loginVm;
     }
 
-    // Открытие экрана регистрации и подписка на его события
     private void ShowRegister()
     {
         var registerVm = _serviceProvider.GetRequiredService<RegisterViewModel>();
@@ -157,58 +186,62 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage = registerVm;
     }
 
-    // Обработка успешного входа
-    private void OnLoginSucceeded(User user)
+    private async void OnLoginSucceeded(User user)
     {
         SetCurrentUser(user);
+        await RefreshCountersAndStatusAsync();
 
-        // Если профиль ещё не заполнен — открываем мастер настройки, иначе витрину напарников
         if (user.Profile == null)
-        {
             OpenProfileScreen(isOnboarding: true);
-        }
         else
-        {
-            NavigateSearch();
-        }
+            await NavigateSearch();
     }
 
-    // Обработка успешной регистрации
-    private void OnRegistrationSucceeded(User user)
+    private async void OnRegistrationSucceeded(User user)
     {
         SetCurrentUser(user);
+        await RefreshCountersAndStatusAsync();
         OpenProfileScreen(isOnboarding: true);
     }
 
-    // Команды навигации по кнопкам верхнего меню
     [RelayCommand]
-    private void NavigateSearch()
+    public async Task NavigateSearch()
     {
+        if (_currentUser == null) return;
+
         CurrentTab = "Search";
-        // TODO: Подставить SearchViewModel, когда экран будет готов
+        var searchVm = _serviceProvider.GetRequiredService<SearchViewModel>();
+        CurrentPage = searchVm;
+        await searchVm.LoadCandidatesAsync(_currentUser.Id);
     }
 
     [RelayCommand]
-    private void NavigateRequests()
+    public async Task NavigateRequests()
     {
+        if (_currentUser == null) return;
+
         CurrentTab = "Requests";
-        // TODO: Подставить RequestsViewModel
+        var requestsVm = _serviceProvider.GetRequiredService<RequestsViewModel>();
+        CurrentPage = requestsVm;
+        await requestsVm.RefreshAsync(_currentUser.Id);
     }
 
     [RelayCommand]
-    private void NavigateChat()
+    public Task NavigateChat() => NavigateChatToRequestAsync(requestId: null);
+
+    public async Task NavigateChatToRequestAsync(int? requestId)
     {
+        if (_currentUser == null) return;
+
         CurrentTab = "Chat";
-        // TODO: Подставить ChatViewModel
+        var chatVm = _serviceProvider.GetRequiredService<ChatViewModel>();
+        CurrentPage = chatVm;
+        await chatVm.LoadConversationsAsync(_currentUser.Id, requestId);
     }
 
     [RelayCommand]
-    private void NavigateProfile()
-    {
-        OpenProfileScreen(isOnboarding: false);
-    }
+    private void NavigateProfile() => OpenProfileScreen(isOnboarding: false);
 
-    // Открытие экрана профиля (в режиме мастера или обычного редактирования)
     private async void OpenProfileScreen(bool isOnboarding)
     {
         if (_currentUser == null) return;
@@ -224,18 +257,66 @@ public partial class MainViewModel : ViewModelBase
                 SetCurrentUser(_currentUser);
             }
 
-            // После завершения мастера сразу переходим на витрину поиска
             if (isOnboarding)
-            {
-                NavigateSearch();
-            }
+                _ = NavigateSearch();
         };
 
         CurrentPage = profileVm;
         await profileVm.LoadProfileAsync(_currentUser.Id, isOnboarding);
     }
 
-    // Выход из учётной записи
+    [RelayCommand]
+    public async Task RefreshCountersAndStatusAsync(CancellationToken ct = default)
+    {
+        if (_currentUser == null)
+        {
+            IsDatabaseConnected = false;
+            DatabaseStatusText = "SQL Server: Ожидание входа";
+            return;
+        }
+
+        try
+        {
+            var incoming = await _requestService.GetIncomingRequestsAsync(_currentUser.Id);
+            var outgoing = await _requestService.GetOutgoingRequestsAsync(_currentUser.Id);
+
+            PendingRequestsCount = CountPending(incoming);
+            OutgoingRequestsCount = CountPending(outgoing);
+
+            // IChatService имеет Scoped-время жизни, поэтому резолвим его в scope на время чтения счётчика
+            using var scope = _serviceProvider.CreateScope();
+            var chatService = scope.ServiceProvider.GetRequiredService<IChatService>();
+
+            var acceptedRequests = incoming
+                .Concat(outgoing)
+                .Where(r => r.Status == RequestStatus.Accepted)
+                .DistinctBy(r => r.Id);
+
+            int unread = 0;
+            foreach (var req in acceptedRequests)
+            {
+                var messages = await chatService.GetMessagesAsync(req.Id);
+                unread += messages.Count(m => m.SenderId != _currentUser.Id && !m.IsRead);
+            }
+
+            UnreadMessagesCount = unread;
+            IsDatabaseConnected = true;
+            DatabaseStatusText = "SQL Server: Подключено";
+        }
+        catch (Exception)
+        {
+            IsDatabaseConnected = false;
+            DatabaseStatusText = "SQL Server: Нет соединения";
+            StatusSummaryText = "Ошибка подключения к БД";
+        }
+    }
+
+    private static int CountPending(IEnumerable<BuddyRequest> requests) =>
+        requests.Count(r => r.Status == RequestStatus.Pending);
+
+    private void UpdateStatusSummary() =>
+        StatusSummaryText = $"Входящих: {PendingRequestsCount} · Исходящих: {OutgoingRequestsCount}";
+
     [RelayCommand]
     private void Logout()
     {
@@ -245,11 +326,14 @@ public partial class MainViewModel : ViewModelBase
         CurrentUserEmail = string.Empty;
         CurrentUserInitials = string.Empty;
         PendingRequestsCount = 0;
+        OutgoingRequestsCount = 0;
         UnreadMessagesCount = 0;
+        IsDatabaseConnected = false;
+        DatabaseStatusText = "SQL Server: Отключено";
+        StatusSummaryText = "Активных заявок: 0";
         ShowLogin();
     }
 
-    // Обновление данных пользователя в шапке и вычисление инициалов
     public void SetCurrentUser(User user)
     {
         _currentUser = user;
@@ -264,21 +348,14 @@ public partial class MainViewModel : ViewModelBase
         CurrentUserInitials = BuildInitials(displayName, user.Email);
     }
 
-    // Формирование 1–2 заглавных букв инициалов для аватарки в шапке
     private static string BuildInitials(string fullName, string email)
     {
         var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2)
-        {
-            char first = char.ToUpperInvariant(parts[0][0]);
-            char second = char.ToUpperInvariant(parts[1][0]);
-            return $"{first}{second}";
-        }
+            return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}";
 
         if (parts.Length == 1 && parts[0].Length > 0 && !parts[0].Contains('@'))
-        {
             return char.ToUpperInvariant(parts[0][0]).ToString();
-        }
 
         return !string.IsNullOrWhiteSpace(email)
             ? char.ToUpperInvariant(email[0]).ToString()
