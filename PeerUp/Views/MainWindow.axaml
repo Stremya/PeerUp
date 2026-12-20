@@ -25,248 +25,271 @@
 		</Style>
 	</Window.Styles>
 
-	<Grid RowDefinitions="Auto,*,Auto">
+	<Grid>
+		<Grid RowDefinitions="Auto,*,Auto">
 
-		<!-- Верхняя шапка (скрыта на экранах входа и регистрации) -->
-		<Border Grid.Row="0"
-                IsVisible="{Binding IsHeaderVisible}"
-                Background="{StaticResource BgPrimaryBrush}"
-                BorderBrush="{StaticResource BgSurfaceBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="36,14">
-			<Grid ColumnDefinitions="Auto,*,Auto">
+			<!-- Верхняя шапка (скрыта на экранах входа и регистрации) -->
+			<Border Grid.Row="0"
+                    IsVisible="{Binding IsHeaderVisible}"
+                    Background="{StaticResource BgPrimaryBrush}"
+                    BorderBrush="{StaticResource BgSurfaceBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="36,14">
+				<Grid ColumnDefinitions="*,Auto,*">
 
-				<!-- Логотип -->
-				<StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            Spacing="12"
-                            VerticalAlignment="Center">
-					<Border Width="36" Height="36" CornerRadius="9" ClipToBounds="True">
-						<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
-					</Border>
-					<TextBlock Text="PeerUP"
-                               FontSize="19"
-                               FontWeight="ExtraBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               VerticalAlignment="Center" />
-				</StackPanel>
-
-				<!-- Центральный Floating Dock -->
-				<Border Grid.Column="1"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Background="{StaticResource BgSurfaceBrush}"
-                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="999"
-                        Padding="5">
-					<StackPanel Orientation="Horizontal" Spacing="4">
-
-						<Button Classes="nav-item"
-                                Classes.active="{Binding IsSearchTab}"
-                                Command="{Binding NavigateSearchCommand}"
-                                Content="Поиск" />
-
-						<Button Classes="nav-item"
-                                Classes.active="{Binding IsRequestsTab}"
-                                Command="{Binding NavigateRequestsCommand}">
-							<StackPanel Orientation="Horizontal" Spacing="7">
-								<TextBlock Text="Заявки" VerticalAlignment="Center" />
-								<Border Background="{StaticResource AccentIndigoBrush}"
-                                        CornerRadius="999"
-                                        Padding="7,1"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding HasPendingRequests}">
-									<TextBlock Text="{Binding PendingRequestsCount}"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="#FFFFFF" />
-								</Border>
-							</StackPanel>
-						</Button>
-
-						<Button Classes="nav-item"
-                                Classes.active="{Binding IsChatTab}"
-                                Command="{Binding NavigateChatCommand}">
-							<StackPanel Orientation="Horizontal" Spacing="7">
-								<TextBlock Text="Чат" VerticalAlignment="Center" />
-								<Border Background="{StaticResource BorderDefaultBrush}"
-                                        CornerRadius="999"
-                                        Padding="7,1"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding HasUnreadMessages}">
-									<TextBlock Text="{Binding UnreadMessagesCount}"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}" />
-								</Border>
-							</StackPanel>
-						</Button>
-
-						<Button Classes="nav-item"
-                                Classes.active="{Binding IsProfileTab}"
-                                Command="{Binding NavigateProfileCommand}"
-                                Content="Профиль" />
-
-					</StackPanel>
-				</Border>
-
-				<!-- Плашка профиля справа + выпадающее меню -->
-				<Button Grid.Column="2"
-                        VerticalAlignment="Center"
-                        Background="{StaticResource BgSurfaceBrush}"
-                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="999"
-                        Height="42"
-                        Padding="6,4,14,4">
-					<StackPanel Orientation="Horizontal" Spacing="9">
-						<Grid Width="30" Height="30">
-							<Border Background="{StaticResource AccentIndigoBrush}" CornerRadius="999">
-								<TextBlock Text="{Binding CurrentUserInitials}"
-                                           FontSize="11"
-                                           FontWeight="Bold"
-                                           Foreground="#FFFFFF"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-							</Border>
-							<Border Width="9"
-                                    Height="9"
-                                    CornerRadius="999"
-                                    Background="{StaticResource SuccessGreenBrush}"
-                                    BorderBrush="{StaticResource BgSurfaceBrush}"
-                                    BorderThickness="2"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Bottom" />
-						</Grid>
-
-						<TextBlock Text="{Binding CurrentUserFullName}"
-                                   FontSize="13"
-                                   FontWeight="Medium"
+					<!-- Логотип -->
+					<StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="12"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center">
+						<Border Width="36" Height="36" CornerRadius="9" ClipToBounds="True">
+							<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
+						</Border>
+						<TextBlock Text="PeerUP"
+                                   FontSize="19"
+                                   FontWeight="ExtraBold"
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    VerticalAlignment="Center" />
-
-						<Border Background="#29F59E0B"
-                                BorderBrush="#73F59E0B"
-                                BorderThickness="1"
-                                CornerRadius="999"
-                                Padding="8,2"
-                                VerticalAlignment="Center">
-							<TextBlock Text="Студент"
-                                       FontSize="11"
-                                       FontWeight="Bold"
-                                       Foreground="#FBBF24" />
-						</Border>
 					</StackPanel>
 
-					<Button.Flyout>
-						<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
-							<StackPanel Width="252" Spacing="4">
+					<!-- Центральный Floating Dock (строго по центру за счёт *,Auto,*) -->
+					<Border Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Padding="5">
+						<StackPanel Orientation="Horizontal" Spacing="4">
 
-								<!-- Шапка меню -->
-								<StackPanel Orientation="Horizontal" Spacing="10" Margin="8,6,8,8">
-									<Border Width="34"
-                                            Height="34"
+							<Button Classes="nav-item"
+                                    Classes.active="{Binding IsSearchTab}"
+                                    Command="{Binding NavigateSearchCommand}"
+                                    Content="Главная" />
+
+							<Button Classes="nav-item"
+                                    Classes.active="{Binding IsRequestsTab}"
+                                    Command="{Binding NavigateRequestsCommand}">
+								<StackPanel Orientation="Horizontal" Spacing="7">
+									<TextBlock Text="Заявки" VerticalAlignment="Center" />
+									<Border Background="{StaticResource AccentIndigoBrush}"
                                             CornerRadius="999"
-                                            Background="{StaticResource AccentIndigoBrush}">
-										<TextBlock Text="{Binding CurrentUserInitials}"
-                                                   FontSize="12"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-									</Border>
-									<StackPanel VerticalAlignment="Center" Spacing="1">
-										<TextBlock Text="{Binding CurrentUserFullName}"
-                                                   FontSize="13"
-                                                   FontWeight="Bold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}" />
-										<TextBlock Text="{Binding CurrentUserEmail}"
+                                            Padding="7,1"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding HasPendingRequests}">
+										<TextBlock Text="{Binding PendingRequestsCount}"
                                                    FontSize="11"
-                                                   Foreground="{StaticResource TextMutedBrush}" />
-									</StackPanel>
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF" />
+									</Border>
 								</StackPanel>
+							</Button>
 
-								<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+							<Button Classes="nav-item"
+                                    Classes.active="{Binding IsChatTab}"
+                                    Command="{Binding NavigateChatCommand}">
+								<StackPanel Orientation="Horizontal" Spacing="7">
+									<TextBlock Text="Чат" VerticalAlignment="Center" />
+									<Border Background="{StaticResource BorderDefaultBrush}"
+                                            CornerRadius="999"
+                                            Padding="7,1"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding HasUnreadMessages}">
+										<TextBlock Text="{Binding UnreadMessagesCount}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+									</Border>
+								</StackPanel>
+							</Button>
 
-								<!-- Переключатель темы -->
-								<Grid ColumnDefinitions="*,Auto" Margin="10,4">
-									<TextBlock Grid.Column="0"
-                                               Text="Тёмная тема"
-                                               FontSize="13"
-                                               FontWeight="Medium"
-                                               Foreground="{StaticResource TextSecondaryBrush}"
+							<Button Classes="nav-item"
+                                    Classes.active="{Binding IsProfileTab}"
+                                    Command="{Binding NavigateProfileCommand}"
+                                    Content="Профиль" />
+
+							<!-- TODO: добавить отдельные ролевые вкладки «Модерация» (только для Moder) и «Админка» (только для Admin) после появления ролей в MainViewModel -->
+
+						</StackPanel>
+					</Border>
+
+					<!-- Плашка профиля справа + выпадающее меню -->
+					<Button Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Height="42"
+                            Padding="6,4,14,4">
+						<StackPanel Orientation="Horizontal" Spacing="9">
+							<Grid Width="30" Height="30">
+								<Border Background="{StaticResource AccentIndigoBrush}" CornerRadius="999">
+									<TextBlock Text="{Binding CurrentUserInitials}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Center"
                                                VerticalAlignment="Center" />
-									<ToggleSwitch Grid.Column="1"
-                                                  IsChecked="{Binding IsDarkTheme}"
-                                                  OnContent=""
-                                                  OffContent=""
-                                                  MinWidth="0"
-                                                  Padding="0" />
-								</Grid>
+								</Border>
+								<Border Width="9"
+                                        Height="9"
+                                        CornerRadius="999"
+                                        Background="{StaticResource SuccessGreenBrush}"
+                                        BorderBrush="{StaticResource BgSurfaceBrush}"
+                                        BorderThickness="2"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom" />
+							</Grid>
 
-								<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+							<TextBlock Text="{Binding CurrentUserFullName}"
+                                       MaxWidth="180"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontSize="13"
+                                       FontWeight="Medium"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
 
-								<!-- Кнопка выхода -->
-								<Button Background="#14EF4444"
-                                        Foreground="#F87171"
-                                        Height="38"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Left"
-                                        Padding="10,0"
-                                        Command="{Binding LogoutCommand}"
-                                        Content="Выйти из аккаунта" />
-							</StackPanel>
-						</Flyout>
-					</Button.Flyout>
-				</Button>
-			</Grid>
-		</Border>
+							<!-- TODO: привязать текст и цвет бейджа к роли пользователя после добавления свойства роли в MainViewModel -->
+							<Border Background="#29F59E0B"
+                                    BorderBrush="#73F59E0B"
+                                    BorderThickness="1"
+                                    CornerRadius="999"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center">
+								<TextBlock Text="Студент"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="#FBBF24" />
+							</Border>
+						</StackPanel>
 
-		<!-- Рабочая область экранов (подгружается через ViewLocator) -->
-		<ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
+						<Button.Flyout>
+							<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+								<StackPanel Width="252" Spacing="4">
 
-		<!-- Нижний статус-бар -->
-		<Border Grid.Row="2"
-                Height="36"
-                Background="{StaticResource BgStatusBarBrush}"
-                BorderBrush="{StaticResource BgSurfaceBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="36,0">
-			<Grid ColumnDefinitions="*,Auto">
-				<StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            Spacing="10"
-                            VerticalAlignment="Center">
-					<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-						<Border Width="7" Height="7" CornerRadius="999" Background="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
-						<TextBlock Text="PeerUP"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" />
-					</StackPanel>
-					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
-					<TextBlock Text="{Binding StatusSummaryText}"
-                               FontSize="11"
-                               Foreground="{StaticResource TextMutedBrush}" />
-				</StackPanel>
+									<!-- Шапка меню -->
+									<StackPanel Orientation="Horizontal" Spacing="10" Margin="8,6,8,8">
+										<Border Width="34"
+                                                Height="34"
+                                                CornerRadius="999"
+                                                Background="{StaticResource AccentIndigoBrush}">
+											<TextBlock Text="{Binding CurrentUserInitials}"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+										</Border>
+										<StackPanel VerticalAlignment="Center" Spacing="1">
+											<TextBlock Text="{Binding CurrentUserFullName}"
+                                                       FontSize="13"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource TextPrimaryBrush}" />
+											<TextBlock Text="{Binding CurrentUserEmail}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource TextMutedBrush}" />
+										</StackPanel>
+									</StackPanel>
 
-				<StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="10"
-                            VerticalAlignment="Center">
-					<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-						<Border Width="7" Height="7" CornerRadius="999" Background="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
-						<TextBlock Text="SQL Server: Подключено"
+									<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+
+									<!-- Переключатель темы -->
+									<Grid ColumnDefinitions="*,Auto" Margin="10,4">
+										<TextBlock Grid.Column="0"
+                                                   Text="Тёмная тема"
+                                                   FontSize="13"
+                                                   FontWeight="Medium"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+										<ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding IsDarkTheme}"
+                                                      OnContent=""
+                                                      OffContent=""
+                                                      MinWidth="0"
+                                                      Padding="0" />
+									</Grid>
+
+									<Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="4,2" />
+
+									<!-- Кнопка выхода -->
+									<Button Background="#14EF4444"
+                                            Foreground="#F87171"
+                                            Height="38"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left"
+                                            Padding="10,0"
+                                            Command="{Binding LogoutCommand}"
+                                            Content="Выйти из аккаунта" />
+								</StackPanel>
+							</Flyout>
+						</Button.Flyout>
+					</Button>
+				</Grid>
+			</Border>
+
+			<!-- Рабочая область экранов (подгружается через ViewLocator) -->
+			<ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
+
+			<!-- Нижний статус-бар (скрыт до авторизации) -->
+			<Border Grid.Row="2"
+                    IsVisible="{Binding IsStatusBarVisible}"
+                    Height="36"
+                    Background="{StaticResource BgStatusBarBrush}"
+                    BorderBrush="{StaticResource BgSurfaceBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="36,0">
+				<Grid ColumnDefinitions="*,Auto">
+					<StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                VerticalAlignment="Center">
+						<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+							<Border Width="7"
+                                    Height="7"
+                                    CornerRadius="999"
+                                    Background="{StaticResource SuccessGreenBrush}"
+                                    VerticalAlignment="Center" />
+							<TextBlock Text="PeerUP"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+						</StackPanel>
+						<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
+						<TextBlock Text="{Binding StatusSummaryText}"
                                    FontSize="11"
                                    Foreground="{StaticResource TextMutedBrush}" />
 					</StackPanel>
-					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
-					<TextBlock Text="UTC+9 (Чита)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-					<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
-					<TextBlock Text="PeerUP v1.0 (.NET 10)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-				</StackPanel>
-			</Grid>
-		</Border>
+
+					<StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                VerticalAlignment="Center">
+						<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+							<Grid Width="7" Height="7" VerticalAlignment="Center">
+								<Border CornerRadius="999"
+                                        Background="{StaticResource SuccessGreenBrush}"
+                                        IsVisible="{Binding IsDatabaseConnected}" />
+								<Border CornerRadius="999"
+                                        Background="#EF4444"
+                                        IsVisible="{Binding !IsDatabaseConnected}" />
+							</Grid>
+							<TextBlock Text="{Binding DatabaseStatusText}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+						</StackPanel>
+						<TextBlock Text="•" FontSize="11" Foreground="{StaticResource BorderDefaultBrush}" />
+						<TextBlock Text="PeerUP v1.0 (.NET 10)"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+					</StackPanel>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<!-- TODO: подключить <views:CallOverlayView DataContext="{Binding CallOverlay}" /> верхним слоем после появления CallViewModel в MainViewModel -->
 	</Grid>
 </Window>
