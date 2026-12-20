@@ -29,7 +29,7 @@ public partial class App : Application
     {
         var services = new ServiceCollection();
         services.AddScoped<IAuthService, AuthServiceImpl>();
-        services.AddSingleton<IProfileService, ProfileServiceFromDb>();
+        services.AddScoped<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
         services.AddScoped<ISearchService, SearchServiceFromDb>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>

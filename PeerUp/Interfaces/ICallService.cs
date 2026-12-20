@@ -23,5 +23,8 @@ namespace PeerUp.Interfaces
         Task<byte[]> GetLocalVideoFrameBytesAsync();
 
         bool IsInCall { get; } // статус соединения
+
+        // последний принятый кадр от собеседника (JPEG)
+        Task<byte[]> GetRemoteVideoFrameBytesAsync();
     }
 }
