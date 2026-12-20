@@ -110,13 +110,24 @@ namespace PeerUp.Services
                         // добавление новых связей 
                         foreach (var ps in profile.ProfileSubjects)
                         {
-                            ps.ProfileId = profile.Id; // гарантирование связи
-                            await _dbContext.ProfileSubjects.AddAsync(ps);
+                            await _dbContext.ProfileSubjects.AddAsync(new ProfileSubject
+                            {
+                                ProfileId = profile.Id,
+                                SubjectId = ps.SubjectId,
+                                GoalId = ps.GoalId,   // ← если у тебя свойство GoalId — подставь своё
+                                Level = ps.Level
+                            });
                         }
+
                         foreach (var slot in profile.AvailabilitySlots)
                         {
-                            slot.ProfileId = profile.Id;
-                            await _dbContext.AvailabilitySlots.AddAsync(slot);
+                            await _dbContext.AvailabilitySlots.AddAsync(new AvailabilitySlot
+                            {
+                                ProfileId = profile.Id,
+                                DayOfWeek = slot.DayOfWeek,
+                                StartHour = slot.StartHour,
+                                EndHour = slot.EndHour
+                            });
                         }
                     }
                 }
@@ -125,7 +136,7 @@ namespace PeerUp.Services
             } 
             catch(Exception ex)
             {
-                _logger.Log($"[ProfileService] Ошибка сохранения профиля: {ex.Message}");
+                _logger.Log($"[ProfileService] Ошибка сохранения профиля: {ex}");
                 throw;
             }
         }
