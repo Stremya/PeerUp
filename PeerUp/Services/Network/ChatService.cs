@@ -72,5 +72,29 @@ namespace PeerUp.Services.Network
                 return new List<ChatMessage>();
             }
         }
+        // пометить прочитанными все входящие сообщения диалога для указанного читателя
+        public async Task MarkAsReadAsync(int requestId, int readerId)
+        {
+            try
+            {
+                // одним UPDATE: чужие непрочитанные сообщения в диалоге
+                int updated = await _dbContext.ChatMessages
+                    .Where(m => m.RequestId == requestId
+                                && m.SenderId != readerId
+                                && !m.IsRead)
+                    .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsRead, true));
+
+                if (updated > 0)
+                {
+                    _logger.Log($"[ChatService] Помечено прочитанными {updated} сообщений (диалог {requestId}, читатель {readerId})");
+                }
+            }
+            catch (Exception ex)
+            {
+                // записываю ошибку в лог-файл и пробрасываю наверх, как в SendMessageAsync, чтобы интерфейс чата мог обработать ошибку
+                _logger.Log($"[ChatService] Ошибка при пометке прочитанными (RequestId={requestId}, ReaderId={readerId}): {ex.Message}");
+                throw;
+            }
+        }
     }
 }
