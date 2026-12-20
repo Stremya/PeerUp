@@ -55,7 +55,7 @@ public partial class SearchViewModel : ViewModelBase
         "Все слоты",
         "Будни (вечер)",
         "Выходные",
-        "Пересечение ≥ 2 ч"
+        "Свободных ≥ 2 ч"
     ];
 
     partial void OnSelectedSubjectChanged(Subject? value) => QueueFilterRefresh();
@@ -274,7 +274,7 @@ public partial class SearchViewModel : ViewModelBase
         {
             "Будни (вечер)" => source.Where(m => HasSlot(m, isWeekend: false, eveningOnly: true)),
             "Выходные" => source.Where(m => HasSlot(m, isWeekend: true, eveningOnly: false)),
-            "Пересечение ≥ 2 ч" => source.Where(m => GetOverlapHours(m) >= 2),
+            "Свободных ≥ 2 ч" => source.Where(m => GetAvailableHours(m) >= 2),
             _ => source
         };
     }
@@ -295,7 +295,7 @@ public partial class SearchViewModel : ViewModelBase
         });
     }
 
-    private static double GetOverlapHours(MatchResult match)
+    private static double GetAvailableHours(MatchResult match)
     {
         var slots = match.Candidate?.Profile?.AvailabilitySlots;
         if (slots == null || slots.Count == 0)

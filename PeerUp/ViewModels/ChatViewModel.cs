@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
@@ -10,10 +11,10 @@ using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
-public partial class ChatViewModel : ViewModelBase
+public partial class ChatViewModel : ViewModelBase, IDisposable
 {
     public const int MaxMessageLength = 1000;
-    public const int DefaultCallPort = 5000;
+    public const int DefaultCallPort = 5050;
 
     private readonly IChatService _chatService;
     private readonly IRequestService _requestService;
@@ -21,18 +22,40 @@ public partial class ChatViewModel : ViewModelBase
 
     private int _currentUserId;
     private CancellationTokenSource? _loadMessagesCts;
+    private bool _disposed;
 
-    [ObservableProperty] private BuddyRequest? _selectedConversation;
-    [ObservableProperty] private string _draftMessage = string.Empty;
-    [ObservableProperty] private bool _isSending;
-    [ObservableProperty] private string? _errorMessage;
-    [ObservableProperty] private string? _callStatusMessage;
-    [ObservableProperty] private bool _isInCall;
-    [ObservableProperty] private bool _isMicrophoneEnabled = true;
-    [ObservableProperty] private bool _isCameraEnabled;
-    [ObservableProperty] private string? _incomingCallSource;
-    [ObservableProperty] private string _callTargetHost = string.Empty;
-    [ObservableProperty] private int _callTargetPort = DefaultCallPort;
+    [ObservableProperty]
+    private BuddyRequest? _selectedConversation;
+
+    [ObservableProperty]
+    private string _draftMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSending;
+
+    [ObservableProperty]
+    private string? _errorMessage;
+
+    [ObservableProperty]
+    private string? _callStatusMessage;
+
+    [ObservableProperty]
+    private bool _isInCall;
+
+    [ObservableProperty]
+    private bool _isMicrophoneEnabled = true;
+
+    [ObservableProperty]
+    private bool _isCameraEnabled = true;
+
+    [ObservableProperty]
+    private string? _incomingCallSource;
+
+    [ObservableProperty]
+    private string _callTargetHost = string.Empty;
+
+    [ObservableProperty]
+    private int _callTargetPort = DefaultCallPort;
 
     public ChatViewModel(IChatService chatService, IRequestService requestService)
         : this(chatService, requestService, null)
@@ -148,7 +171,7 @@ public partial class ChatViewModel : ViewModelBase
         try
         {
             var history = await _chatService.GetMessagesAsync(conversation.Id);
-            if (cts.IsCancellationRequested) 
+            if (cts.IsCancellationRequested)
                 return;
 
             bool hasUnreadIncoming = false;
@@ -242,7 +265,9 @@ public partial class ChatViewModel : ViewModelBase
             CallStatusMessage = $"Вызов {CallTargetHost}:{CallTargetPort}...";
             await _callService.StartOutgoingCallAsync(CallTargetHost.Trim(), CallTargetPort);
             IsInCall = _callService.IsInCall;
-            CallStatusMessage = "Созвон активен.";
+            CallStatusMessage = IsInCall
+                ? "Созвон активен."
+                : "Собеседник не принял вызов.";
         }
         catch (Exception)
         {
@@ -273,7 +298,7 @@ public partial class ChatViewModel : ViewModelBase
     [RelayCommand]
     public async Task HangUpAsync()
     {
-        if (_callService == null) 
+        if (_callService == null)
             return;
 
         try
@@ -315,16 +340,56 @@ public partial class ChatViewModel : ViewModelBase
 
     private void OnIncomingCallReceived(string callerId)
     {
-        IncomingCallSource = callerId;
-        CallStatusMessage = $"Входящий звонок: {callerId}";
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_disposed)
+                return;
+
+            IncomingCallSource = callerId;
+            CallStatusMessage = $"Входящий звонок: {callerId}";
+        });
     }
 
     private void OnCallEnded()
     {
-        IsInCall = false;
-        IncomingCallSource = null;
-        CallStatusMessage = "Звонок завершён.";
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_disposed)
+                return;
+
+            IsInCall = false;
+            IncomingCallSource = null;
+            CallStatusMessage = "Звонок завершён.";
+        });
     }
 
-    private void OnMicrophoneToggled(bool enabled) => IsMicrophoneEnabled = enabled;
+    private void OnMicrophoneToggled(bool enabled)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_disposed)
+                return;
+
+            IsMicrophoneEnabled = enabled;
+        });
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+
+        if (_callService != null)
+        {
+            _callService.IncomingCallReceived -= OnIncomingCallReceived;
+            _callService.CallEnded -= OnCallEnded;
+            _callService.MicrophoneToggled -= OnMicrophoneToggled;
+        }
+
+        _loadMessagesCts?.Cancel();
+        _loadMessagesCts?.Dispose();
+        _loadMessagesCts = null;
+    }
 }
