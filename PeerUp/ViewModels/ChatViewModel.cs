@@ -124,16 +124,33 @@ public partial class ChatViewModel : ViewModelBase
             var history = await _chatService.GetMessagesAsync(conversation.Id);
             if (cts.IsCancellationRequested) return;
 
+            bool hasUnreadIncoming = false;
             foreach (var msg in history)
             {
                 if (msg.SenderId != _currentUserId && !msg.IsRead)
-                    msg.IsRead = true;
+                    hasUnreadIncoming = true;
 
                 Messages.Add(msg);
             }
 
-            // TODO(Иван): подключить _chatService.MarkAsReadAsync(conversation.Id, _currentUserId),
-            // когда метод появится в IChatService.
+            if (hasUnreadIncoming && _currentUserId != 0)
+            {
+                try
+                {
+                    await _chatService.MarkAsReadAsync(conversation.Id, _currentUserId);
+                    if (cts.IsCancellationRequested) return;
+
+                    foreach (var msg in Messages)
+                    {
+                        if (msg.SenderId != _currentUserId)
+                            msg.IsRead = true;
+                    }
+                }
+                catch (Exception)
+                {
+                    // История уже загружена; сбой отметки прочтения не скрываем за ошибкой загрузки
+                }
+            }
         }
         catch (OperationCanceledException)
         {
