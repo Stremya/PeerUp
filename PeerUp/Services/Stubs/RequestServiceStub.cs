@@ -35,5 +35,7 @@ namespace PeerUp.Services.Stubs
 
         public Task<bool> HasActiveRequestAsync(int userA, int userB)
             => Task.FromResult(false); // По умолчанию заявок нет
+
+        public Task CancelRequestAsync(int requestId) => Task.CompletedTask;
     }
 }
