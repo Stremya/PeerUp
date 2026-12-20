@@ -59,6 +59,7 @@ namespace PeerUp.Services.Network // остановка потоков, закр
                 _remoteMediaEndPoint = null;
                 _pendingRemoteMediaPort = null;
             }
+            Volatile.Write(ref _lastRemoteVideoFrame, null);
         }
 
         private void CleanupCallResources(bool notifyCallEnded = true)

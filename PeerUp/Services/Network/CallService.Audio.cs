@@ -205,7 +205,7 @@ namespace PeerUp.Services.Network // звук через OpenAL и UDP
                                     {
                                         byte[] videoFrame = new byte[rawData.Length - 1];
                                         Buffer.BlockCopy(rawData, 1, videoFrame, 0, videoFrame.Length);
-                                        _lastRemoteVideoFrame = videoFrame;
+                                        Volatile.Write(ref _lastRemoteVideoFrame, videoFrame);
                                     }
                                 }
                             }

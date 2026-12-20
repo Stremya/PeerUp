@@ -11,6 +11,18 @@ namespace PeerUp.Services.Network // видео через OpenCV и UDP
         public void ToggleCamera(bool enable)
         {
             _isCameraEnabled = enable;
+
+            if (!enable)
+            {
+                lock (_cameraLock)
+                {
+                    _videoCapture?.Release();
+                    _videoCapture?.Dispose();
+                    _videoCapture = null;
+                }
+            }
+
+            _logger.Log($"[CallService] Камера {(enable ? "включена" : "выключена")}.");
         }
 
         public Task<byte[]> GetLocalVideoFrameBytesAsync()
