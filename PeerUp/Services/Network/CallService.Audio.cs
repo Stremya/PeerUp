@@ -201,6 +201,12 @@ namespace PeerUp.Services.Network // звук через OpenAL и UDP
                                             }
                                         }
                                     }
+                                    else if (rawData.Length > 1 && rawData[0] == PacketTypeVideo)
+                                    {
+                                        byte[] videoFrame = new byte[rawData.Length - 1];
+                                        Buffer.BlockCopy(rawData, 1, videoFrame, 0, videoFrame.Length);
+                                        _lastRemoteVideoFrame = videoFrame;
+                                    }
                                 }
                             }
                             catch (ObjectDisposedException)

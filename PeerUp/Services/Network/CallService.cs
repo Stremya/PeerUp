@@ -41,7 +41,8 @@ namespace PeerUp.Services.Network // поля, события, конструк�
         private volatile bool _isCameraEnabled = true;
         private int _disposed;
 
-        private readonly int _listenPort = 5050;
+        private readonly int _listenPort;
+        private byte[]? _lastRemoteVideoFrame;
 
         private const byte PacketTypeAudio = 0x01;
         private const byte PacketTypeVideo = 0x02;
@@ -52,9 +53,10 @@ namespace PeerUp.Services.Network // поля, события, конструк�
 
         public bool IsInCall => _isInCall;
 
-        public CallService(FileLogger logger, int? localMediaPort = null, bool strictUdpSourceCheck = false)
+        public CallService(FileLogger logger, int listenPort = 5050, int? localMediaPort = null, bool strictUdpSourceCheck = false)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _listenPort = listenPort;
             _localMediaPort = localMediaPort ?? 0;
             _strictUdpSourceCheck = strictUdpSourceCheck;
             StartListeningForIncomingCalls(_listenPort);

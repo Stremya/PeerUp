@@ -49,6 +49,11 @@ namespace PeerUp.Services.Network // видео через OpenCV и UDP
                 }
             });
         }
+        public Task<byte[]> GetRemoteVideoFrameBytesAsync()
+        {
+            byte[]? frame = Volatile.Read(ref _lastRemoteVideoFrame);
+            return Task.FromResult(frame ?? Array.Empty<byte>());
+        }
 
         private void StartVideoLoop()
         {
