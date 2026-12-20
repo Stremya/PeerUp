@@ -10,6 +10,7 @@ using PeerUp.ViewModels;
 using PeerUp.Views;
 using PeerUp.Services.Network;
 using System;
+using System.IO;
 using PeerUp.Services;
 using PeerUp.Core;
 
@@ -28,6 +29,9 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
+        var connectionString = File.Exists("connection.local.txt")
+            ? File.ReadAllText("connection.local.txt").Trim()
+            : "Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
         services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddScoped<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
@@ -49,7 +53,7 @@ public partial class App : Application
         services.AddSingleton<IEmailService, EmailService>();
         services.AddSingleton<FileLogger>();
         services.AddDbContext<AppDbContext>(options => 
-            options.UseSqlServer("Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True"));
+            options.UseSqlServer(connectionString));
 
         services.AddTransient<LoginViewModel>();
         services.AddTransient<RegisterViewModel>();
