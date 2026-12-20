@@ -133,6 +133,8 @@ namespace PeerUp.Data
                 // дефолтные значения
                 entity.Property(r => r.Status).HasDefaultValue(RequestStatus.Pending);
                 entity.Property(r => r.CreatedAt).HasDefaultValueSql("GETDATE()");
+
+                entity.ToTable("BuddyRequests", tb => tb.HasTrigger("trg_BuddyRequests_StatusAudit"));
             });
 
             // Настройка таблицы ChatMessages

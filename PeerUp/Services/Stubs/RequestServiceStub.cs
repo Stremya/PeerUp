@@ -11,7 +11,7 @@ namespace PeerUp.Services.Stubs
     {
         public Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId)
         {
-            // Имитация успеха: создаем объект с фиктивным ID
+            // Имитация успеха: создание объекта с фиктивным ID
             return Task.FromResult((BuddyRequest?)new BuddyRequest
             {
                 Id = 1,
