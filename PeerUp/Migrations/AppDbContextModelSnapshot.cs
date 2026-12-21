@@ -149,6 +149,13 @@ namespace PeerUp.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
+                    b.Property<string>("ModeratorComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ModeratorId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -166,12 +173,20 @@ namespace PeerUp.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ModeratorId");
+
                     b.HasIndex("ReportedUserId");
 
                     b.HasIndex("ReporterId");
 
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ReporterId", "ReportedUserId", "Status");
+
                     b.ToTable("Complaints", t =>
                         {
+                            t.HasCheckConstraint("CK_Complaints_NotSelfReport", "[ReporterId] <> [ReportedUserId]");
+
                             t.HasCheckConstraint("CK_Complaints_ReasonNotEmpty", "[Reason] <> ''");
                         });
                 });
@@ -376,6 +391,32 @@ namespace PeerUp.Migrations
                         .IsRequired();
 
                     b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("PeerUp.Models.Complaint", b =>
+                {
+                    b.HasOne("PeerUp.Models.User", "Moderator")
+                        .WithMany()
+                        .HasForeignKey("ModeratorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PeerUp.Models.User", "ReportedUser")
+                        .WithMany()
+                        .HasForeignKey("ReportedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PeerUp.Models.User", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Moderator");
+
+                    b.Navigation("ReportedUser");
+
+                    b.Navigation("Reporter");
                 });
 
             modelBuilder.Entity("PeerUp.Models.Profile", b =>

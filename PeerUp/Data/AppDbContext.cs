@@ -162,6 +162,35 @@ namespace PeerUp.Data
                 entity.Property(c => c.CreatedAt).HasDefaultValueSql("GETDATE()");
 
                 entity.ToTable(t => t.HasCheckConstraint("CK_Complaints_ReasonNotEmpty", "[Reason] <> ''"));
+
+                entity.HasOne(c => c.Reporter)
+                    .WithMany()
+                    .HasForeignKey(c => c.ReporterId)
+                    .OnDelete(DeleteBehavior.Restrict); // ← Не удалять жалобы при удалении репортера
+
+                entity.HasOne(c => c.ReportedUser)
+                    .WithMany()
+                    .HasForeignKey(c => c.ReportedUserId)
+                    .OnDelete(DeleteBehavior.Restrict); // ← Не удалять жалобы при удалении нарушителя
+
+                entity.HasOne(c => c.Moderator)
+                    .WithMany()
+                    .HasForeignKey(c => c.ModeratorId)
+                    .IsRequired(false) // ← ModeratorId nullable, поэтому IsRequired = false
+                    .OnDelete(DeleteBehavior.SetNull); // ← При удалении модератора обнулить поле, но сохранить жалобу
+
+
+                // Комментарий модератора ограничить
+                entity.Property(c => c.ModeratorComment).HasMaxLength(500);
+
+                // Индекс для быстрого поиска жалоб по статусу (для фильтрации в UI)
+                entity.HasIndex(c => c.Status);
+
+                // Составной индекс: кто жалуется на кого + статус (ускоряет проверку дублей в SubmitComplaintAsync)
+                entity.HasIndex(c => new { c.ReporterId, c.ReportedUserId, c.Status });
+
+                // Проверка: нельзя подать жалобу на самого себя (дублирование логики сервиса на уровне БД)
+                entity.ToTable(t => t.HasCheckConstraint("CK_Complaints_NotSelfReport", "[ReporterId] <> [ReportedUserId]"));
             });
         }
     }
