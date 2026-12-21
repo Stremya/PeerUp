@@ -68,15 +68,15 @@ namespace PeerUp.Services
         }
 
         // вход 
-        public async Task<User?> LoginAsync(string email, string password)
+        public async Task<User?> LoginAsync(string identifier, string password)
         {
             try
             {
                 // поиск пользователя по email
-                var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == email.Trim().ToLower());
+                var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == identifier || u.Email == identifier.Trim().ToLower());
                 if (user == null)
                 {
-                    _logger.Log($"[Auth] Неудачный вход: пользователь не найден ({email})");
+                    _logger.Log($"[Auth] Неудачный вход: пользователь не найден ({identifier})");
                     return null; // такого пользователя нет
                 }
 
@@ -90,15 +90,15 @@ namespace PeerUp.Services
                 // сравнение хэшов побайтно
                 if (!storedHashBytes.SequenceEqual(inputHashBytes))
                 {
-                    _logger.Log($"[Auth] Неудачный вход: неверный пароль ({email})");
+                    _logger.Log($"[Auth] Неудачный вход: неверный пароль ({identifier})");
                     return null; // пароли не совпадают 
                 }
 
-                _logger.Log($"[Auth] Успешный вход: {email}");
+                _logger.Log($"[Auth] Успешный вход: {identifier}");
                 return user;
             } catch (Exception ex)
             {
-                _logger.Log($"[Auth] Ошибка при входе ({email}): {ex.Message}");
+                _logger.Log($"[Auth] Ошибка при входе ({identifier}): {ex.Message}");
                 throw;
             }
         }

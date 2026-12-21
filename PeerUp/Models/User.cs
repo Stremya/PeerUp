@@ -14,6 +14,7 @@ namespace PeerUp.Models
     public class User
     {
         public int Id { get; set; } // id пользователя
+        public string Username { get; set; } = string.Empty; // логин пользователя
         public string Email { get; set; } = string.Empty; // email пользователя
         public string PasswordHash { get; set; } = string.Empty; // пароль от аккаунта пользователя
         public string? Salt { get; set; } // соль пароля
