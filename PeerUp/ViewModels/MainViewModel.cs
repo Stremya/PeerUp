@@ -65,6 +65,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                 OnPropertyChanged(nameof(IsRequestsTab));
                 OnPropertyChanged(nameof(IsChatTab));
                 OnPropertyChanged(nameof(IsProfileTab));
+                OnPropertyChanged(nameof(IsModerationTab));
+                OnPropertyChanged(nameof(IsAdminTab));
             }
         }
     }
@@ -73,6 +75,19 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public bool IsRequestsTab => CurrentTab == "Requests";
     public bool IsChatTab => CurrentTab == "Chat";
     public bool IsProfileTab => CurrentTab == "Profile";
+    public bool IsModerationTab => CurrentTab == "Moderation";
+    public bool IsAdminTab => CurrentTab == "Admin";
+
+    public UserRole CurrentUserRole => _currentUser?.Role ?? UserRole.Student;
+    public bool IsModeratorOrAdmin => _currentUser?.Role is UserRole.Moder or UserRole.Admin;
+    public bool IsAdmin => _currentUser?.Role == UserRole.Admin;
+
+    public string CurrentUserRoleBadgeText => CurrentUserRole switch
+    {
+        UserRole.Admin => "Админ",
+        UserRole.Moder => "Модератор",
+        _ => "Студент"
+    };
 
     public bool IsAuthenticated
     {
@@ -292,6 +307,28 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void NavigateProfile() => OpenProfileScreen(isOnboarding: false);
 
+    [RelayCommand]
+    public async Task NavigateModeration()
+    {
+        if (_currentUser == null || !IsModeratorOrAdmin) return;
+
+        CurrentTab = "Moderation";
+        var moderationVm = ResolvePage<ModeratorViewModel>();
+        CurrentPage = moderationVm;
+        await moderationVm.LoadComplaintsAsync();
+    }
+
+    [RelayCommand]
+    public async Task NavigateAdmin()
+    {
+        if (_currentUser == null || !IsAdmin) return;
+
+        CurrentTab = "Admin";
+        var adminVm = ResolvePage<AdminViewModel>();
+        CurrentPage = adminVm;
+        await adminVm.LoadAsync();
+    }
+
     private async void OpenProfileScreen(bool isOnboarding)
     {
         if (_currentUser == null) return;
@@ -401,6 +438,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         IsDatabaseConnected = false;
         DatabaseStatusText = "SQL Server: Отключено";
         StatusSummaryText = "Активных заявок: 0";
+        NotifyRolePropertiesChanged();
         ShowLogin();
     }
 
@@ -419,6 +457,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentUserTimeZone = user.Profile != null
             ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
             : string.Empty;
+
+        NotifyRolePropertiesChanged();
+    }
+
+    private void NotifyRolePropertiesChanged()
+    {
+        OnPropertyChanged(nameof(CurrentUserRole));
+        OnPropertyChanged(nameof(IsModeratorOrAdmin));
+        OnPropertyChanged(nameof(IsAdmin));
+        OnPropertyChanged(nameof(CurrentUserRoleBadgeText));
     }
 
     private static string FormatTimeZoneOffset(int offset) => offset switch
