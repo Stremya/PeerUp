@@ -29,6 +29,7 @@ namespace PeerUp.Data
             {
                 // Уникальный email
                 entity.HasIndex(u => u.Email).IsUnique();
+                entity.HasIndex(u => u.Username).IsUnique();
 
                 // дефолтные данные
                 entity.Property(u => u.CreatedAt).HasDefaultValueSql("GETDATE()");

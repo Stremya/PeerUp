@@ -87,7 +87,12 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("SenderId");
 
-                    b.ToTable("BuddyRequests");
+                    b.ToTable("BuddyRequests", null, t =>
+                        {
+                            t.HasTrigger("trg_BuddyRequests_StatusAudit");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("PeerUp.Models.ChatMessage", b =>
@@ -329,9 +334,16 @@ namespace PeerUp.Migrations
                     b.Property<string>("Salt")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
                         .IsUnique();
 
                     b.ToTable("Users", t =>
