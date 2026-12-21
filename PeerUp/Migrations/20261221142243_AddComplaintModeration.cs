@@ -10,102 +10,59 @@ namespace PeerUp.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "ModeratorComment",
-                table: "Complaints",
-                type: "nvarchar(500)",
-                maxLength: 500,
-                nullable: true);
+            // Колонки (добавляем только если их нет)
+            migrationBuilder.Sql(@"
+                IF COL_LENGTH('dbo.Complaints', 'ModeratorComment') IS NULL
+                    ALTER TABLE Complaints ADD ModeratorComment nvarchar(500) NULL;
+                IF COL_LENGTH('dbo.Complaints', 'ModeratorId') IS NULL
+                    ALTER TABLE Complaints ADD ModeratorId int NULL;");
 
-            migrationBuilder.AddColumn<int>(
-                name: "ModeratorId",
-                table: "Complaints",
-                type: "int",
-                nullable: true);
+            // Индексы (только новые; ReporterId/ReportedUserId уже из InitialCreate)
+            migrationBuilder.Sql(@"
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_ModeratorId' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    CREATE INDEX IX_Complaints_ModeratorId ON Complaints(ModeratorId);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_Status' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    CREATE INDEX IX_Complaints_Status ON Complaints(Status);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_ReporterId_ReportedUserId_Status' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    CREATE INDEX IX_Complaints_ReporterId_ReportedUserId_Status ON Complaints(ReporterId, ReportedUserId, Status);");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Complaints_ModeratorId",
-                table: "Complaints",
-                column: "ModeratorId");
+            // Внешние ключи (в InitialCreate их не было вообще)
+            migrationBuilder.Sql(@"
+                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ReporterId')
+                    ALTER TABLE Complaints ADD CONSTRAINT FK_Complaints_Users_ReporterId FOREIGN KEY (ReporterId) REFERENCES Users(Id);
+                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ReportedUserId')
+                    ALTER TABLE Complaints ADD CONSTRAINT FK_Complaints_Users_ReportedUserId FOREIGN KEY (ReportedUserId) REFERENCES Users(Id);
+                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ModeratorId')
+                    ALTER TABLE Complaints ADD CONSTRAINT FK_Complaints_Users_ModeratorId FOREIGN KEY (ModeratorId) REFERENCES Users(Id) ON DELETE SET NULL;");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Complaints_ReporterId_ReportedUserId_Status",
-                table: "Complaints",
-                columns: new[] { "ReporterId", "ReportedUserId", "Status" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Complaints_Status",
-                table: "Complaints",
-                column: "Status");
-
-            migrationBuilder.AddCheckConstraint(
-                name: "CK_Complaints_NotSelfReport",
-                table: "Complaints",
-                sql: "[ReporterId] <> [ReportedUserId]");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Complaints_Users_ModeratorId",
-                table: "Complaints",
-                column: "ModeratorId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Complaints_Users_ReportedUserId",
-                table: "Complaints",
-                column: "ReportedUserId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Complaints_Users_ReporterId",
-                table: "Complaints",
-                column: "ReporterId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+            // CHECK: нельзя жаловаться на себя
+            migrationBuilder.Sql(@"
+                IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_Complaints_NotSelfReport' AND parent_object_id = OBJECT_ID('dbo.Complaints'))
+                    ALTER TABLE Complaints ADD CONSTRAINT CK_Complaints_NotSelfReport CHECK (ReporterId <> ReportedUserId);");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Complaints_Users_ModeratorId",
-                table: "Complaints");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Complaints_Users_ReportedUserId",
-                table: "Complaints");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Complaints_Users_ReporterId",
-                table: "Complaints");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Complaints_ModeratorId",
-                table: "Complaints");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Complaints_ReporterId_ReportedUserId_Status",
-                table: "Complaints");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Complaints_Status",
-                table: "Complaints");
-
-            migrationBuilder.DropCheckConstraint(
-                name: "CK_Complaints_NotSelfReport",
-                table: "Complaints");
-
-            migrationBuilder.DropColumn(
-                name: "ModeratorComment",
-                table: "Complaints");
-
-            migrationBuilder.DropColumn(
-                name: "ModeratorId",
-                table: "Complaints");
+            migrationBuilder.Sql(@"
+                IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_Complaints_NotSelfReport' AND parent_object_id = OBJECT_ID('dbo.Complaints'))
+                    ALTER TABLE Complaints DROP CONSTRAINT CK_Complaints_NotSelfReport;
+                IF EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ModeratorId')
+                    ALTER TABLE Complaints DROP CONSTRAINT FK_Complaints_Users_ModeratorId;
+                IF EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ReportedUserId')
+                    ALTER TABLE Complaints DROP CONSTRAINT FK_Complaints_Users_ReportedUserId;
+                IF EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Complaints_Users_ReporterId')
+                    ALTER TABLE Complaints DROP CONSTRAINT FK_Complaints_Users_ReporterId;
+                IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_ReporterId_ReportedUserId_Status' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    DROP INDEX IX_Complaints_ReporterId_ReportedUserId_Status ON Complaints;
+                IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_Status' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    DROP INDEX IX_Complaints_Status ON Complaints;
+                IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Complaints_ModeratorId' AND object_id = OBJECT_ID('dbo.Complaints'))
+                    DROP INDEX IX_Complaints_ModeratorId ON Complaints;
+                IF COL_LENGTH('dbo.Complaints', 'ModeratorId') IS NOT NULL
+                    ALTER TABLE Complaints DROP COLUMN ModeratorId;
+                IF COL_LENGTH('dbo.Complaints', 'ModeratorComment') IS NOT NULL
+                    ALTER TABLE Complaints DROP COLUMN ModeratorComment;");
         }
     }
 }

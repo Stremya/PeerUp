@@ -1,12 +1,13 @@
-﻿using System;
-using System.Security.Cryptography;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using PeerUp.Data;
 using PeerUp.Interfaces;
 using PeerUp.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace PeerUp.Services
 {
@@ -46,6 +47,7 @@ namespace PeerUp.Services
                 var newUser = new User
                 {
                     Email = email.Trim().ToLower(),
+                    Username = await GenerateUsernameAsync(email),
                     PasswordHash = Convert.ToBase64String(hashBytes),
                     Salt = Convert.ToBase64String(salt),
                     CreatedAt = DateTime.Now,
@@ -62,7 +64,7 @@ namespace PeerUp.Services
             }
             catch (Exception ex) 
             {
-                _logger.Log($"[Auth] Ошибка при регистрации ({email}): {ex.Message}");
+                _logger.Log($"[Auth] Ошибка при регистрации ({email}): {ex}");
                 throw;
             }
         }
@@ -71,7 +73,7 @@ namespace PeerUp.Services
         public async Task<User?> LoginAsync(string identifier, string password)
         {
             try
-            {
+            {   
                 // поиск пользователя по email
                 var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == identifier || u.Email == identifier.Trim().ToLower());
                 if (user == null)
@@ -125,6 +127,20 @@ namespace PeerUp.Services
             // шифрование через SHA256
             using var sha256 = SHA256.Create();
             return sha256.ComputeHash(combined);
+        }
+
+        private async Task<string> GenerateUsernameAsync(string email)
+        {
+            var prefix = email.Contains('@') ? email.Split('@')[0] : email;
+            prefix = new string(prefix.Where(char.IsLetterOrDigit).ToArray());
+            if (string.IsNullOrWhiteSpace(prefix)) prefix = "user";
+
+            var candidate = prefix;
+            var suffix = 1;
+            while (await _dbContext.Users.AnyAsync(u => u.Username == candidate))
+                candidate = $"{prefix}_{suffix++}";
+
+            return candidate;
         }
     }
 }
