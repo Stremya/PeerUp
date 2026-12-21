@@ -36,8 +36,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public MainViewModel(IServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
-
-        // При запуске открываем экран входа (шапка и статусбар скрыты до авторизации)
         ShowLogin();
     }
 
@@ -210,12 +208,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         try
         {
             SetCurrentUser(user);
+            await HydrateUserProfileAsync(user);
             await RefreshCountersAndStatusAsync();
-
-            if (user.Profile == null)
-                OpenProfileScreen(isOnboarding: true);
-            else
-                await NavigateSearch();
+            await NavigateSearch();
         }
         catch (Exception)
         {
@@ -228,12 +223,34 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         try
         {
             SetCurrentUser(user);
+            await HydrateUserProfileAsync(user);
             await RefreshCountersAndStatusAsync();
             OpenProfileScreen(isOnboarding: true);
         }
         catch (Exception)
         {
             DatabaseStatusText = "SQL Server: Ошибка после регистрации";
+        }
+    }
+
+    private async Task HydrateUserProfileAsync(User user)
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var profileService = scope.ServiceProvider.GetService<IProfileService>();
+            if (profileService == null) return;
+
+            var loadedProfile = await profileService.GetProfileAsync(user.Id);
+            if (loadedProfile != null)
+            {
+                user.Profile = loadedProfile;
+                SetCurrentUser(user);
+            }
+        }
+        catch (Exception)
+        {
+            // Не блокируем вход, если профиль ещё не создан
         }
     }
 
@@ -245,7 +262,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentTab = "Search";
         var searchVm = ResolvePage<SearchViewModel>();
         CurrentPage = searchVm;
-        await searchVm.LoadCandidatesAsync(_currentUser.Id);
+        await searchVm.LoadCandidatesAsync(_currentUser.Id, _currentUser.Profile);
     }
 
     [RelayCommand]
@@ -294,8 +311,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                         SetCurrentUser(_currentUser);
                     }
 
-                    if (isOnboarding)
-                        await NavigateSearch();
+                    await HydrateUserProfileAsync(_currentUser!);
+                    await NavigateSearch();
                 }
                 catch (Exception)
                 {
@@ -404,8 +421,21 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             : string.Empty;
     }
 
-    private static string FormatTimeZoneOffset(int offset) =>
-        offset >= 0 ? $"UTC+{offset}" : $"UTC{offset}";
+    private static string FormatTimeZoneOffset(int offset) => offset switch
+    {
+        2 => "Калининград (UTC+2)",
+        3 => "Москва (UTC+3)",
+        4 => "Самара (UTC+4)",
+        5 => "Екатеринбург (UTC+5)",
+        6 => "Омск (UTC+6)",
+        7 => "Красноярск (UTC+7)",
+        8 => "Иркутск (UTC+8)",
+        9 => "Якутск (UTC+9)",
+        10 => "Владивосток (UTC+10)",
+        11 => "Магадан (UTC+11)",
+        12 => "Камчатка (UTC+12)",
+        _ => offset >= 0 ? $"UTC+{offset}" : $"UTC{offset}"
+    };
 
     private static string BuildInitials(string fullName, string email)
     {

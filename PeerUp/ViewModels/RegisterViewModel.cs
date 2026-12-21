@@ -9,25 +9,35 @@ namespace PeerUp.ViewModels;
 public partial class RegisterViewModel : ViewModelBase
 {
     private readonly IAuthService _authService;
+    private readonly IEmailService? _emailService;
 
     private string _email = string.Empty;
     private string _password = string.Empty;
     private string _confirmPassword = string.Empty;
+    private string _verificationCode = string.Empty;
+    private string? _expectedVerificationCode;
+    private bool _isVerificationSent;
+    private bool _isEmailVerified;
+    private bool _isPasswordVisible;
     private string _errorMessage = string.Empty;
+    private string _statusMessage = string.Empty;
     private bool _hasEmailError;
     private bool _hasPasswordError;
     private bool _hasConfirmPasswordError;
     private bool _isBusy;
 
-    // Событие успешной регистрации для открытия мастера профиля
     public event Action<User>? RegistrationSucceeded;
-
-    // Событие возврата на экран авторизации
     public event Action? NavigateToLoginRequested;
 
     public RegisterViewModel(IAuthService authService)
+        : this(authService, null)
+    {
+    }
+
+    public RegisterViewModel(IAuthService authService, IEmailService? emailService)
     {
         _authService = authService;
+        _emailService = emailService;
     }
 
     public string Email
@@ -36,7 +46,11 @@ public partial class RegisterViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _email, value))
+            {
                 HasEmailError = false;
+                IsEmailVerified = false;
+                _expectedVerificationCode = null;
+            }
         }
     }
 
@@ -60,10 +74,40 @@ public partial class RegisterViewModel : ViewModelBase
         }
     }
 
+    public string VerificationCode
+    {
+        get => _verificationCode;
+        set => SetProperty(ref _verificationCode, value);
+    }
+
+    public bool IsVerificationSent
+    {
+        get => _isVerificationSent;
+        private set => SetProperty(ref _isVerificationSent, value);
+    }
+
+    public bool IsEmailVerified
+    {
+        get => _isEmailVerified;
+        private set => SetProperty(ref _isEmailVerified, value);
+    }
+
+    public bool IsPasswordVisible
+    {
+        get => _isPasswordVisible;
+        set => SetProperty(ref _isPasswordVisible, value);
+    }
+
     public string ErrorMessage
     {
         get => _errorMessage;
         set => SetProperty(ref _errorMessage, value);
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set => SetProperty(ref _statusMessage, value);
     }
 
     public bool HasEmailError
@@ -90,26 +134,91 @@ public partial class RegisterViewModel : ViewModelBase
         set => SetProperty(ref _isBusy, value);
     }
 
-    // Команда возврата на экран входа (NavigateToLoginCommand)
     [RelayCommand]
-    private void NavigateToLogin()
+    private void TogglePasswordVisibility() => IsPasswordVisible = !IsPasswordVisible;
+
+    [RelayCommand]
+    private void NavigateToLogin() => NavigateToLoginRequested?.Invoke();
+
+    [RelayCommand]
+    private async Task SendVerificationCodeAsync()
     {
-        NavigateToLoginRequested?.Invoke();
+        if (IsBusy) return;
+
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+        HasEmailError = false;
+
+        if (!IsValidEmail(Email))
+        {
+            HasEmailError = true;
+            ErrorMessage = "Введите корректный email.";
+            return;
+        }
+
+        if (_emailService == null)
+        {
+            // Заготовка на случай, если серверная отправка кода ещё не подключена
+            IsEmailVerified = true;
+            StatusMessage = "Подтверждение кода пока не требуется.";
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            string code = Random.Shared.Next(100000, 999999).ToString();
+            _expectedVerificationCode = code;
+            await _emailService.SendVerificationCodeAsync(Email.Trim(), code);
+            IsVerificationSent = true;
+            StatusMessage = "Код подтверждения отправлен на почту.";
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось отправить код подтверждения.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
-    // Команда регистрации нового студента (RegisterCommand)
+    [RelayCommand]
+    private void VerifyCode()
+    {
+        ErrorMessage = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_expectedVerificationCode))
+        {
+            IsEmailVerified = true;
+            StatusMessage = "Код подтверждён.";
+            return;
+        }
+
+        if (string.Equals(VerificationCode.Trim(), _expectedVerificationCode, StringComparison.Ordinal))
+        {
+            IsEmailVerified = true;
+            StatusMessage = "Email подтверждён.";
+        }
+        else
+        {
+            IsEmailVerified = false;
+            ErrorMessage = "Неверный код подтверждения.";
+        }
+    }
+
     [RelayCommand]
     private async Task RegisterAsync()
     {
         if (IsBusy) return;
 
         ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
         HasEmailError = false;
         HasPasswordError = false;
         HasConfirmPasswordError = false;
 
-        // Проверка формата email
-        if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
+        if (!IsValidEmail(Email))
         {
             HasEmailError = true;
             ErrorMessage = "Введите корректный email.";
@@ -123,11 +232,16 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        // Проверка подтверждения пароля
         if (string.IsNullOrWhiteSpace(ConfirmPassword) || Password != ConfirmPassword)
         {
             HasConfirmPasswordError = true;
             ErrorMessage = "Пароли не совпадают.";
+            return;
+        }
+
+        if (_emailService != null && _expectedVerificationCode != null && !IsEmailVerified)
+        {
+            ErrorMessage = "Подтвердите email кодом из письма.";
             return;
         }
 
@@ -136,7 +250,6 @@ public partial class RegisterViewModel : ViewModelBase
             IsBusy = true;
 
             User? createdUser = await _authService.RegisterAsync(Email, Password);
-
             if (createdUser == null)
             {
                 HasEmailError = true;
@@ -155,4 +268,7 @@ public partial class RegisterViewModel : ViewModelBase
             IsBusy = false;
         }
     }
+
+    private static bool IsValidEmail(string email) =>
+        !string.IsNullOrWhiteSpace(email) && email.Contains('@') && email.Contains('.');
 }
