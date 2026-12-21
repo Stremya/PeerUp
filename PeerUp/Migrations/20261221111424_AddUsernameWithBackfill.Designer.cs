@@ -12,8 +12,8 @@ using PeerUp.Data;
 namespace PeerUp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261221094635_AddUsernameToUser")]
-    partial class AddUsernameToUser
+    [Migration("20261221111424_AddUsernameWithBackfill")]
+    partial class AddUsernameWithBackfill
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

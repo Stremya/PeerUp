@@ -5,7 +5,7 @@
 namespace PeerUp.Migrations
 {
     /// <inheritdoc />
-    public partial class AddUsernameToUser : Migration
+    public partial class AddUsernameWithBackfill : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,6 +16,13 @@ namespace PeerUp.Migrations
                 type: "nvarchar(450)",
                 nullable: false,
                 defaultValue: "");
+            migrationBuilder.Sql(@"
+                UPDATE Users 
+                SET Username = CASE 
+                    WHEN CHARINDEX('@', Email) > 0 THEN LEFT(Email, CHARINDEX('@', Email) - 1)
+                    ELSE 'user_' + CAST(Id AS NVARCHAR(10))
+                END;
+            ");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Username",
