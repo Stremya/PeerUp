@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,14 +17,17 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 {
     public const int MaxMessageLength = 1000;
     public const int DefaultCallPort = 5050;
+    private static readonly TimeSpan VideoFrameInterval = TimeSpan.FromMilliseconds(33);
 
     private readonly IChatService _chatService;
     private readonly IRequestService _requestService;
     private readonly ICallService? _callService;
+    private readonly DispatcherTimer _videoTimer;
 
     private int _currentUserId;
     private CancellationTokenSource? _loadMessagesCts;
     private bool _disposed;
+    private bool _isPollingFrames;
 
     [ObservableProperty]
     private BuddyRequest? _selectedConversation;
@@ -57,6 +62,12 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private int _callTargetPort = DefaultCallPort;
 
+    [ObservableProperty]
+    private Bitmap? _localVideoFrame;
+
+    [ObservableProperty]
+    private Bitmap? _remoteVideoFrame;
+
     public ChatViewModel(IChatService chatService, IRequestService requestService)
         : this(chatService, requestService, null)
     {
@@ -71,12 +82,14 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         _requestService = requestService;
         _callService = callService;
 
+        _videoTimer = new DispatcherTimer(VideoFrameInterval, DispatcherPriority.Background, OnVideoTimerTick);
+
         if (_callService != null)
         {
             _callService.IncomingCallReceived += OnIncomingCallReceived;
             _callService.CallEnded += OnCallEnded;
             _callService.MicrophoneToggled += OnMicrophoneToggled;
-            _isInCall = _callService.IsInCall;
+            IsInCall = _callService.IsInCall;
         }
     }
 
@@ -90,6 +103,14 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         && !IsSending
         && !string.IsNullOrWhiteSpace(DraftMessage)
         && DraftMessage.Length <= MaxMessageLength;
+
+    public bool HasRemoteVideo => RemoteVideoFrame != null;
+
+    public bool HasIncomingCall => !string.IsNullOrWhiteSpace(IncomingCallSource);
+
+    public string MicrophoneButtonText => IsMicrophoneEnabled ? "Микрофон: Вкл" : "Микрофон: Выкл";
+
+    public string CameraButtonText => IsCameraEnabled ? "Камера: Вкл" : "Камера: Выкл";
 
     partial void OnSelectedConversationChanged(BuddyRequest? value)
     {
@@ -107,6 +128,33 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     partial void OnIsSendingChanged(bool value)
     {
         OnPropertyChanged(nameof(CanSendMessage));
+    }
+
+    partial void OnIsMicrophoneEnabledChanged(bool value) =>
+        OnPropertyChanged(nameof(MicrophoneButtonText));
+
+    partial void OnIsCameraEnabledChanged(bool value) =>
+        OnPropertyChanged(nameof(CameraButtonText));
+
+    partial void OnIncomingCallSourceChanged(string? value) =>
+        OnPropertyChanged(nameof(HasIncomingCall));
+
+    partial void OnRemoteVideoFrameChanged(Bitmap? value) =>
+        OnPropertyChanged(nameof(HasRemoteVideo));
+
+    partial void OnIsInCallChanged(bool value)
+    {
+        if (_disposed)
+            return;
+
+        if (value && _callService != null)
+        {
+            _videoTimer.Start();
+        }
+        else
+        {
+            StopVideoPollingAndClearFrames();
+        }
     }
 
     public async Task LoadConversationsAsync(int currentUserId, int? preselectRequestId = null)
@@ -338,6 +386,90 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         IsCameraEnabled = next;
     }
 
+    private async void OnVideoTimerTick(object? sender, EventArgs e)
+    {
+        if (_disposed || !IsInCall || _callService == null || _isPollingFrames)
+            return;
+
+        _isPollingFrames = true;
+        try
+        {
+            byte[]? localBytes = null;
+            try
+            {
+                localBytes = await _callService.GetLocalVideoFrameBytesAsync();
+            }
+            catch (Exception)
+            {
+                // Отдельный сбой локального кадра не останавливает опрос удалённого
+            }
+
+            if (_disposed || !IsInCall)
+                return;
+
+            byte[]? remoteBytes = null;
+            try
+            {
+                remoteBytes = await _callService.GetRemoteVideoFrameBytesAsync();
+            }
+            catch (Exception)
+            {
+                // Отдельный сбой удалённого кадра не должен ронять таймер звонка
+            }
+
+            if (_disposed || !IsInCall)
+                return;
+
+            ReplaceFrame(ref _localVideoFrame, nameof(LocalVideoFrame), localBytes);
+            ReplaceFrame(ref _remoteVideoFrame, nameof(RemoteVideoFrame), remoteBytes);
+        }
+        finally
+        {
+            _isPollingFrames = false;
+        }
+    }
+
+    private void ReplaceFrame(ref Bitmap? targetField, string propertyName, byte[]? jpegBytes)
+    {
+        if (jpegBytes is null || jpegBytes.Length == 0)
+            return;
+
+        Bitmap? nextBitmap = null;
+        try
+        {
+            using var stream = new MemoryStream(jpegBytes, writable: false);
+            nextBitmap = new Bitmap(stream);
+        }
+        catch (Exception)
+        {
+            nextBitmap?.Dispose();
+            return;
+        }
+
+        var previous = targetField;
+        targetField = nextBitmap;
+        OnPropertyChanged(propertyName);
+        previous?.Dispose();
+    }
+
+    private void StopVideoPollingAndClearFrames()
+    {
+        _videoTimer.Stop();
+
+        var local = _localVideoFrame;
+        var remote = _remoteVideoFrame;
+
+        if (local != null || remote != null)
+        {
+            _localVideoFrame = null;
+            _remoteVideoFrame = null;
+            OnPropertyChanged(nameof(LocalVideoFrame));
+            OnPropertyChanged(nameof(RemoteVideoFrame));
+            local?.Dispose();
+            remote?.Dispose();
+        }
+    }
+
     private void OnIncomingCallReceived(string callerId)
     {
         Dispatcher.UIThread.Post(() =>
@@ -380,6 +512,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             return;
 
         _disposed = true;
+        StopVideoPollingAndClearFrames();
 
         if (_callService != null)
         {
