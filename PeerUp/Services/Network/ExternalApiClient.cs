@@ -38,7 +38,7 @@ namespace PeerUp.Services.Network
             try
             {
                 // отправляем GET-запрос к справочнику учебных заведений hh.ru (поиск по слову "колледж" и "университет" в РФ)
-                string baseUrl = "https://hh.ru";
+                string baseUrl = "https://api.hh.ru";
                 string endpoint = "/suggests/educational_institutions?text=%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82&area=113";
                 string url = baseUrl + endpoint;
                 HttpResponseMessage response = await _httpClient.GetAsync(url);
