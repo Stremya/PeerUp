@@ -28,10 +28,4 @@ public partial class RegisterView : UserControl
         ConfirmPasswordBox.RevealPassword = !ConfirmPasswordBox.RevealPassword;
         ConfirmEyeIcon.Data = Geometry.Parse(ConfirmPasswordBox.RevealPassword ? EyeOffPath : EyeOpenPath);
     }
-
-    private void OnSendCodeClick(object? sender, RoutedEventArgs e)
-    {
-        CodeHintText.Text = "Запрос кода отправлен. Введите 6-значный код из письма.";
-        CodeHintText.IsVisible = true;
-    }
 }
