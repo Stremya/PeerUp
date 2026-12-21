@@ -128,7 +128,7 @@
                                               Width="15"
                                               Height="15"
                                               VerticalAlignment="Center" />
-									<TextBlock Text="Профиль" VerticalAlignment="Center" />
+									<TextBlock Text="Мой профиль" VerticalAlignment="Center" />
 								</StackPanel>
 							</Button>
 

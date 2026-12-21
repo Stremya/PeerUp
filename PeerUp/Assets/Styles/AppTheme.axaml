@@ -1,61 +1,8 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-	<!-- ПАЛИТРА И КИСТИ PEERUP (Dark / Light) -->
 	<Styles.Resources>
-		<ResourceDictionary>
-			<FontFamily x:Key="AppFont">Inter, Segoe UI, Arial</FontFamily>
-
-			<ResourceDictionary.ThemeDictionaries>
-				<!-- Тёмная тема -->
-				<ResourceDictionary x:Key="Dark">
-					<SolidColorBrush x:Key="BgPrimaryBrush" Color="#0F172A" />
-					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#1E293B" />
-					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#162033" />
-					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#0B1120" />
-
-					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
-					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
-					<SolidColorBrush x:Key="BorderHoverBrush" Color="#475569" />
-					<SolidColorBrush x:Key="NavHoverBrush" Color="#283548" />
-
-					<SolidColorBrush x:Key="AccentIndigoBrush" Color="#6366F1" />
-					<SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4F46E5" />
-					<SolidColorBrush x:Key="SuccessGreenBrush" Color="#10B981" />
-					<SolidColorBrush x:Key="WarningAmberBrush" Color="#F59E0B" />
-					<SolidColorBrush x:Key="DangerRedBrush" Color="#EF4444" />
-
-					<SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
-					<SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1" />
-					<SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8" />
-					<SolidColorBrush x:Key="TextSubtleBrush" Color="#64748B" />
-				</ResourceDictionary>
-
-				<!-- Светлая тема -->
-				<ResourceDictionary x:Key="Light">
-					<SolidColorBrush x:Key="BgPrimaryBrush" Color="#F1F5F9" />
-					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFFFFF" />
-					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#F8FAFC" />
-					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#E2E8F0" />
-
-					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#CBD5E1" />
-					<SolidColorBrush x:Key="BorderSoftBrush" Color="#E2E8F0" />
-					<SolidColorBrush x:Key="BorderHoverBrush" Color="#94A3B8" />
-					<SolidColorBrush x:Key="NavHoverBrush" Color="#E2E8F0" />
-
-					<SolidColorBrush x:Key="AccentIndigoBrush" Color="#4F46E5" />
-					<SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4338CA" />
-					<SolidColorBrush x:Key="SuccessGreenBrush" Color="#059669" />
-					<SolidColorBrush x:Key="WarningAmberBrush" Color="#D97706" />
-					<SolidColorBrush x:Key="DangerRedBrush" Color="#DC2626" />
-
-					<SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
-					<SolidColorBrush x:Key="TextSecondaryBrush" Color="#334155" />
-					<SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
-					<SolidColorBrush x:Key="TextSubtleBrush" Color="#94A3B8" />
-				</ResourceDictionary>
-			</ResourceDictionary.ThemeDictionaries>
-		</ResourceDictionary>
+		<FontFamily x:Key="AppFont">Inter, Segoe UI, Arial</FontFamily>
 	</Styles.Resources>
 
 	<!-- Базовые настройки окна -->

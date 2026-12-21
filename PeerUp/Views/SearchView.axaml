@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PeerUp.ViewModels"
              xmlns:models="using:PeerUp.Models"
+             xmlns:views="using:PeerUp.Views"
              x:Class="PeerUp.Views.SearchView"
              x:Name="Root"
              x:DataType="vm:SearchViewModel"
@@ -9,17 +10,395 @@
 
 	<Grid>
 
-		<!-- ОСНОВНОЙ КОНТЕНТ ЭКРАНА ПОИСКА -->
-		<ScrollViewer VerticalScrollBarVisibility="Auto">
+		
+		<!-- ЭКРАН 1: ГЛАВНАЯ (ДАШБОРД ПО МАКЕТУ FIGMA) -->
+		
+		<ScrollViewer x:Name="HomeDashboardPanel"
+                      VerticalScrollBarVisibility="Auto">
+			<Grid MaxWidth="1120"
+                  Margin="36,36,36,36"
+                  RowDefinitions="*,Auto"
+                  MinHeight="680">
+
+				<!-- ЦЕНТРАЛЬНЫЙ HERO-БЛОК -->
+				<StackPanel Grid.Row="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="20"
+                            Margin="0,12,0,36">
+
+					<!-- Верхние статусные пилюли -->
+					<StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Spacing="10">
+
+						<!-- Активный профиль -->
+						<Border Background="#1F10B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="14,5"
+                                IsVisible="{Binding !IsProfileIncomplete}">
+							<StackPanel Orientation="Horizontal" Spacing="7">
+								<Border Width="7"
+                                        Height="7"
+                                        CornerRadius="999"
+                                        Background="{DynamicResource SuccessGreenBrush}"
+                                        VerticalAlignment="Center" />
+								<TextBlock Text="Профиль активен"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SuccessGreenBrush}" />
+							</StackPanel>
+						</Border>
+
+						<!-- Если профиль не заполнен — кликабельная кнопка перехода в Профиль -->
+						<Button Click="OnOpenProfileClick"
+                                IsVisible="{Binding IsProfileIncomplete}"
+                                Height="30"
+                                Padding="14,0"
+                                CornerRadius="999"
+                                Background="#26F59E0B"
+                                BorderBrush="#66F59E0B"
+                                BorderThickness="1">
+							<StackPanel Orientation="Horizontal" Spacing="7">
+								<Border Width="7"
+                                        Height="7"
+                                        CornerRadius="999"
+                                        Background="{DynamicResource WarningAmberBrush}"
+                                        VerticalAlignment="Center" />
+								<TextBlock Text="Заполните профиль для подбора →"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource WarningAmberBrush}" />
+							</StackPanel>
+						</Button>
+
+						<!-- Город / часовой пояс -->
+						<Border x:Name="HomeTimeZoneBadge"
+                                Background="#1F6366F1"
+                                BorderBrush="#556366F1"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="14,5">
+							<TextBlock x:Name="HomeTimeZoneText"
+                                       Text="PeerUP • Подбор напарников"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentIndigoBrush}" />
+						</Border>
+					</StackPanel>
+
+					<!-- Приветственный заголовок -->
+					<TextBlock x:Name="GreetingTitleText"
+                               Text="Привет! Готов к сегодняшней сессии?"
+                               FontSize="34"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="760" />
+
+					<!-- Подзаголовок с реальным количеством подобранных студентов -->
+					<TextBlock x:Name="HeroSubtitleText"
+                               Text="Алгоритм MatchingEngine подбирает студентов по твоим предметам и свободным слотам. Запусти поиск, чтобы выбрать напарника."
+                               FontSize="14"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="560"
+                               LineHeight="22" />
+
+					<!-- Главная CTA-кнопка перехода в каталог поиска -->
+					<Button Click="OnOpenSearchCatalogClick"
+                            HorizontalAlignment="Center"
+                            Height="48"
+                            MinWidth="260"
+                            Padding="28,0"
+                            CornerRadius="12"
+                            Background="{DynamicResource AccentIndigoBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Margin="0,6,0,0">
+						<StackPanel Orientation="Horizontal" Spacing="10">
+							<Path Data="M11,11 L15,15 M6.5,11 A4.5,4.5 0 1,0 6.5,2 A4.5,4.5 0 1,0 6.5,11 Z"
+                                  Stroke="#FFFFFF"
+                                  StrokeThickness="1.8"
+                                  StrokeLineCap="Round"
+                                  Width="15"
+                                  Height="15"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+							<TextBlock Text="Поиск напарников" VerticalAlignment="Center" />
+							<Path Data="M3,8 H13 M9,4 L13,8 L9,12"
+                                  Stroke="#FFFFFF"
+                                  StrokeThickness="1.8"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="14"
+                                  Height="14"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+						</StackPanel>
+					</Button>
+
+					<!-- Быстрые теги предметов из БД (клик сразу фильтрует каталог) -->
+					<ItemsControl ItemsSource="{Binding Subjects}"
+                                  HorizontalAlignment="Center"
+                                  MaxWidth="640">
+						<ItemsControl.ItemsPanel>
+							<ItemsPanelTemplate>
+								<WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+							</ItemsPanelTemplate>
+						</ItemsControl.ItemsPanel>
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="models:Subject">
+								<Button Content="{Binding Name}"
+                                        Tag="{Binding}"
+                                        Click="OnQuickSubjectClick"
+                                        Height="34"
+                                        Padding="16,0"
+                                        Margin="4"
+                                        CornerRadius="8"
+                                        Background="{DynamicResource BgSurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                        FontSize="12"
+                                        FontWeight="Medium" />
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+
+					<ProgressBar IsIndeterminate="True"
+                                 Width="240"
+                                 Height="3"
+                                 IsVisible="{Binding IsLoading}" />
+				</StackPanel>
+
+				<!-- НИЖНИЙ РЯД: 2 КАРТОЧКИ БЫСТРЫХ ДЕЙСТВИЙ (ПО FIGMA) -->
+				<Grid Grid.Row="1" ColumnDefinitions="*,20,*">
+
+					<!-- Левая карточка: Чат и учебные созвоны -->
+					<Border Grid.Column="0"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24">
+						<StackPanel Spacing="18">
+							<Grid ColumnDefinitions="*,Auto">
+								<TextBlock Grid.Column="0"
+                                           Text="УЧЕБНЫЕ СОЗВОНЫ И ЧАТ"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           LetterSpacing="0.8"
+                                           Foreground="{DynamicResource TextSubtleBrush}"
+                                           VerticalAlignment="Center" />
+
+								<Border Grid.Column="1"
+                                        Background="#1F6366F1"
+                                        BorderBrush="#556366F1"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10,4">
+									<TextBlock x:Name="HomeChatBadgeText"
+                                               Text="Готово к созвону"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentIndigoBrush}" />
+								</Border>
+							</Grid>
+
+							<Grid ColumnDefinitions="Auto,*">
+								<Border Grid.Column="0"
+										Width="44"
+										Height="44"
+										Margin="0,0,14,0"
+										VerticalAlignment="Top"
+										CornerRadius="999"
+										Background="{DynamicResource AccentIndigoBrush}">
+									<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
+										  Fill="#FFFFFF"
+										  Width="19"
+										  Height="19"
+										  Stretch="Uniform"
+										  HorizontalAlignment="Center"
+										  VerticalAlignment="Center" />
+								</Border>
+
+								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+									<TextBlock Text="Созвоны и диалоги с напарниками"
+											   FontSize="15"
+											   FontWeight="Bold"
+											   Foreground="{DynamicResource TextPrimaryBrush}"
+											   TextWrapping="Wrap" />
+									<TextBlock x:Name="HomeChatSubtitleText"
+											   Text="Обсуждайте задачи и запускайте видеозвонки прямо в чате"
+											   FontSize="12"
+											   Foreground="{DynamicResource TextMutedBrush}"
+											   TextWrapping="Wrap" />
+								</StackPanel>
+							</Grid>
+							<Grid ColumnDefinitions="*,12,*">
+								<Button Grid.Column="0"
+                                        Click="OnOpenChatClick"
+                                        Height="42"
+                                        HorizontalAlignment="Stretch"
+                                        CornerRadius="10"
+                                        Background="{DynamicResource AccentIndigoBrush}"
+                                        Foreground="#FFFFFF"
+                                        FontSize="13"
+                                        FontWeight="SemiBold">
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
+                                              Fill="#FFFFFF"
+                                              Width="15"
+                                              Height="15"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+										<TextBlock Text="Подключиться" VerticalAlignment="Center" />
+									</StackPanel>
+								</Button>
+
+								<Button Grid.Column="2"
+                                        Click="OnOpenChatClick"
+                                        Height="42"
+                                        HorizontalAlignment="Stretch"
+                                        CornerRadius="10"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                        FontSize="13"
+                                        FontWeight="Medium">
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Path Data="M20,2 H4 C2.9,2 2,2.9 2,4 V22 L6,18 H20 C21.1,18 22,17.1 22,16 V4 C22,2.9 21.1,2 20,2 Z"
+                                              Fill="{DynamicResource TextSecondaryBrush}"
+                                              Width="14"
+                                              Height="14"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+										<TextBlock Text="Перейти в чат" VerticalAlignment="Center" />
+									</StackPanel>
+								</Button>
+							</Grid>
+						</StackPanel>
+					</Border>
+
+					<!-- Правая карточка: Входящие заявки -->
+					<Border Grid.Column="2"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24">
+						<StackPanel Spacing="18">
+							<TextBlock Text="ДЛЯ ВАС"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       LetterSpacing="0.8"
+                                       Foreground="{DynamicResource TextSubtleBrush}" />
+
+							<Grid ColumnDefinitions="Auto,*">
+								<Border Grid.Column="0"
+										Width="44"
+										Height="44"
+										Margin="0,0,14,0"
+										VerticalAlignment="Top"
+										CornerRadius="10"
+										Background="#26F59E0B"
+										BorderBrush="#66F59E0B"
+										BorderThickness="1">
+									<TextBlock x:Name="HomeRequestsCountText"
+											   Text="0"
+											   FontSize="16"
+											   FontWeight="Bold"
+											   Foreground="{DynamicResource WarningAmberBrush}"
+											   HorizontalAlignment="Center"
+											   VerticalAlignment="Center" />
+								</Border>
+
+								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+									<TextBlock x:Name="HomeRequestsTitleText"
+											   Text="Новые входящие заявки"
+											   FontSize="15"
+											   FontWeight="Bold"
+											   Foreground="{DynamicResource TextPrimaryBrush}"
+											   TextWrapping="Wrap" />
+									<TextBlock x:Name="HomeRequestsSubtitleText"
+											   Text="Откройте раздел заявок, чтобы принять приглашения напарников"
+											   FontSize="12"
+											   Foreground="{DynamicResource TextMutedBrush}"
+											   TextWrapping="Wrap" />
+								</StackPanel>
+							</Grid>
+
+							<Grid ColumnDefinitions="*,Auto">
+								<Button Grid.Column="1"
+                                        Click="OnOpenRequestsClick"
+                                        Content="Открыть заявки"
+                                        Height="42"
+                                        MinWidth="190"
+                                        Padding="22,0"
+                                        CornerRadius="10"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource WarningAmberBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                        FontSize="13"
+                                        FontWeight="SemiBold" />
+							</Grid>
+						</StackPanel>
+					</Border>
+				</Grid>
+
+			</Grid>
+		</ScrollViewer>
+
+		
+		<!-- ЭКРАН 2: КАТАЛОГ ПОИСКА И ФИЛЬТРОВ (С КНОПКОЙ «НАЗАД») -->
+		
+		<ScrollViewer x:Name="SearchCatalogPanel"
+                      IsVisible="False"
+                      VerticalScrollBarVisibility="Auto">
 			<StackPanel MaxWidth="1280"
                         Margin="36,24,36,36"
                         Spacing="20">
 
-				<!-- Заголовок раздела -->
-				<Grid ColumnDefinitions="*,Auto">
-					<StackPanel Grid.Column="0" Spacing="6">
+				<!-- Заголовок раздела + кнопка «На главную» -->
+				<Grid ColumnDefinitions="Auto,*,Auto">
+					<Button Grid.Column="0"
+                            Click="OnBackToHomeClick"
+                            Height="38"
+                            Padding="14,0"
+                            Margin="0,0,16,0"
+                            CornerRadius="10"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            FontSize="13"
+                            FontWeight="Medium"
+                            VerticalAlignment="Center">
+						<StackPanel Orientation="Horizontal" Spacing="7">
+							<Path Data="M15,18 L9,12 L15,6"
+                                  Stroke="{DynamicResource TextSecondaryBrush}"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="12"
+                                  Height="12"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+							<TextBlock Text="На главную" VerticalAlignment="Center" />
+						</StackPanel>
+					</Button>
+
+					<StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
 						<TextBlock Text="Поиск напарников по учёбе"
-                                   FontSize="24"
+                                   FontSize="22"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
 						<TextBlock Text="Подбирайте студентов по предметам, целям и удобному расписанию занятий"
@@ -28,14 +407,14 @@
 					</StackPanel>
 
 					<!-- Счётчик найденных кандидатов -->
-					<Border Grid.Column="1"
+					<Border Grid.Column="2"
                             VerticalAlignment="Center"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="999"
                             Padding="14,7">
-						<TextBlock Text="{Binding CandidatesCount, StringFormat='Найдено: {0}'}"
+						<TextBlock Text="{Binding ResultsSummaryText}"
                                    FontSize="12"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -61,23 +440,37 @@
                                TextWrapping="Wrap" />
 				</Border>
 
-				<!-- Плашка, если профиль не заполнен и рекомендаций нет -->
+				<!-- Плашка, если профиль не заполнен -->
 				<Border Background="#26F59E0B"
                         BorderBrush="#66F59E0B"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16,12"
                         IsVisible="{Binding IsProfileIncomplete}">
-					<StackPanel Spacing="3">
-						<TextBlock Text="Профиль заполнен не полностью"
-                                   FontSize="13"
-                                   FontWeight="SemiBold"
-                                   Foreground="#F59E0B" />
-						<TextBlock Text="Добавьте предметы, цели обучения и удобные слоты времени в разделе «Профиль», чтобы алгоритм подобрал подходящих напарников."
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   TextWrapping="Wrap" />
-					</StackPanel>
+					<Grid ColumnDefinitions="*,Auto">
+						<StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
+							<TextBlock Text="Профиль заполнен не полностью"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource WarningAmberBrush}" />
+							<TextBlock Text="Добавьте предметы, цели обучения и удобные слоты времени в разделе «Мой профиль», чтобы алгоритм подобрал подходящих напарников."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+						</StackPanel>
+
+						<Button Grid.Column="1"
+                                Content="Заполнить профиль"
+                                Click="OnOpenProfileClick"
+                                Height="36"
+                                Padding="14,0"
+                                CornerRadius="8"
+                                Background="{DynamicResource WarningAmberBrush}"
+                                Foreground="#0F172A"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center" />
+					</Grid>
 				</Border>
 
 				<!-- Панель поиска и фильтров -->
@@ -252,10 +645,11 @@
                                                 BorderThickness="1"
                                                 CornerRadius="999"
                                                 Padding="9,3">
-											<TextBlock Text="{Binding Score, StringFormat='{}{0:0}%'}"
-                                                       FontSize="11"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+											<TextBlock Text="{Binding Score, Converter={x:Static views:SearchView.MatchScoreConverter}, FallbackValue='0%'}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource SuccessGreenBrush}" />
+                                                      
 										</Border>
 									</Grid>
 
@@ -298,15 +692,17 @@
 
 									<Border Height="1" Background="{DynamicResource BorderSoftBrush}" />
 
-									<!-- Часовой пояс / слоты и кнопки действий -->
+									<!-- Город + часовой пояс / слоты и кнопки действий -->
 									<Grid ColumnDefinitions="*,Auto,Auto">
 										<StackPanel Grid.Column="0"
                                                     Orientation="Horizontal"
-                                                    Spacing="6"
-                                                    VerticalAlignment="Center">
-											<TextBlock Text="{Binding Candidate.Profile.TimeZoneOffset, StringFormat='UTC{0:+0;-0;+0}'}"
+                                                    Spacing="5"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,8,0">
+											<TextBlock Text="{Binding Candidate.Profile.TimeZoneOffset, Converter={x:Static views:SearchView.TimeZoneWithCityConverter}, FallbackValue='UTC'}"
                                                        FontSize="11"
-                                                       Foreground="{DynamicResource TextMutedBrush}" />
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
 											<TextBlock Text="•"
                                                        FontSize="11"
                                                        Foreground="{DynamicResource TextMutedBrush}" />
@@ -350,7 +746,7 @@
 					</ItemsControl.ItemTemplate>
 				</ItemsControl>
 
-				<!-- Пустое состояние (когда ничего не найдено) -->
+				<!-- Пустое состояние -->
 				<Border Background="{DynamicResource BgSurfaceBrush}"
                         BorderBrush="{DynamicResource BorderDefaultBrush}"
                         BorderThickness="1"
@@ -373,7 +769,9 @@
 			</StackPanel>
 		</ScrollViewer>
 
+		
 		<!-- МОДАЛКА-ОВЕРЛЕЙ ДЕТАЛЬНОЙ АНКЕТЫ КАНДИДАТА -->
+		
 		<Border Background="#B3050814"
                 IsVisible="{Binding IsCandidateModalOpen}">
 			<Border Width="580"
@@ -418,10 +816,11 @@
                                             CornerRadius="999"
                                             Padding="8,2"
                                             VerticalAlignment="Center">
-										<TextBlock Text="{Binding SelectedCandidate.Score, StringFormat='Совпадение {0:0}%'}"
-                                                   FontSize="11"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource SuccessGreenBrush}" />
+										<TextBlock Text="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.MatchScoreModalConverter}, FallbackValue='Совпадение 0%'}"
+                                            FontSize="11"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource SuccessGreenBrush}" />
+                                                   
 									</Border>
 								</StackPanel>
 								<TextBlock Text="{Binding SelectedCandidate.Candidate.Profile.University, FallbackValue='Учебное заведение не указано'}"
@@ -521,7 +920,7 @@
 							</ItemsControl>
 						</StackPanel>
 
-						<!-- Часовой пояс и свободные слоты -->
+						<!-- Город / часовой пояс и свободные слоты -->
 						<Border Background="{DynamicResource BgPrimaryBrush}"
                                 BorderBrush="{DynamicResource BorderSoftBrush}"
                                 BorderThickness="1"
@@ -536,7 +935,7 @@
                                                Foreground="{DynamicResource TextMutedBrush}"
                                                VerticalAlignment="Center" />
 									<TextBlock Grid.Column="1"
-                                               Text="{Binding SelectedCandidate.Candidate.Profile.TimeZoneOffset, StringFormat='Часовой пояс: UTC{0:+0;-0;+0}'}"
+                                               Text="{Binding SelectedCandidate.Candidate.Profile.TimeZoneOffset, Converter={x:Static views:SearchView.TimeZoneWithCityConverter}, StringFormat='Часовой пояс: {0}', FallbackValue='Часовой пояс не указан'}"
                                                FontSize="11"
                                                Foreground="{DynamicResource TextSecondaryBrush}"
                                                VerticalAlignment="Center" />
@@ -558,7 +957,7 @@
                                                     Padding="8,4"
                                                     Margin="0,0,6,6">
 												<StackPanel Orientation="Horizontal" Spacing="4">
-													<TextBlock Text="{Binding DayOfWeek, StringFormat='День {0}:'}"
+													<TextBlock Text="{Binding DayOfWeek, Converter={x:Static views:SearchView.DayShortNameConverter}, StringFormat='{}{0}:'}"
                                                                FontSize="11"
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -588,7 +987,7 @@
                                     Padding="14,0"
                                     CornerRadius="10"
                                     Background="#14EF4444"
-                                    Foreground="#EF4444"
+                                    Foreground="{DynamicResource DangerRedBrush}"
                                     FontSize="12"
                                     FontWeight="SemiBold"
                                     VerticalContentAlignment="Center" />
