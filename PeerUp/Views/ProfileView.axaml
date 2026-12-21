@@ -2,49 +2,195 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PeerUp.ViewModels"
              xmlns:models="using:PeerUp.Models"
+             xmlns:views="using:PeerUp.Views"
              x:Class="PeerUp.Views.ProfileView"
              x:DataType="vm:ProfileViewModel"
              x:Name="ProfileRoot"
-             Background="{StaticResource BgPrimaryBrush}">
+             Background="{DynamicResource BgPrimaryBrush}">
+
+	<UserControl.Styles>
+		<!-- Переключатель Анкета / Расписание слотов -->
+		<Style Selector="Button.seg-btn">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Height" Value="34" />
+			<Setter Property="Padding" Value="16,0" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="Medium" />
+		</Style>
+		<Style Selector="Button.seg-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+		<Style Selector="Button.seg-btn.active">
+			<Setter Property="Background" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
+		<Style Selector="Button.seg-btn.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AccentIndigoHoverBrush}" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+		</Style>
+		<Style Selector="AutoCompleteBox /template/ TextBox#PART_TextBox">
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="Padding" Value="14,0" />
+		</Style>
+
+		<!-- Карточки выбора «Основная цель обучения» -->
+		<Style Selector="ListBox.goal-list">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="0,0,-10,0" />
+		</Style>
+		<Style Selector="ListBox.goal-list ListBoxItem">
+			<Setter Property="Padding" Value="14,12" />
+			<Setter Property="Margin" Value="0,0,10,0" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="Cursor" Value="Hand" />
+		</Style>
+		<Style Selector="ListBox.goal-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#146366F1" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+		</Style>
+		<Style Selector="ListBox.goal-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#246366F1" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+		<Style Selector="ListBox.goal-list ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#306366F1" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+
+		<!-- Ячейки интерактивного календаря слотов -->
+		<Style Selector="Button.slot-cell">
+			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Height" Value="44" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="4" />
+		</Style>
+		<Style Selector="Button.slot-cell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+		</Style>
+		<Style Selector="Button.slot-cell.active-weekday">
+			<Setter Property="Background" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+		</Style>
+		<Style Selector="Button.slot-cell.active-weekday:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AccentIndigoHoverBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoHoverBrush}" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+		</Style>
+		<Style Selector="Button.slot-cell.active-weekend">
+			<Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+		</Style>
+		<Style Selector="Button.slot-cell.active-weekend:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#059669" />
+			<Setter Property="BorderBrush" Value="#059669" />
+			<Setter Property="Foreground" Value="#FFFFFF" />
+		</Style>
+	</UserControl.Styles>
 
 	<ScrollViewer VerticalScrollBarVisibility="Auto">
-		<StackPanel MaxWidth="980"
+		<StackPanel MaxWidth="1060"
                     Margin="36,24,36,40"
                     Spacing="20">
 
-			<!-- Заголовок экрана -->
-			<Grid ColumnDefinitions="*,Auto">
-				<StackPanel Grid.Column="0" Spacing="6">
+			<!-- ШАПКА: МОЙ ПРОФИЛЬ + ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК + ВЫЙТИ ИЗ АККАУНТА -->
+			<Grid ColumnDefinitions="Auto,*,Auto">
+
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
 					<TextBlock Text="{Binding ScreenTitle}"
                                FontSize="24"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
-					<TextBlock Text="Заполните анкету, чтобы система подбирала подходящих напарников по предметам и расписанию"
-                               FontSize="13"
-                               Foreground="{StaticResource TextMutedBrush}" />
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+
+					<!-- Сегментированный переключатель вкладок (Анкета / Расписание слотов) -->
+					<Border Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="4"
+                            VerticalAlignment="Center">
+						<StackPanel Orientation="Horizontal" Spacing="4">
+							<Button x:Name="TabFormButton"
+                                    Classes="seg-btn active"
+                                    Content="Анкета"
+                                    Click="OnSelectFormTabClick" />
+							<Button x:Name="TabSlotsButton"
+                                    Classes="seg-btn"
+                                    Content="Расписание слотов (0)"
+                                    Click="OnSelectSlotsTabClick" />
+						</StackPanel>
+					</Border>
 				</StackPanel>
 
-				<Border Grid.Column="1"
-                        VerticalAlignment="Center"
-                        Background="#246366F1"
-                        BorderBrush="#556366F1"
-                        BorderThickness="1"
-                        CornerRadius="999"
-                        Padding="14,6"
-                        IsVisible="{Binding IsOnboardingMode}">
-					<TextBlock Text="Первичная настройка"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="#A5B4FC" />
-				</Border>
+				<!-- Правая часть: бейдж онбординга и кнопка выхода -->
+				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+					<Border Background="#246366F1"
+                            BorderBrush="#556366F1"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Padding="14,6"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding IsOnboardingMode}">
+						<TextBlock Text="Первичная настройка"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentIndigoBrush}" />
+					</Border>
+
+					<Button Click="OnLogoutClick"
+                            Height="38"
+                            Padding="16,0"
+                            CornerRadius="10"
+                            Background="#14EF4444"
+                            BorderBrush="#66EF4444"
+                            BorderThickness="1"
+                            Foreground="{DynamicResource DangerRedBrush}"
+                            FontSize="13"
+                            FontWeight="SemiBold">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Path Data="M10,17 L15,12 L10,7 M15,12 H3 M15,3 H19 C20.1,3 21,3.9 21,5 V19 C21,20.1 20.1,21 19,21 H15"
+                                  Stroke="{DynamicResource DangerRedBrush}"
+                                  StrokeThickness="1.8"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="15"
+                                  Height="15"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+							<TextBlock Text="Выйти из аккаунта" VerticalAlignment="Center" />
+						</StackPanel>
+					</Button>
+				</StackPanel>
 			</Grid>
 
 			<!-- Индикатор загрузки -->
-			<ProgressBar IsIndeterminate="True"
-                         Height="3"
-                         IsVisible="{Binding IsBusy}" />
+			<ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
 
-			<!-- Сообщение об ошибке -->
+			<!-- Ошибка -->
 			<Border Background="#1FEF4444"
                     BorderBrush="#66EF4444"
                     BorderThickness="1"
@@ -54,13 +200,13 @@
 				<TextBlock Text="{Binding ErrorMessage}"
                            FontSize="12"
                            FontWeight="Medium"
-                           Foreground="#F87171"
+                           Foreground="{DynamicResource DangerRedBrush}"
                            TextWrapping="Wrap" />
 			</Border>
 
-			<!-- Сообщение об успешном сохранении -->
+			<!-- Успешное сохранение -->
 			<Border Background="#1F10B981"
-                    BorderBrush="#6610B981"
+                    BorderBrush="#5510B981"
                     BorderThickness="1"
                     CornerRadius="10"
                     Padding="14,10"
@@ -68,376 +214,452 @@
 				<TextBlock Text="{Binding StatusMessage}"
                            FontSize="12"
                            FontWeight="Medium"
-                           Foreground="{StaticResource SuccessGreenBrush}"
+                           Foreground="{DynamicResource SuccessGreenBrush}"
                            TextWrapping="Wrap" />
 			</Border>
 
 			
-			<!-- БЛОК 1: ОСНОВНАЯ ИНФОРМАЦИЯ -->
+			<!-- ВКЛАДКА 1: АНКЕТА -->
 			
-			<Border Background="{StaticResource BgSurfaceBrush}"
-                    BorderBrush="{StaticResource BorderDefaultBrush}"
+			<Border x:Name="FormTabPanel"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
                     BorderThickness="1"
-                    CornerRadius="14"
-                    Padding="24">
-				<StackPanel Spacing="16">
-					<TextBlock Text="Основная информация"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
+                    CornerRadius="16"
+                    Padding="28">
+				<StackPanel Spacing="22">
 
-					<Grid ColumnDefinitions="*,*">
-						<StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
-							<TextBlock Text="Отображаемое имя *"
+					<!-- Верхняя строка карточки: аватар + имя/почта + бейдж заполненности -->
+					<Grid ColumnDefinitions="Auto,*,Auto">
+
+						<!-- Кликабельная аватарка (инициалы или локальное фото) -->
+						<Button Grid.Column="0"
+                                Click="OnPickAvatarClick"
+                                ToolTip.Tip="Нажмите, чтобы загрузить фото профиля"
+                                Width="62"
+                                Height="62"
+                                Padding="0"
+                                Margin="0,0,18,0"
+                                Background="{DynamicResource AccentIndigoBrush}"
+                                CornerRadius="999"
+                                ClipToBounds="True">
+							<Grid Width="62" Height="62">
+								<TextBlock x:Name="AvatarInitialsText"
+                                           Text="СТ"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+								<Image x:Name="AvatarImage"
+                                       Stretch="UniformToFill"
+                                       IsVisible="False" />
+							</Grid>
+						</Button>
+
+						<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+							<TextBlock Text="{Binding FullName, TargetNullValue='Имя не указано', FallbackValue='Имя не указано'}"
+                                       FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+							<TextBlock x:Name="UserMetaText"
+                                       Text="Роль: Студент"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+						</StackPanel>
+
+						<Border Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Background="#1F10B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,6">
+							<TextBlock x:Name="CompletenessBadgeText"
+                                       Text="Заполнено на 0%"
                                        FontSize="12"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" />
-							<TextBox Text="{Binding FullName}"
-                                     Watermark="Например: Даниил Смирнов"
-                                     Height="42"
+                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+						</Border>
+					</Grid>
+
+					<Border Height="1" Background="{DynamicResource BorderSoftBrush}" />
+
+					<!-- 3 колонки: Имя / Учебное заведение / Часовой пояс -->
+					<Grid ColumnDefinitions="*,16,*,16,*">
+						<StackPanel Grid.Column="0" Spacing="6">
+							<TextBlock Text="Имя"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+							<TextBox Classes="input"
                                      Classes.error="{Binding HasFullNameError}"
-                                     IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
-
-						<StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0">
-							<TextBlock Text="Учебное заведение *"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" />
-							<TextBox Text="{Binding University}"
-                                     Watermark="Например: ЗабГУ / ЧТОТиБ"
+                                     Text="{Binding FullName}"
+                                     PlaceholderText="Иван Новиков"
                                      Height="42"
-                                     Classes.error="{Binding HasUniversityError}"
-                                     IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
-					</Grid>
-
-					<Grid ColumnDefinitions="*,220">
-						<StackPanel Grid.Column="0" Spacing="6" Margin="0,0,16,0">
-							<TextBlock Text="О себе"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" />
-							<TextBox Text="{Binding Bio}"
-                                     Watermark="Расскажите о своих учебных интересах, стеке и удобном формате занятий..."
-                                     AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     Height="88"
                                      IsEnabled="{Binding !IsBusy}" />
 						</StackPanel>
 
-						<StackPanel Grid.Column="1" Spacing="6">
-							<TextBlock Text="Часовой пояс (UTC)"
+						<StackPanel Grid.Column="2" Spacing="6">
+							<TextBlock Text="Учебное заведение"
                                        FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" />
-							<NumericUpDown Value="{Binding TimeZoneOffset}"
-                                           Minimum="-12"
-                                           Maximum="14"
-                                           Increment="1"
-                                           FormatString="0"
-                                           Height="42"
-                                           IsEnabled="{Binding !IsBusy}" />
-							<TextBlock Text="Для Читы: +9 (UTC+9)"
-                                       FontSize="11"
-                                       Foreground="{StaticResource TextMutedBrush}" />
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+							<AutoCompleteBox x:Name="UniversityBox"
+                                             Text="{Binding University, Mode=TwoWay}"
+                                             FilterMode="ContainsOrdinal"
+                                             MinimumPrefixLength="0"
+                                             Height="42"
+                                             Background="{DynamicResource BgPrimaryBrush}"
+                                             BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="8"
+                                             Foreground="{DynamicResource TextPrimaryBrush}"                                         
+                                             IsEnabled="{Binding !IsBusy}" />
+						</StackPanel>
+
+						<StackPanel Grid.Column="4" Spacing="6">
+							<TextBlock Text="Часовой пояс"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+							<ComboBox x:Name="TimeZoneComboBox"
+                                      Classes="input"
+                                      SelectionChanged="OnTimeZoneSelectionChanged"
+                                      HorizontalAlignment="Stretch"
+                                      Height="42"
+                                      IsEnabled="{Binding !IsBusy}" />
 						</StackPanel>
 					</Grid>
-				</StackPanel>
-			</Border>
 
-			
-			<!-- БЛОК 2: ПРЕДМЕТЫ И УЧЕБНЫЕ ЦЕЛИ -->
-			
-			<Border Background="{StaticResource BgSurfaceBrush}"
-                    BorderBrush="{StaticResource BorderDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="14"
-                    Padding="24">
-				<StackPanel Spacing="16">
-					<StackPanel Spacing="3">
-						<TextBlock Text="Изучаемые предметы и цели"
-                                   FontSize="16"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
-						<TextBlock Text="Добавьте дисциплины, по которым ищете напарника, и укажите свой текущий уровень (1–5)"
+					<!-- Изучаемые дисциплины и уровень (1–5) -->
+					<StackPanel Spacing="10">
+						<TextBlock Text="Изучаемые дисциплины и уровень (1–5)"
                                    FontSize="12"
-                                   Foreground="{StaticResource TextMutedBrush}" />
-					</StackPanel>
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
 
-					<!-- Форма добавления предмета -->
-					<Grid ColumnDefinitions="*,*,120,Auto">
-						<StackPanel Grid.Column="0" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="Предмет"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<ComboBox ItemsSource="{Binding AvailableSubjects}"
-                                      SelectedItem="{Binding SelectedSubject}"
-                                      PlaceholderText="Выберите предмет"
-                                      HorizontalAlignment="Stretch"
-                                      Height="40"
-                                      IsEnabled="{Binding !IsBusy}">
-								<ComboBox.ItemTemplate>
-									<DataTemplate x:DataType="models:Subject">
-										<TextBlock Text="{Binding Name}" />
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-						</StackPanel>
-
-						<StackPanel Grid.Column="1" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="Учебная цель"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<ComboBox ItemsSource="{Binding AvailableGoals}"
-                                      SelectedItem="{Binding SelectedStudyGoal}"
-                                      PlaceholderText="Выберите цель"
-                                      HorizontalAlignment="Stretch"
-                                      Height="40"
-                                      IsEnabled="{Binding !IsBusy}">
-								<ComboBox.ItemTemplate>
-									<DataTemplate x:DataType="models:StudyGoal">
-										<TextBlock Text="{Binding Title}" />
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-						</StackPanel>
-
-						<StackPanel Grid.Column="2" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="Уровень (1–5)"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<NumericUpDown Value="{Binding SelectedLevel}"
-                                           Minimum="1"
-                                           Maximum="5"
-                                           Increment="1"
-                                           FormatString="0"
-                                           Height="40"
-                                           IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
-
-						<Button Grid.Column="3"
-                                Content="+ Добавить"
-                                Command="{Binding AddSubjectCommand}"
-                                IsEnabled="{Binding !IsBusy}"
-                                Height="40"
-                                Padding="16,0"
-                                VerticalAlignment="Bottom"
-                                CornerRadius="8"
-                                Background="{StaticResource AccentIndigoBrush}"
-                                Foreground="#FFFFFF"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                VerticalContentAlignment="Center" />
-					</Grid>
-
-					<!-- Список выбранных предметов -->
-					<ItemsControl ItemsSource="{Binding ProfileSubjects}">
-						<ItemsControl.ItemsPanel>
-							<ItemsPanelTemplate>
-								<WrapPanel Orientation="Horizontal" />
-							</ItemsPanelTemplate>
-						</ItemsControl.ItemsPanel>
-						<ItemsControl.ItemTemplate>
-							<DataTemplate x:DataType="models:ProfileSubject">
-								<Border Background="{StaticResource BgPrimaryBrush}"
-                                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="12,8"
-                                        Margin="0,0,8,8">
-									<StackPanel Orientation="Horizontal" Spacing="10">
-										<StackPanel Spacing="2">
-											<TextBlock Text="{Binding Subject.Name}"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" />
-											<StackPanel Orientation="Horizontal" Spacing="6">
-												<TextBlock Text="{Binding StudyGoal.Title}"
-                                                           FontSize="11"
-                                                           Foreground="{StaticResource TextMutedBrush}" />
-												<TextBlock Text="•"
-                                                           FontSize="11"
-                                                           Foreground="{StaticResource BorderDefaultBrush}" />
-												<TextBlock Text="{Binding Level, StringFormat='Уровень {0}/5'}"
-                                                           FontSize="11"
+						<!-- Теги дисциплин + кнопка «+ Добавить предмет» -->
+						<WrapPanel Orientation="Horizontal">
+							<ItemsControl ItemsSource="{Binding ProfileSubjects}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<WrapPanel Orientation="Horizontal" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="models:ProfileSubject">
+										<Border Background="#246366F1"
+                                                BorderBrush="#556366F1"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,6"
+                                                Margin="0,0,8,8">
+											<StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+												<TextBlock Text="{Binding Subject.Name, FallbackValue='Предмет'}"
+                                                           FontSize="12"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#A5B4FC" />
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           VerticalAlignment="Center" />
+
+												<!-- 5 точек уровня как на макете Figma -->
+												<StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+													<Border Width="5" Height="5" CornerRadius="999"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Opacity="{Binding Level, Converter={x:Static views:LevelDotOpacityConverter.Instance}, ConverterParameter=1}" />
+													<Border Width="5" Height="5" CornerRadius="999"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Opacity="{Binding Level, Converter={x:Static views:LevelDotOpacityConverter.Instance}, ConverterParameter=2}" />
+													<Border Width="5" Height="5" CornerRadius="999"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Opacity="{Binding Level, Converter={x:Static views:LevelDotOpacityConverter.Instance}, ConverterParameter=3}" />
+													<Border Width="5" Height="5" CornerRadius="999"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Opacity="{Binding Level, Converter={x:Static views:LevelDotOpacityConverter.Instance}, ConverterParameter=4}" />
+													<Border Width="5" Height="5" CornerRadius="999"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Opacity="{Binding Level, Converter={x:Static views:LevelDotOpacityConverter.Instance}, ConverterParameter=5}" />
+												</StackPanel>
+
+												<TextBlock Text="{Binding StudyGoal.Title, StringFormat='• {0}'}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding StudyGoal, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+												<Button Command="{Binding #ProfileRoot.((vm:ProfileViewModel)DataContext).RemoveSubjectCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="Удалить предмет"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Padding="0"
+                                                        CornerRadius="5"
+                                                        Background="Transparent"
+                                                        HorizontalContentAlignment="Center"
+                                                        VerticalContentAlignment="Center">
+													<Path Data="M2,2 L8,8 M8,2 L2,8"
+                                                          Stroke="{DynamicResource TextMutedBrush}"
+                                                          StrokeThickness="1.6"
+                                                          StrokeLineCap="Round"
+                                                          Width="8"
+                                                          Height="8"
+                                                          Stretch="Uniform" />
+												</Button>
 											</StackPanel>
-										</StackPanel>
+										</Border>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
 
-										<Button x:CompileBindings="False"
-                                                Content="✕"
-                                                Command="{Binding #ProfileRoot.DataContext.RemoveSubjectCommand}"
-                                                CommandParameter="{Binding}"
-                                                Width="26"
-                                                Height="26"
-                                                CornerRadius="6"
-                                                Background="#14EF4444"
-                                                Foreground="#F87171"
-                                                FontSize="11"
-                                                HorizontalContentAlignment="Center"
-                                                VerticalContentAlignment="Center"
-                                                VerticalAlignment="Center" />
+							<Button x:Name="ToggleAddSubjectButton"
+                                    Content="+ Добавить предмет"
+                                    Click="OnToggleAddSubjectClick"
+                                    IsEnabled="{Binding !IsBusy}"
+                                    Height="34"
+                                    Margin="0,0,0,8"
+                                    Padding="14,0"
+                                    CornerRadius="8"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    FontSize="12"
+                                    FontWeight="Medium" />
+						</WrapPanel>
+
+						<!-- Раскрываемая форма добавления предмета -->
+						<Border x:Name="AddSubjectPanel"
+                                IsVisible="False"
+                                Background="{DynamicResource BgPrimaryBrush}"
+                                BorderBrush="{DynamicResource BorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="14">
+							<StackPanel Spacing="10">
+								<Grid ColumnDefinitions="*,12,130,12,Auto">
+									<StackPanel Grid.Column="0" Spacing="5">
+										<TextBlock Text="Предмет"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+										<ComboBox Classes="input"
+                                                  ItemsSource="{Binding AvailableSubjects}"
+                                                  SelectedItem="{Binding SelectedSubject}"
+                                                  PlaceholderText="Выберите предмет"
+                                                  HorizontalAlignment="Stretch"
+                                                  Height="38"
+                                                  IsEnabled="{Binding !IsBusy}">
+											<ComboBox.ItemTemplate>
+												<DataTemplate x:DataType="models:Subject">
+													<TextBlock Text="{Binding Name}" />
+												</DataTemplate>
+											</ComboBox.ItemTemplate>
+										</ComboBox>
 									</StackPanel>
-								</Border>
-							</DataTemplate>
-						</ItemsControl.ItemTemplate>
-					</ItemsControl>
-				</StackPanel>
-			</Border>
 
-			
-			<!-- БЛОК 3: СВОБОДНЫЕ ВРЕМЕННЫЕ СЛОТЫ -->
-			
-			<Border Background="{StaticResource BgSurfaceBrush}"
-                    BorderBrush="{StaticResource BorderDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="14"
-                    Padding="24">
-				<StackPanel Spacing="16">
-					<StackPanel Spacing="3">
-						<TextBlock Text="Удобное время для занятий"
-                                   FontSize="16"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
-						<TextBlock Text="Укажите день недели (1 — Пн, 2 — Вт, 3 — Ср, 4 — Чт, 5 — Пт, 6 — Сб, 7 — Вс) и интервал в часах"
-                                   FontSize="12"
-                                   Foreground="{StaticResource TextMutedBrush}" />
+									<StackPanel Grid.Column="2" Spacing="5">
+										<TextBlock Text="Уровень (1–5)"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+										<NumericUpDown Value="{Binding SelectedLevel}"
+                                                       Minimum="1"
+                                                       Maximum="5"
+                                                       Increment="1"
+                                                       FormatString="0"
+                                                       Height="38"
+                                                       Background="{DynamicResource BgSurfaceBrush}"
+                                                       BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       IsEnabled="{Binding !IsBusy}" />
+									</StackPanel>
+
+									<Button Grid.Column="4"
+                                            Content="Добавить"
+                                            Command="{Binding AddSubjectCommand}"
+                                            IsEnabled="{Binding !IsBusy}"
+                                            Height="38"
+                                            Padding="18,0"
+                                            VerticalAlignment="Bottom"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            Foreground="#FFFFFF"
+                                            FontSize="12"
+                                            FontWeight="SemiBold" />
+								</Grid>
+
+								<TextBlock Text="Подсказка: выберите цель обучения в блоке ниже, затем нажмите «Добавить»."
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+							</StackPanel>
+						</Border>
 					</StackPanel>
 
-					<!-- Форма добавления слота -->
-					<Grid ColumnDefinitions="*,*,*,Auto">
-						<StackPanel Grid.Column="0" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="День недели (1–7)"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<NumericUpDown Value="{Binding SelectedDayOfWeek}"
-                                           Minimum="1"
-                                           Maximum="7"
-                                           Increment="1"
-                                           FormatString="0"
-                                           Height="40"
-                                           IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
+					<!-- Основная цель обучения -->
+					<StackPanel Spacing="8">
+						<TextBlock Text="Основная цель обучения"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
 
-						<StackPanel Grid.Column="1" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="Начало (час, 0–23)"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<NumericUpDown Value="{Binding StartHour}"
-                                           Minimum="0"
-                                           Maximum="23"
-                                           Increment="1"
-                                           FormatString="0"
-                                           Height="40"
-                                           IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
+						<ListBox Classes="goal-list"
+                                 ItemsSource="{Binding AvailableGoals}"
+                                 SelectedItem="{Binding SelectedStudyGoal, Mode=TwoWay}"
+                                 IsEnabled="{Binding !IsBusy}">
+							<ListBox.ItemsPanel>
+								<ItemsPanelTemplate>
+									<UniformGrid Rows="1" />
+								</ItemsPanelTemplate>
+							</ListBox.ItemsPanel>
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="models:StudyGoal">
+									<TextBlock Text="{Binding Title}"
+                                               FontSize="13"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap" />
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</StackPanel>
 
-						<StackPanel Grid.Column="2" Spacing="6" Margin="0,0,10,0">
-							<TextBlock Text="Окончание (час, 1–24)"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMutedBrush}" />
-							<NumericUpDown Value="{Binding EndHour}"
-                                           Minimum="1"
-                                           Maximum="24"
-                                           Increment="1"
-                                           FormatString="0"
-                                           Height="40"
-                                           IsEnabled="{Binding !IsBusy}" />
-						</StackPanel>
+					<!-- О себе -->
+					<StackPanel Spacing="8">
+						<TextBlock Text="О себе"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+						<TextBox Text="{Binding Bio}"
+                                 PlaceholderText="Учусь на 3 курсе, разрабатываю десктоп-приложения. Ищу напарника для совместного проекта и подготовки к сессии."
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 Height="96"
+                                 Padding="14,12"
+                                 CornerRadius="8"
+                                 Background="{DynamicResource BgPrimaryBrush}"
+                                 BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                 BorderThickness="1"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 FontSize="13"
+                                 IsEnabled="{Binding !IsBusy}" />
+					</StackPanel>
 
-						<Button Grid.Column="3"
-                                Content="+ Добавить слот"
-                                Command="{Binding AddSlotCommand}"
+					<!-- Кнопка сохранения -->
+					<Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+						<Button Grid.Column="1"
+                                Content="{Binding SaveButtonText}"
+                                Command="{Binding SaveProfileCommand}"
                                 IsEnabled="{Binding !IsBusy}"
-                                Height="40"
-                                Padding="16,0"
-                                VerticalAlignment="Bottom"
-                                CornerRadius="8"
-                                Background="{StaticResource AccentIndigoBrush}"
+                                Height="44"
+                                MinWidth="210"
+                                Padding="26,0"
+                                CornerRadius="10"
+                                Background="{DynamicResource AccentIndigoBrush}"
                                 Foreground="#FFFFFF"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                VerticalContentAlignment="Center" />
+                                FontSize="14"
+                                FontWeight="SemiBold" />
 					</Grid>
 
-					<!-- Список добавленных слотов -->
-					<ItemsControl ItemsSource="{Binding AvailabilitySlots}">
-						<ItemsControl.ItemsPanel>
-							<ItemsPanelTemplate>
-								<WrapPanel Orientation="Horizontal" />
-							</ItemsPanelTemplate>
-						</ItemsControl.ItemsPanel>
-						<ItemsControl.ItemTemplate>
-							<DataTemplate x:DataType="models:AvailabilitySlot">
-								<Border Background="{StaticResource BgPrimaryBrush}"
-                                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="12,8"
-                                        Margin="0,0,8,8">
-									<StackPanel Orientation="Horizontal" Spacing="10">
-										<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-											<TextBlock Text="{Binding DayOfWeek, StringFormat='День {0}'}"
-                                                       FontSize="12"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" />
-											<TextBlock Text="•"
-                                                       FontSize="12"
-                                                       Foreground="{StaticResource BorderDefaultBrush}" />
-											<TextBlock Text="{Binding StartHour, StringFormat='{}{0:00}:00'}"
-                                                       FontSize="12"
-                                                       Foreground="{StaticResource TextSecondaryBrush}" />
-											<TextBlock Text="–"
-                                                       FontSize="12"
-                                                       Foreground="{StaticResource TextMutedBrush}" />
-											<TextBlock Text="{Binding EndHour, StringFormat='{}{0:00}:00'}"
-                                                       FontSize="12"
-                                                       Foreground="{StaticResource TextSecondaryBrush}" />
-										</StackPanel>
-
-										<Button x:CompileBindings="False"
-                                                Content="✕"
-                                                Command="{Binding #ProfileRoot.DataContext.RemoveSlotCommand}"
-                                                CommandParameter="{Binding}"
-                                                Width="24"
-                                                Height="24"
-                                                CornerRadius="6"
-                                                Background="#14EF4444"
-                                                Foreground="#F87171"
-                                                FontSize="11"
-                                                HorizontalContentAlignment="Center"
-                                                VerticalContentAlignment="Center" />
-									</StackPanel>
-								</Border>
-							</DataTemplate>
-						</ItemsControl.ItemTemplate>
-					</ItemsControl>
 				</StackPanel>
 			</Border>
 
-			<!-- Кнопка сохранения -->
-			<Grid ColumnDefinitions="*,Auto">
-				<Button Grid.Column="1"
-                        Content="{Binding SaveButtonText}"
-                        Command="{Binding SaveProfileCommand}"
-                        IsEnabled="{Binding !IsBusy}"
-                        Height="46"
-                        Padding="28,0"
-                        CornerRadius="10"
-                        Background="{StaticResource AccentIndigoBrush}"
-                        Foreground="#FFFFFF"
-                        FontSize="14"
-                        FontWeight="SemiBold"
-                        VerticalContentAlignment="Center" />
-			</Grid>
+			
+			<!-- ВКЛАДКА 2: РАСПИСАНИЕ СЛОТОВ  -->
+			
+			<Border x:Name="SlotsTabPanel"
+                    IsVisible="False"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="28">
+				<StackPanel Spacing="22">
+
+					<!-- Шапка сетки -->
+					<Grid ColumnDefinitions="*,Auto">
+						<StackPanel Grid.Column="0" Spacing="4">
+							<TextBlock Text="Свободные слоты расписания"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+							<TextBlock x:Name="SlotsSubtitleText"
+                                       Text="Нажимайте на ячейки, чтобы отметить удобное время для занятий (UTC+9)"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+						</StackPanel>
+
+						<Border Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Background="#1F10B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,6">
+							<TextBlock x:Name="SlotsCounterBadge"
+                                       Text="Выбрано: 0 слотов"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+						</Border>
+					</Grid>
+
+					<!-- Интерактивная сетка 7 дней x 6 интервалов -->
+					<Grid x:Name="ScheduleGrid" />
+
+					<Border Height="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,8,0,0" />
+
+					<!-- Легенда + кнопки действий -->
+					<Grid ColumnDefinitions="*,Auto">
+						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+							<StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+								<Border Width="12" Height="12" CornerRadius="3"
+                                        Background="{DynamicResource AccentIndigoBrush}" />
+								<TextBlock Text="Будни" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+							</StackPanel>
+
+							<StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+								<Border Width="12" Height="12" CornerRadius="3"
+                                        Background="{DynamicResource SuccessGreenBrush}" />
+								<TextBlock Text="Выходные" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+							</StackPanel>
+
+							<StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+								<Border Width="12" Height="12" CornerRadius="3"
+                                        Background="{DynamicResource BgPrimaryBrush}"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1" />
+								<TextBlock Text="Недоступно" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+							</StackPanel>
+						</StackPanel>
+
+						<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+							<Button Content="Очистить сетку"
+                                    Click="OnClearScheduleClick"
+                                    IsEnabled="{Binding !IsBusy}"
+                                    Height="42"
+                                    Padding="18,0"
+                                    CornerRadius="10"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="Medium" />
+
+							<Button Content="Сохранить расписание"
+                                    Command="{Binding SaveProfileCommand}"
+                                    IsEnabled="{Binding !IsBusy}"
+                                    Height="42"
+                                    Padding="24,0"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    FontWeight="SemiBold" />
+						</StackPanel>
+					</Grid>
+
+				</StackPanel>
+			</Border>
 
 		</StackPanel>
 	</ScrollViewer>
