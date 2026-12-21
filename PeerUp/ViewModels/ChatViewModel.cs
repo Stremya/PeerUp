@@ -30,12 +30,15 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private bool _isPollingFrames;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
     private BuddyRequest? _selectedConversation;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
     private string _draftMessage = string.Empty;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
     private bool _isSending;
 
     [ObservableProperty]
@@ -115,6 +118,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     partial void OnSelectedConversationChanged(BuddyRequest? value)
     {
         OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
         CallStatusMessage = null;
         _ = LoadMessagesAsync();
     }
@@ -123,11 +127,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(RemainingChars));
         OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsSendingChanged(bool value)
     {
         OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsMicrophoneEnabledChanged(bool value) =>

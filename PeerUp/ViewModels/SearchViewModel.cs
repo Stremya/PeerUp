@@ -15,6 +15,7 @@ public partial class SearchViewModel : ViewModelBase
 {
     private readonly ISearchService _searchService;
     private readonly IRequestService _requestService;
+    private readonly IProfileService? _profileService;
 
     private int _currentUserId;
     private int _filterVersion;
@@ -32,9 +33,18 @@ public partial class SearchViewModel : ViewModelBase
     [ObservableProperty] private string? _statusMessage;
 
     public SearchViewModel(ISearchService searchService, IRequestService requestService)
+        : this(searchService, requestService, null)
+    {
+    }
+
+    public SearchViewModel(
+        ISearchService searchService,
+        IRequestService requestService,
+        IProfileService? profileService)
     {
         _searchService = searchService;
         _requestService = requestService;
+        _profileService = profileService;
     }
 
     public ObservableCollection<MatchResult> Candidates { get; } = [];
@@ -70,7 +80,7 @@ public partial class SearchViewModel : ViewModelBase
 
     partial void OnIsProfileIncompleteChanged(bool value) => NotifyCollectionStateChanged();
 
-    public async Task LoadCandidatesAsync(int currentUserId)
+    public async Task LoadCandidatesAsync(int currentUserId, Profile? currentProfile = null)
     {
         _currentUserId = currentUserId;
         IsLoading = true;
@@ -78,9 +88,25 @@ public partial class SearchViewModel : ViewModelBase
 
         try
         {
+            var profile = currentProfile;
+            if (profile == null && _profileService != null)
+                profile = await _profileService.GetProfileAsync(currentUserId);
+
+            IsProfileIncomplete = profile == null
+                || profile.ProfileSubjects.Count == 0
+                || profile.AvailabilitySlots.Count == 0;
+
+            if (_profileService != null)
+            {
+                var allSubjects = await _profileService.GetSubjectAsync();
+                var allGoals = await _profileService.GetStudyGoalAsync();
+                PopulateFilterOptionsFromCatalog(allSubjects, allGoals);
+            }
+
             var items = await _searchService.GetRecommendedCandidatesAsync(currentUserId) ?? [];
-            IsProfileIncomplete = items.Count == 0;
-            PopulateFilterOptions(items);
+            if (_profileService == null)
+                PopulateFilterOptions(items);
+
             await ApplyFiltersCoreAsync(CancellationToken.None);
         }
         catch (Exception)
@@ -217,6 +243,25 @@ public partial class SearchViewModel : ViewModelBase
         }
     }
 
+    private void PopulateFilterOptionsFromCatalog(
+        IEnumerable<Subject> subjects,
+        IEnumerable<StudyGoal> goals)
+    {
+        var previousSubjectId = SelectedSubject?.Id;
+        var previousGoalId = SelectedGoal?.Id;
+
+        Subjects.Clear();
+        foreach (var subject in subjects)
+            Subjects.Add(subject);
+
+        Goals.Clear();
+        foreach (var goal in goals)
+            Goals.Add(goal);
+
+        SelectedSubject = Subjects.FirstOrDefault(s => s.Id == previousSubjectId);
+        SelectedGoal = Goals.FirstOrDefault(g => g.Id == previousGoalId);
+    }
+
     private void PopulateFilterOptions(IEnumerable<MatchResult> items)
     {
         var previousSubjectId = SelectedSubject?.Id;
@@ -287,6 +332,7 @@ public partial class SearchViewModel : ViewModelBase
 
         return slots.Any(slot =>
         {
+            // Поддерживаем и 0/6 (DayOfWeek), и 7 (вс при нумерации 1..7) до фикса бэкенда
             bool slotIsWeekend = slot.DayOfWeek is 0 or 6 or 7;
             if (slotIsWeekend != isWeekend)
                 return false;
