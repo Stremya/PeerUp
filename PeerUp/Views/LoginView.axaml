@@ -3,130 +3,297 @@
              xmlns:vm="using:PeerUp.ViewModels"
              x:Class="PeerUp.Views.LoginView"
              x:DataType="vm:LoginViewModel"
-             Background="{StaticResource BgPrimaryBrush}">
+             Background="{DynamicResource BgPrimaryBrush}">
 
-	<Grid>
-		<Border Width="440"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Background="{StaticResource BgSurfaceBrush}"
-                BorderBrush="{StaticResource BorderDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="16"
-                Padding="36,32">
-			<StackPanel Spacing="20">
+	<Grid ColumnDefinitions="*,1,*">
 
-				<!-- Логотип и заголовок -->
-				<StackPanel Spacing="10" HorizontalAlignment="Center">
-					<StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-						<Border Width="42" Height="42" CornerRadius="11" ClipToBounds="True">
-							<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
-						</Border>
-						<TextBlock Text="PeerUP"
-                                   FontSize="24"
-                                   FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                   VerticalAlignment="Center" />
-					</StackPanel>
-					<TextBlock Text="Войдите, чтобы найти напарников по учёбе"
-                               FontSize="13"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               TextAlignment="Center" />
+		<!-- ЛЕВАЯ ПРОМО-ПАНЕЛЬ -->
+		<Grid Grid.Column="0" Margin="56,36,56,48" RowDefinitions="Auto,*">
+
+			<!-- Логотип -->
+			<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
+				<Border Width="38" Height="38" CornerRadius="10" ClipToBounds="True">
+					<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
+				</Border>
+				<TextBlock Text="PeerUP"
+                           FontSize="20"
+                           FontWeight="ExtraBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+			</StackPanel>
+
+			<!-- Центральный текстовый блок -->
+			<StackPanel Grid.Row="1" VerticalAlignment="Center" MaxWidth="470" HorizontalAlignment="Left" Spacing="20">
+				<Border HorizontalAlignment="Left"
+                        Background="#1F6366F1"
+                        BorderBrush="#556366F1"
+                        BorderThickness="1"
+                        CornerRadius="999"
+                        Padding="14,5">
+					<TextBlock Text="АИС подбора учебных напарников"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentIndigoBrush}" />
+				</Border>
+
+				<StackPanel Spacing="2">
+					<TextBlock Text="Учитесь вместе с теми,"
+                               FontSize="34"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextWrapping="Wrap" />
+					<TextBlock Text="кто совпадает по"
+                               FontSize="34"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextWrapping="Wrap" />
+					<TextBlock Text="графику и цели"
+                               FontSize="34"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource AccentIndigoBrush}"
+                               TextWrapping="Wrap" />
 				</StackPanel>
 
-				<!-- Переключатель Вход / Регистрация -->
-				<Border Background="{StaticResource BgPrimaryBrush}"
-                        BorderBrush="{StaticResource BorderDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="4">
-					<Grid ColumnDefinitions="*,*">
-						<Button Grid.Column="0"
-                                Content="Вход"
-                                Height="36"
-                                CornerRadius="7"
-                                Background="{StaticResource AccentIndigoBrush}"
+				<TextBlock Text="Подбор по предметам и свободным слотам, приватные чаты с задачами и учебные созвоны в одном десктоп-приложении."
+                           FontSize="14"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap"
+                           LineHeight="22" />
+
+				<StackPanel Spacing="12" Margin="0,6,0,0">
+					<StackPanel Orientation="Horizontal" Spacing="10">
+						<Path Data="M2,6.5 L5,9.5 L11,2.5"
+                              Stroke="{DynamicResource SuccessGreenBrush}"
+                              StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              VerticalAlignment="Center" />
+						<TextBlock Text="Автоматический расчёт совместимости (MatchingEngine)"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+					</StackPanel>
+
+					<StackPanel Orientation="Horizontal" Spacing="10">
+						<Path Data="M2,6.5 L5,9.5 L11,2.5"
+                              Stroke="{DynamicResource SuccessGreenBrush}"
+                              StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              VerticalAlignment="Center" />
+						<TextBlock Text="Приватные чаты с задачами и учебными созвонами"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+					</StackPanel>
+
+					<StackPanel Orientation="Horizontal" Spacing="10">
+						<Path Data="M2,6.5 L5,9.5 L11,2.5"
+                              Stroke="{DynamicResource SuccessGreenBrush}"
+                              StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              VerticalAlignment="Center" />
+						<TextBlock Text="Автоматическое определение роли при входе (Студент / Модератор / Админ)"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+					</StackPanel>
+				</StackPanel>
+			</StackPanel>
+		</Grid>
+
+		<!-- Вертикальный разделитель -->
+		<Border Grid.Column="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,28" />
+
+		<!-- ПРАВАЯ ПАНЕЛЬ: КАРТОЧКА ВХОДА -->
+		<ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+			<Border Width="440"
+                    Margin="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="32,28">
+				<StackPanel Spacing="18">
+
+					<!-- Переключатель Вход / Регистрация -->
+					<Border Background="{DynamicResource BgPrimaryBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="4">
+						<Grid ColumnDefinitions="*,*">
+							<Button Grid.Column="0"
+                                    Content="Вход"
+                                    Height="36"
+                                    CornerRadius="7"
+                                    Background="{DynamicResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontWeight="SemiBold"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
+							<Button Grid.Column="1"
+                                    Content="Регистрация"
+                                    Command="{Binding NavigateToRegisterCommand}"
+                                    Height="36"
+                                    CornerRadius="7"
+                                    Background="Transparent"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    FontWeight="Medium"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    IsEnabled="{Binding !IsBusy}" />
+						</Grid>
+					</Border>
+
+					<!-- Заголовок карточки -->
+					<StackPanel Spacing="4">
+						<TextBlock Text="Вход в аккаунт"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+						<TextBlock Text="Введите логин или учебную почту и пароль"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+					</StackPanel>
+
+					<!-- Блок ошибки валидации / авторизации -->
+					<Border Background="#1FEF4444"
+                            BorderBrush="#66EF4444"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,10"
+                            IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+						<TextBlock Text="{Binding ErrorMessage}"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource DangerRedBrush}"
+                                   TextWrapping="Wrap" />
+					</Border>
+
+					<!-- Поля ввода -->
+					<StackPanel Spacing="14">
+
+						<!-- Логин или Email -->
+						<StackPanel Spacing="6">
+							<TextBlock Text="Логин или электронная почта"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+							<TextBox Classes="input"
+                                     Classes.error="{Binding HasEmailError}"
+                                     Text="{Binding Email}"
+                                     PlaceholderText="ivan_novikov или student@edu.ru"
+                                     Height="42"
+                                     IsEnabled="{Binding !IsBusy}" />
+						</StackPanel>
+
+						<!-- Пароль + кнопка-глазик -->
+						<StackPanel Spacing="6">
+							<TextBlock Text="Пароль"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+							<TextBox x:Name="PasswordBox"
+                                     Classes="input"
+                                     Classes.error="{Binding HasPasswordError}"
+                                     Text="{Binding Password}"
+                                     PasswordChar="•"
+                                     PlaceholderText="Минимум 6 символов"
+                                     Height="42"
+                                     IsEnabled="{Binding !IsBusy}">
+								<TextBox.InnerRightContent>
+									<Button Click="OnTogglePasswordClick"
+                                            ToolTip.Tip="Показать / скрыть пароль"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Width="38"
+                                            Height="38"
+                                            Padding="0"
+                                            CornerRadius="6"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path x:Name="EyeIcon"
+                                              Data="M12,5 C7,5 2.73,8.11 1,12.5 C2.73,16.89 7,20 12,20 C17,20 21.27,16.89 23,12.5 C21.27,8.11 17,5 12,5 Z M12,17.5 C9.24,17.5 7,15.26 7,12.5 C7,9.74 9.24,7.5 12,7.5 C14.76,7.5 17,9.74 17,12.5 C17,15.26 14.76,17.5 12,17.5 Z M12,9.5 C10.34,9.5 9,10.84 9,12.5 C9,14.16 10.34,15.5 12,15.5 C13.66,15.5 15,14.16 15,12.5 C15,10.84 13.66,9.5 12,9.5 Z"
+                                              Fill="{DynamicResource TextMutedBrush}"
+                                              Width="17"
+                                              Height="17"
+                                              Stretch="Uniform" />
+									</Button>
+								</TextBox.InnerRightContent>
+							</TextBox>
+						</StackPanel>
+
+						<!-- Код подтверждения по почте (визуал под будущую привязку к бэкенду) -->
+						<!-- TODO: привязать Text="{Binding VerificationCode}" и Command="{Binding SendVerificationCodeCommand}" после добавления отправки кода в LoginViewModel -->
+						<StackPanel Spacing="6">
+							<TextBlock Text="Код подтверждения с почты"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+							<Grid ColumnDefinitions="*,10,Auto">
+								<TextBox Grid.Column="0"
+                                         Classes="input"
+                                         MaxLength="6"
+                                         PlaceholderText="6-значный код"
+                                         Height="42"
+                                         IsEnabled="{Binding !IsBusy}" />
+								<Button Grid.Column="2"
+                                        Content="Получить код"
+                                        Click="OnSendCodeClick"
+                                        IsEnabled="{Binding !IsBusy}"
+                                        Height="42"
+                                        Padding="14,0"
+                                        CornerRadius="8"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                        FontSize="12"
+                                        FontWeight="SemiBold" />
+							</Grid>
+							<TextBlock x:Name="CodeHintText"
+                                       IsVisible="False"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource SuccessGreenBrush}"
+                                       TextWrapping="Wrap" />
+						</StackPanel>
+					</StackPanel>
+
+					<!-- Кнопка входа и индикатор загрузки -->
+					<StackPanel Spacing="10" Margin="0,4,0,0">
+						<Button Content="Войти в систему"
+                                Command="{Binding LoginCommand}"
+                                IsEnabled="{Binding !IsBusy}"
+                                IsDefault="True"
+                                Height="44"
+                                CornerRadius="10"
+                                Background="{DynamicResource AccentIndigoBrush}"
                                 Foreground="#FFFFFF"
+                                FontSize="14"
                                 FontWeight="SemiBold"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" />
-						<Button Grid.Column="1"
-                                Content="Регистрация"
-                                Command="{Binding NavigateToRegisterCommand}"
-                                Height="36"
-                                CornerRadius="7"
-                                Background="Transparent"
-                                Foreground="{StaticResource TextSecondaryBrush}"
-                                FontWeight="Medium"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                IsEnabled="{Binding !IsBusy}" />
-					</Grid>
-				</Border>
 
-				<!-- Блок ошибки валидации / авторизации -->
-				<Border Background="#1FEF4444"
-                        BorderBrush="#66EF4444"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="12,10"
-                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-					<TextBlock Text="{Binding ErrorMessage}"
-                               FontSize="12"
-                               FontWeight="Medium"
-                               Foreground="#F87171"
-                               TextWrapping="Wrap" />
-				</Border>
-
-				<!-- Поля ввода -->
-				<StackPanel Spacing="14">
-					<StackPanel Spacing="6">
-						<TextBlock Text="Email"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" />
-						<TextBox Text="{Binding Email}"
-                                 Watermark="student@edu.ru"
-                                 Height="42"
-                                 Classes.error="{Binding HasEmailError}"
-                                 IsEnabled="{Binding !IsBusy}" />
+						<ProgressBar IsIndeterminate="True"
+                                     Height="3"
+                                     IsVisible="{Binding IsBusy}" />
 					</StackPanel>
 
-					<StackPanel Spacing="6">
-						<TextBlock Text="Пароль"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" />
-						<TextBox Text="{Binding Password}"
-                                 PasswordChar="•"
-                                 Watermark="Минимум 6 символов"
-                                 Height="42"
-                                 Classes.error="{Binding HasPasswordError}"
-                                 IsEnabled="{Binding !IsBusy}" />
-					</StackPanel>
 				</StackPanel>
-
-				<!-- Кнопка входа и индикатор загрузки -->
-				<StackPanel Spacing="10">
-					<Button Content="Войти"
-                            Command="{Binding LoginCommand}"
-                            IsEnabled="{Binding !IsBusy}"
-                            IsDefault="True"
-                            Height="44"
-                            CornerRadius="10"
-                            Background="{StaticResource AccentIndigoBrush}"
-                            Foreground="#FFFFFF"
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center" />
-
-					<ProgressBar IsIndeterminate="True"
-                                 Height="3"
-                                 IsVisible="{Binding IsBusy}" />
-				</StackPanel>
-
-			</StackPanel>
-		</Border>
+			</Border>
+		</ScrollViewer>
 	</Grid>
 </UserControl>
