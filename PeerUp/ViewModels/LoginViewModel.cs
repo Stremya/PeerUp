@@ -20,7 +20,7 @@ public partial class LoginViewModel : ViewModelBase
     // Событие успешного входа для переключения экрана на личный кабинет
     public event Action<User>? LoginSucceeded;
 
-    // Событие перехода на экран регистрации 
+    // Событие перехода на экран регистрации
     public event Action? NavigateToRegisterRequested;
 
     public LoginViewModel(IAuthService authService)
@@ -34,8 +34,18 @@ public partial class LoginViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _email, value))
+            {
+                OnPropertyChanged(nameof(Login));
                 HasEmailError = false;
+            }
         }
+    }
+
+    // Алиас для биндинга поля Email/Login в обновлённом View
+    public string Login
+    {
+        get => _email;
+        set => Email = value;
     }
 
     public string Password
@@ -89,10 +99,11 @@ public partial class LoginViewModel : ViewModelBase
         HasEmailError = false;
         HasPasswordError = false;
 
-        if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
+        string identifier = Email.Trim();
+        if (string.IsNullOrWhiteSpace(identifier))
         {
             HasEmailError = true;
-            ErrorMessage = "Введите корректный email.";
+            ErrorMessage = "Введите email или логин.";
             return;
         }
 
@@ -107,7 +118,7 @@ public partial class LoginViewModel : ViewModelBase
         {
             IsBusy = true;
 
-            User? user = await _authService.LoginAsync(Email, Password);
+            User? user = await _authService.LoginAsync(identifier, Password);
 
             if (user == null)
             {

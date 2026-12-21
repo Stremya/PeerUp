@@ -49,6 +49,7 @@ public partial class RegisterViewModel : ViewModelBase
             {
                 HasEmailError = false;
                 IsEmailVerified = false;
+                IsVerificationSent = false;
                 _expectedVerificationCode = null;
             }
         }
@@ -158,7 +159,6 @@ public partial class RegisterViewModel : ViewModelBase
 
         if (_emailService == null)
         {
-            // Заготовка на случай, если серверная отправка кода ещё не подключена
             IsEmailVerified = true;
             StatusMessage = "Подтверждение кода пока не требуется.";
             return;
@@ -187,11 +187,19 @@ public partial class RegisterViewModel : ViewModelBase
     private void VerifyCode()
     {
         ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+
+        if (_emailService == null)
+        {
+            IsEmailVerified = true;
+            StatusMessage = "Подтверждение кода пока не требуется.";
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(_expectedVerificationCode))
         {
-            IsEmailVerified = true;
-            StatusMessage = "Код подтверждён.";
+            IsEmailVerified = false;
+            ErrorMessage = "Сначала отправьте код подтверждения на email.";
             return;
         }
 
@@ -239,7 +247,7 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        if (_emailService != null && _expectedVerificationCode != null && !IsEmailVerified)
+        if (_emailService != null && !IsEmailVerified)
         {
             ErrorMessage = "Подтвердите email кодом из письма.";
             return;
@@ -249,7 +257,7 @@ public partial class RegisterViewModel : ViewModelBase
         {
             IsBusy = true;
 
-            User? createdUser = await _authService.RegisterAsync(Email, Password);
+            User? createdUser = await _authService.RegisterAsync(Email.Trim(), Password);
             if (createdUser == null)
             {
                 HasEmailError = true;

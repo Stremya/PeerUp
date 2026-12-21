@@ -96,6 +96,19 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         }
     }
 
+    public int CurrentUserId
+    {
+        get => _currentUserId;
+        private set
+        {
+            if (_currentUserId == value)
+                return;
+
+            _currentUserId = value;
+            OnPropertyChanged(nameof(CurrentUserId));
+        }
+    }
+
     public ObservableCollection<BuddyRequest> Conversations { get; } = [];
     public ObservableCollection<ChatMessage> Messages { get; } = [];
 
@@ -165,7 +178,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     public async Task LoadConversationsAsync(int currentUserId, int? preselectRequestId = null)
     {
-        _currentUserId = currentUserId;
+        CurrentUserId = currentUserId;
         ErrorMessage = null;
         CallStatusMessage = null;
 
@@ -231,23 +244,23 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
             {
-                if (msg.SenderId != _currentUserId && !msg.IsRead)
+                if (msg.SenderId != CurrentUserId && !msg.IsRead)
                     hasUnreadIncoming = true;
 
                 Messages.Add(msg);
             }
 
-            if (hasUnreadIncoming && _currentUserId != 0)
+            if (hasUnreadIncoming && CurrentUserId != 0)
             {
                 try
                 {
-                    await _chatService.MarkAsReadAsync(conversation.Id, _currentUserId);
+                    await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
                     if (cts.IsCancellationRequested)
                         return;
 
                     foreach (var msg in Messages)
                     {
-                        if (msg.SenderId != _currentUserId)
+                        if (msg.SenderId != CurrentUserId)
                             msg.IsRead = true;
                     }
                 }
@@ -270,7 +283,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(CanSendMessage))]
     public async Task SendMessageAsync()
     {
-        if (!CanSendMessage || SelectedConversation == null || _currentUserId == 0)
+        if (!CanSendMessage || SelectedConversation == null || CurrentUserId == 0)
             return;
 
         string content = DraftMessage.Trim();
@@ -279,7 +292,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
         try
         {
-            await _chatService.SendMessageAsync(SelectedConversation.Id, _currentUserId, content);
+            await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);
             DraftMessage = string.Empty;
             await LoadMessagesAsync();
         }

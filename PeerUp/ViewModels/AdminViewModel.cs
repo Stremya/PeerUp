@@ -10,10 +10,14 @@ using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
+public sealed record ChangeUserRoleRequest(User User, UserRole NewRole);
+
 public partial class AdminViewModel : ViewModelBase
 {
     private readonly IProfileService? _profileService;
+    private readonly IAdminService? _adminService;
     private readonly List<User> _allUsers = [];
+    private int _adminId;
 
     [ObservableProperty]
     private bool _isUsersTab = true;
@@ -40,13 +44,14 @@ public partial class AdminViewModel : ViewModelBase
     private string? _statusMessage;
 
     public AdminViewModel()
-        : this(null)
+        : this(null, null)
     {
     }
 
-    public AdminViewModel(IProfileService? profileService)
+    public AdminViewModel(IProfileService? profileService, IAdminService? adminService)
     {
         _profileService = profileService;
+        _adminService = adminService;
     }
 
     public ObservableCollection<User> FilteredUsers { get; } = [];
@@ -67,7 +72,7 @@ public partial class AdminViewModel : ViewModelBase
     partial void OnIsBusyChanged(bool value) => RefreshCommand.NotifyCanExecuteChanged();
 
     [RelayCommand(CanExecute = nameof(CanRefresh))]
-    public Task RefreshAsync() => LoadAsync();
+    public Task RefreshAsync() => LoadAsync(_adminId);
 
     private bool CanRefresh() => !IsBusy;
 
@@ -81,14 +86,24 @@ public partial class AdminViewModel : ViewModelBase
     private void FilterUsers(string? filter) =>
         UserFilter = string.IsNullOrWhiteSpace(filter) ? "All" : filter;
 
-    public async Task LoadAsync()
+    public async Task LoadAsync(int adminId = 0)
     {
+        if (adminId > 0)
+            _adminId = adminId;
+
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = null;
 
         try
         {
+            if (_adminService != null)
+            {
+                var users = await _adminService.GetAllUsersAsync();
+                _allUsers.Clear();
+                _allUsers.AddRange(users);
+            }
+
             if (_profileService != null)
             {
                 var subjects = await _profileService.GetSubjectAsync();
@@ -102,13 +117,12 @@ public partial class AdminViewModel : ViewModelBase
                     StudyGoals.Add(g);
             }
 
-            // TODO: подключить сервис списка пользователей для админки
             ApplyUserFilter();
             NotifySummaryChanged();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            ErrorMessage = "Не удалось загрузить данные панели администратора.";
+            ErrorMessage = $"Не удалось загрузить данные панели администратора: {ex.Message}";
         }
         finally
         {
@@ -117,20 +131,103 @@ public partial class AdminViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task ToggleBlockUserAsync(User? user)
+    private async Task ToggleBlockUserAsync(User? user)
     {
         if (user == null)
         {
             ErrorMessage = "Не выбран пользователь.";
-            return Task.CompletedTask;
+            return;
         }
 
-        // TODO: сохранить IsBlocked в БД через сервис админки
-        user.IsBlocked = !user.IsBlocked;
-        ApplyUserFilter();
-        NotifySummaryChanged();
-        StatusMessage = $"Статус блокировки для {user.Email} обновлён локально (нужен сервис).";
-        return Task.CompletedTask;
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            if (user.IsBlocked)
+            {
+                await _adminService.UnblockUserAsync(_adminId, user.Id);
+                user.IsBlocked = false;
+                StatusMessage = $"Пользователь {user.Email} разблокирован.";
+            }
+            else
+            {
+                await _adminService.BlockUserAsync(_adminId, user.Id, "Заблокирован администратором");
+                user.IsBlocked = true;
+                StatusMessage = $"Пользователь {user.Email} заблокирован.";
+            }
+
+            ApplyUserFilter();
+            NotifySummaryChanged();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось обновить статус блокировки пользователя.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task ApplyUserRoleChangeAsync(ChangeUserRoleRequest? request) =>
+        request == null
+            ? Task.CompletedTask
+            : ChangeUserRoleAsync(request.User, request.NewRole);
+
+    public async Task ChangeUserRoleAsync(User? user, UserRole newRole)
+    {
+        if (user == null)
+        {
+            ErrorMessage = "Не выбран пользователь.";
+            return;
+        }
+
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
+            return;
+        }
+
+        if (user.Role == newRole)
+            return;
+
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            await _adminService.ChangeUserRoleAsync(_adminId, user.Id, newRole);
+            user.Role = newRole;
+            ApplyUserFilter();
+            NotifySummaryChanged();
+            StatusMessage = $"Роль пользователя {user.Email} изменена на {newRole}.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось изменить роль пользователя.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -143,7 +240,7 @@ public partial class AdminViewModel : ViewModelBase
             return Task.CompletedTask;
         }
 
-        // TODO: добавить Subject через сервис справочников и сохранить в БД
+        // TODO: добавить Subject через метод сервиса справочников, когда он появится в IAdminService / IProfileService
         NewSubjectName = string.Empty;
         NotifySummaryChanged();
         StatusMessage = "Добавление предмета ждёт метод сервиса.";
@@ -151,15 +248,33 @@ public partial class AdminViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task DeleteSubjectAsync(Subject? subject)
+    private async Task DeleteSubjectAsync(Subject? subject)
     {
         if (subject == null)
-            return Task.CompletedTask;
+            return;
 
-        // TODO: удалить Subject через сервис справочников
-        NotifySummaryChanged();
-        StatusMessage = "Удаление предмета ждёт метод сервиса.";
-        return Task.CompletedTask;
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            // TODO: заменить на await _adminService.DeleteSubjectAsync(subject.Id); когда метод появится в IAdminService
+            await Task.CompletedTask;
+            StatusMessage = "Удаление предмета ждёт метод сервиса.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось удалить предмет.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -172,7 +287,7 @@ public partial class AdminViewModel : ViewModelBase
             return Task.CompletedTask;
         }
 
-        // TODO: добавить StudyGoal через сервис справочников и сохранить в БД
+        // TODO: добавить StudyGoal через метод сервиса справочников
         NewStudyGoalName = string.Empty;
         NotifySummaryChanged();
         StatusMessage = "Добавление цели ждёт метод сервиса.";
@@ -180,15 +295,33 @@ public partial class AdminViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task DeleteStudyGoalAsync(StudyGoal? goal)
+    private async Task DeleteStudyGoalAsync(StudyGoal? goal)
     {
         if (goal == null)
-            return Task.CompletedTask;
+            return;
 
-        // TODO: удалить StudyGoal через сервис справочников
-        NotifySummaryChanged();
-        StatusMessage = "Удаление цели ждёт метод сервиса.";
-        return Task.CompletedTask;
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            // TODO: заменить на await _adminService.DeleteStudyGoalAsync(goal.Id); когда метод появится в IAdminService
+            await Task.CompletedTask;
+            StatusMessage = "Удаление цели ждёт метод сервиса.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось удалить цель обучения.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void ApplyUserFilter()

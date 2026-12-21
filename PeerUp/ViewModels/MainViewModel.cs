@@ -315,7 +315,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentTab = "Moderation";
         var moderationVm = ResolvePage<ModeratorViewModel>();
         CurrentPage = moderationVm;
-        await moderationVm.LoadComplaintsAsync();
+        await moderationVm.LoadComplaintsAsync(_currentUser.Id);
     }
 
     [RelayCommand]
@@ -326,7 +326,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentTab = "Admin";
         var adminVm = ResolvePage<AdminViewModel>();
         CurrentPage = adminVm;
-        await adminVm.LoadAsync();
+        await adminVm.LoadAsync(_currentUser.Id);
     }
 
     private async void OpenProfileScreen(bool isOnboarding)

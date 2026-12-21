@@ -5,13 +5,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PeerUp.Interfaces;
 using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
 public partial class ModeratorViewModel : ViewModelBase
 {
+    private readonly IModerationService? _moderationService;
     private readonly List<Complaint> _allComplaints = [];
+    private int _moderatorId;
 
     [ObservableProperty]
     private Complaint? _selectedComplaint;
@@ -33,6 +36,16 @@ public partial class ModeratorViewModel : ViewModelBase
 
     [ObservableProperty]
     private string? _statusMessage;
+
+    public ModeratorViewModel()
+        : this(null)
+    {
+    }
+
+    public ModeratorViewModel(IModerationService? moderationService)
+    {
+        _moderationService = moderationService;
+    }
 
     public ObservableCollection<Complaint> Complaints { get; } = [];
 
@@ -57,6 +70,9 @@ public partial class ModeratorViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CanModerateSelected));
         RefreshCommand.NotifyCanExecuteChanged();
+        RejectComplaintCommand.NotifyCanExecuteChanged();
+        ResolveComplaintCommand.NotifyCanExecuteChanged();
+        BanUserCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnStatusFilterChanged(string value) => ApplyFilter();
@@ -64,32 +80,40 @@ public partial class ModeratorViewModel : ViewModelBase
     partial void OnSearchQueryChanged(string value) => ApplyFilter();
 
     [RelayCommand(CanExecute = nameof(CanRefresh))]
-    public Task RefreshAsync() => LoadComplaintsAsync();
+    public Task RefreshAsync() => LoadComplaintsAsync(_moderatorId);
 
     private bool CanRefresh() => !IsBusy;
 
-    public Task LoadComplaintsAsync()
+    public async Task LoadComplaintsAsync(int moderatorId = 0)
     {
+        if (moderatorId > 0)
+            _moderatorId = moderatorId;
+
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = null;
 
         try
         {
-            // TODO: подключить сервис жалоб из бэка и заполнить _allComplaints
+            _allComplaints.Clear();
+
+            if (_moderationService != null && _moderatorId > 0)
+            {
+                var items = await _moderationService.GetComplaintsAsync(_moderatorId);
+                _allComplaints.AddRange(items);
+            }
+
             ApplyFilter();
             OnPropertyChanged(nameof(PendingCountText));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            ErrorMessage = "Не удалось загрузить жалобы.";
+            ErrorMessage = $"Не удалось загрузить жалобы: {ex.Message}";
         }
         finally
         {
             IsBusy = false;
         }
-
-        return Task.CompletedTask;
     }
 
     [RelayCommand]
@@ -98,15 +122,15 @@ public partial class ModeratorViewModel : ViewModelBase
 
     [RelayCommand(CanExecute = nameof(CanModerateSelected))]
     private Task RejectComplaintAsync() =>
-        UpdateComplaintStatusAsync(ComplaintStatus.Rejected, blockUser: false);
+        UpdateComplaintAsync(ComplaintStatus.Rejected, banUser: false);
 
     [RelayCommand(CanExecute = nameof(CanModerateSelected))]
     private Task ResolveComplaintAsync() =>
-        UpdateComplaintStatusAsync(ComplaintStatus.Resolved, blockUser: false);
+        UpdateComplaintAsync(ComplaintStatus.Resolved, banUser: false);
 
     [RelayCommand(CanExecute = nameof(CanModerateSelected))]
     private Task BanUserAsync() =>
-        UpdateComplaintStatusAsync(ComplaintStatus.Resolved, blockUser: true);
+        UpdateComplaintAsync(ComplaintStatus.Resolved, banUser: true);
 
     [RelayCommand]
     private void OpenReportedProfile()
@@ -114,31 +138,52 @@ public partial class ModeratorViewModel : ViewModelBase
         if (SelectedComplaint == null)
             return;
 
-        // TODO: открыть профиль нарушителя по ReportedUserId через навигацию / модальное окно
         StatusMessage = $"Запрошен профиль пользователя #{SelectedComplaint.ReportedUserId}.";
     }
 
-    private Task UpdateComplaintStatusAsync(ComplaintStatus newStatus, bool blockUser)
+    private async Task UpdateComplaintAsync(ComplaintStatus targetStatus, bool banUser)
     {
         if (SelectedComplaint == null)
         {
             ErrorMessage = "Выберите жалобу.";
-            return Task.CompletedTask;
+            return;
+        }
+
+        if (_moderationService == null || _moderatorId <= 0)
+        {
+            ErrorMessage = "Сервис модерации не подключён.";
+            return;
         }
 
         IsBusy = true;
         ErrorMessage = null;
+        StatusMessage = null;
 
         try
         {
-            // TODO: сохранить статус, ModeratorComment и (при blockUser == true) блокировку в БД
-            SelectedComplaint.Status = newStatus;
+            var comment = ModeratorComment.Trim();
+
+            if (targetStatus == ComplaintStatus.Rejected)
+            {
+                await _moderationService.RejectComplaintAsync(SelectedComplaint.Id, _moderatorId, comment);
+                StatusMessage = "Жалоба отклонена.";
+            }
+            else
+            {
+                await _moderationService.ResolveComplaintAsync(SelectedComplaint.Id, _moderatorId, comment, banUser);
+                StatusMessage = banUser
+                    ? "Жалоба принята, пользователь заблокирован."
+                    : "Жалоба принята (предупреждение).";
+            }
+
+            SelectedComplaint.Status = targetStatus;
             OnPropertyChanged(nameof(PendingCountText));
             OnPropertyChanged(nameof(CanModerateSelected));
             ApplyFilter();
-            StatusMessage = blockUser
-                ? "Жалоба принята, блокировка ждёт метод сервиса."
-                : $"Статус жалобы обновлён: {newStatus}.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
         }
         catch (Exception)
         {
@@ -148,8 +193,6 @@ public partial class ModeratorViewModel : ViewModelBase
         {
             IsBusy = false;
         }
-
-        return Task.CompletedTask;
     }
 
     private void ApplyFilter()

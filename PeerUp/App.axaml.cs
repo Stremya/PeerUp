@@ -31,7 +31,7 @@ public partial class App : Application
         var services = new ServiceCollection();
         var connectionString = File.Exists("connection.local.txt")
             ? File.ReadAllText("connection.local.txt").Trim()
-            : "Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
+            : "Server=.\\SQLEXPRESS;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
         services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddScoped<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
@@ -53,6 +53,8 @@ public partial class App : Application
         });
         services.AddScoped<IRequestService, RequestServiceFromDb>();
         services.AddSingleton<IEmailService, EmailService>();
+        services.AddScoped<IModerationService, ModerationServiceFromDb>();
+        services.AddScoped<IAdminService, AdminServiceFromDb>();
         services.AddSingleton<FileLogger>();
         services.AddDbContext<AppDbContext>(options => 
             options.UseSqlServer(connectionString));

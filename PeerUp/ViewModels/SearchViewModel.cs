@@ -16,6 +16,7 @@ public partial class SearchViewModel : ViewModelBase
     private readonly ISearchService _searchService;
     private readonly IRequestService _requestService;
     private readonly IProfileService? _profileService;
+    private readonly IModerationService? _moderationService;
 
     private int _currentUserId;
     private int _filterVersion;
@@ -26,14 +27,16 @@ public partial class SearchViewModel : ViewModelBase
     [ObservableProperty] private StudyGoal? _selectedGoal;
     [ObservableProperty] private string? _selectedScheduleFilter;
     [ObservableProperty] private MatchResult? _selectedCandidate;
+    [ObservableProperty] private string _reportReason = string.Empty;
     [ObservableProperty] private bool _isCandidateModalOpen;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _isReporting;
     [ObservableProperty] private bool _isProfileIncomplete;
     [ObservableProperty] private bool _isRequestAlreadySent;
     [ObservableProperty] private string? _statusMessage;
 
     public SearchViewModel(ISearchService searchService, IRequestService requestService)
-        : this(searchService, requestService, null)
+        : this(searchService, requestService, null, null)
     {
     }
 
@@ -41,10 +44,20 @@ public partial class SearchViewModel : ViewModelBase
         ISearchService searchService,
         IRequestService requestService,
         IProfileService? profileService)
+        : this(searchService, requestService, profileService, null)
+    {
+    }
+
+    public SearchViewModel(
+        ISearchService searchService,
+        IRequestService requestService,
+        IProfileService? profileService,
+        IModerationService? moderationService)
     {
         _searchService = searchService;
         _requestService = requestService;
         _profileService = profileService;
+        _moderationService = moderationService;
     }
 
     public ObservableCollection<MatchResult> Candidates { get; } = [];
@@ -148,6 +161,7 @@ public partial class SearchViewModel : ViewModelBase
         if (!TryGetTargetUserId(candidate, out int targetUserId)) return;
 
         SelectedCandidate = candidate;
+        ReportReason = string.Empty;
         IsCandidateModalOpen = true;
         StatusMessage = null;
 
@@ -191,6 +205,62 @@ public partial class SearchViewModel : ViewModelBase
             StatusMessage = "Конфликт при отправке заявки.";
         }
     }
+
+    [RelayCommand(CanExecute = nameof(CanReportCandidate))]
+    private async Task ReportCandidateAsync(MatchResult? candidate = null)
+    {
+        var target = candidate ?? SelectedCandidate;
+        if (!TryGetTargetUserId(target, out int targetUserId)) return;
+
+        if (_moderationService == null)
+        {
+            StatusMessage = "Сервис модерации не подключён.";
+            return;
+        }
+
+        var reason = ReportReason.Trim();
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            StatusMessage = "Укажите причину жалобы.";
+            return;
+        }
+
+        IsReporting = true;
+        ReportCandidateCommand.NotifyCanExecuteChanged();
+
+        try
+        {
+            var complaint = await _moderationService.SubmitComplaintAsync(
+                _currentUserId,
+                targetUserId,
+                reason);
+
+            if (complaint != null)
+            {
+                ReportReason = string.Empty;
+                StatusMessage = "Жалоба отправлена на модерацию.";
+            }
+            else
+            {
+                StatusMessage = "Не удалось отправить жалобу.";
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            StatusMessage = "Ошибка при отправке жалобы.";
+        }
+        finally
+        {
+            IsReporting = false;
+            ReportCandidateCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private bool CanReportCandidate() => _currentUserId != 0 && !IsReporting;
 
     private void QueueFilterRefresh()
     {
@@ -332,7 +402,6 @@ public partial class SearchViewModel : ViewModelBase
 
         return slots.Any(slot =>
         {
-            // Поддерживаем и 0/6 (DayOfWeek), и 7 (вс при нумерации 1..7) до фикса бэкенда
             bool slotIsWeekend = slot.DayOfWeek is 0 or 6 or 7;
             if (slotIsWeekend != isWeekend)
                 return false;
