@@ -179,8 +179,6 @@ namespace PeerUp.Data
                     .IsRequired(false) // ← ModeratorId nullable, поэтому IsRequired = false
                     .OnDelete(DeleteBehavior.SetNull); // ← При удалении модератора обнулить поле, но сохранить жалобу
 
-
-                // Комментарий модератора ограничить
                 entity.Property(c => c.ModeratorComment).HasMaxLength(500);
 
                 // Индекс для быстрого поиска жалоб по статусу (для фильтрации в UI)
