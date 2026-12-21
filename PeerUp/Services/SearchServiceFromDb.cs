@@ -52,6 +52,9 @@ namespace PeerUp.Services
                         .ThenInclude(p => p!.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject)
                     .Include(u => u.Profile)
+                        .ThenInclude(p => p!.ProfileSubjects)
+                            .ThenInclude(ps => ps.StudyGoal)
+                    .Include(u => u.Profile)
                         .ThenInclude(p => p!.AvailabilitySlots)
                     .ToListAsync();
 
