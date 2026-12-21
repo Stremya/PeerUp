@@ -1,422 +1,716 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PeerUp.ViewModels"
+             xmlns:models="using:PeerUp.Models"
              x:Class="PeerUp.Views.ChatView"
-             Background="{StaticResource BgPrimaryBrush}">
+             x:Name="Root"
+             x:DataType="vm:ChatViewModel"
+             Background="{DynamicResource BgPrimaryBrush}">
 
-	<!-- TODO: добавить xmlns:vm="using:PeerUp.ViewModels" и x:DataType="vm:ChatViewModel" после мерджа ChatViewModel -->
+	<UserControl.Styles>
+		<Style Selector="ListBox.chat-list">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="10,0,10,14" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem">
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="0,0,0,6" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#246366F1" />
+		</Style>
+	</UserControl.Styles>
 
-	<Grid ColumnDefinitions="340,*">
+	<Grid>
 
-		
-		<!-- ЛЕВАЯ КОЛОНКА: СПИСОК ДИАЛОГОВ -->
-		
-		<Border Grid.Column="0"
-                Background="{StaticResource BgSurfaceBrush}"
-                BorderBrush="{StaticResource BorderDefaultBrush}"
-                BorderThickness="0,0,1,0">
-			<Grid RowDefinitions="Auto,Auto,*">
+		<!-- ОСНОВНОЙ ДВУХКОЛОНОЧНЫЙ ИНТЕРФЕЙС ЧАТА -->
+		<Grid ColumnDefinitions="340,*">
 
-				<!-- Заголовок + счётчик -->
-				<Grid Grid.Row="0"
-                      ColumnDefinitions="*,Auto"
-                      Margin="20,20,20,12">
-					<TextBlock Grid.Column="0"
-                               Text="Сообщения"
-                               FontSize="20"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               VerticalAlignment="Center" />
+			<!-- ЛЕВАЯ КОЛОНКА: СПИСОК ДИАЛОГОВ -->
+			<Border Grid.Column="0"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="0,0,1,0">
+				<Grid RowDefinitions="Auto,*">
 
-					<Border Grid.Column="1"
-                            Background="#246366F1"
-                            BorderBrush="#556366F1"
-                            BorderThickness="1"
-                            CornerRadius="999"
-                            Padding="10,3"
-                            VerticalAlignment="Center">
-						<!-- TODO: Text="{Binding DialogsCountText}" -->
-						<TextBlock Text="3 чата"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Foreground="#A5B4FC" />
-					</Border>
-				</Grid>
+					<!-- Заголовок + счётчик -->
+					<Grid Grid.Row="0"
+                          ColumnDefinitions="*,Auto"
+                          Margin="20,20,20,14">
+						<TextBlock Grid.Column="0"
+                                   Text="Сообщения"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
 
-				<!-- Поиск по диалогам -->
-				<Border Grid.Row="1" Margin="20,0,20,14">
-					<!-- TODO: Text="{Binding SearchQuery}" -->
-					<TextBox PlaceholderText="Поиск по диалогам..."
-                             Height="38" />
-				</Border>
-
-				<!-- Список чатов -->
-				<!-- TODO: заменить StackPanel на ListBox с ItemsSource="{Binding Dialogs}" SelectedItem="{Binding SelectedDialog}" -->
-				<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-					<StackPanel Margin="12,0,12,16" Spacing="6">
-
-						<!-- Активный диалог -->
-						<Border Background="#246366F1"
-                                BorderBrush="#666366F1"
+						<Border Grid.Column="1"
+                                Background="#246366F1"
+                                BorderBrush="#556366F1"
                                 BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="12">
-							<Grid ColumnDefinitions="Auto,*,Auto">
-								<Grid Grid.Column="0" Width="42" Height="42" Margin="0,0,12,0">
-									<Border Background="{StaticResource AccentIndigoBrush}" CornerRadius="999">
-										<TextBlock Text="МВ"
-                                                   FontSize="13"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-									</Border>
-									<Border Width="11"
-                                            Height="11"
-                                            CornerRadius="999"
-                                            Background="{StaticResource SuccessGreenBrush}"
-                                            BorderBrush="{StaticResource BgSurfaceBrush}"
-                                            BorderThickness="2"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Bottom" />
-								</Grid>
-
-								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
-									<TextBlock Text="Мария Волкова"
-                                               FontSize="14"
-                                               FontWeight="Bold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-									<TextBlock Text="Давай в 19:00 разберём задачи по графам?"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextSecondaryBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-								</StackPanel>
-
-								<StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="5">
-									<TextBlock Text="18:42"
-                                               FontSize="11"
-                                               Foreground="{StaticResource TextMutedBrush}"
-                                               HorizontalAlignment="Right" />
-									<Border Background="{StaticResource AccentIndigoBrush}"
-                                            CornerRadius="999"
-                                            Padding="7,1"
-                                            HorizontalAlignment="Right">
-										<TextBlock Text="2"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF" />
-									</Border>
-								</StackPanel>
-							</Grid>
-						</Border>
-
-						<!-- Обычный диалог 2 -->
-						<Border Background="Transparent"
-                                BorderBrush="Transparent"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="12">
-							<Grid ColumnDefinitions="Auto,*,Auto">
-								<Grid Grid.Column="0" Width="42" Height="42" Margin="0,0,12,0">
-									<Border Background="#0EA5E9" CornerRadius="999">
-										<TextBlock Text="АК"
-                                                   FontSize="13"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-									</Border>
-								</Grid>
-
-								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
-									<TextBlock Text="Алексей Кузнецов"
-                                               FontSize="14"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-									<TextBlock Text="Скинул тебе схему БД по SQL Server"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextMutedBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-								</StackPanel>
-
-								<TextBlock Grid.Column="2"
-                                           Text="Вчера"
-                                           FontSize="11"
-                                           Foreground="{StaticResource TextMutedBrush}"
-                                           VerticalAlignment="Top" />
-							</Grid>
-						</Border>
-
-						<!-- Обычный диалог 3 -->
-						<Border Background="Transparent"
-                                BorderBrush="Transparent"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="12">
-							<Grid ColumnDefinitions="Auto,*,Auto">
-								<Grid Grid.Column="0" Width="42" Height="42" Margin="0,0,12,0">
-									<Border Background="#4F46E5" CornerRadius="999">
-										<TextBlock Text="ДО"
-                                                   FontSize="13"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-									</Border>
-								</Grid>
-
-								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
-									<TextBlock Text="Дмитрий Орлов"
-                                               FontSize="14"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-									<TextBlock Text="Спасибо за помощь с указателями в C++"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextMutedBrush}"
-                                               TextTrimming="CharacterEllipsis" />
-								</StackPanel>
-
-								<TextBlock Grid.Column="2"
-                                           Text="18 дек"
-                                           FontSize="11"
-                                           Foreground="{StaticResource TextMutedBrush}"
-                                           VerticalAlignment="Top" />
-							</Grid>
-						</Border>
-
-					</StackPanel>
-				</ScrollViewer>
-			</Grid>
-		</Border>
-
-		
-		<!-- ПРАВАЯ КОЛОНКА: АКТИВНЫЙ ДИАЛОГ  -->
-		
-		<Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
-
-			<!-- Шапка выбранного диалога -->
-			<Border Grid.Row="0"
-                    Background="{StaticResource BgSurfaceBrush}"
-                    BorderBrush="{StaticResource BorderDefaultBrush}"
-                    BorderThickness="0,0,0,1"
-                    Padding="24,14">
-				<Grid ColumnDefinitions="Auto,*,Auto">
-
-					<!-- Аватар собеседника -->
-					<Grid Grid.Column="0" Width="42" Height="42" Margin="0,0,14,0">
-						<Border Background="{StaticResource AccentIndigoBrush}" CornerRadius="999">
-							<!-- TODO: Text="{Binding SelectedDialog.Initials}" -->
-							<TextBlock Text="МВ"
-                                       FontSize="13"
-                                       FontWeight="Bold"
-                                       Foreground="#FFFFFF"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
-						</Border>
-						<Border Width="11"
-                                Height="11"
                                 CornerRadius="999"
-                                Background="{StaticResource SuccessGreenBrush}"
-                                BorderBrush="{StaticResource BgSurfaceBrush}"
-                                BorderThickness="2"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom" />
+                                Padding="10,3"
+                                VerticalAlignment="Center">
+							<TextBlock Text="{Binding Conversations.Count, StringFormat='Чатов: {0}'}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentIndigoBrush}" />
+						</Border>
 					</Grid>
 
-					<!-- Имя и статус -->
-					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-						<!-- TODO: Text="{Binding SelectedDialog.FullName}" -->
-						<TextBlock Text="Мария Волкова"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
-						<!-- TODO: Text="{Binding SelectedDialog.Subtitle}" -->
-						<TextBlock Text="ЗабГУ • Python, Алгоритмы • В сети"
-                                   FontSize="12"
-                                   Foreground="{StaticResource TextMutedBrush}" />
-					</StackPanel>
+					<!-- Список подтверждённых диалогов -->
+					<ListBox Grid.Row="1"
+                             Classes="chat-list"
+                             ItemsSource="{Binding Conversations}"
+                             SelectedItem="{Binding SelectedConversation, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="models:BuddyRequest">
+								<Border CornerRadius="12"
+                                        BorderBrush="{DynamicResource BorderSoftBrush}"
+                                        BorderThickness="1"
+                                        Padding="12">
+									<Grid ColumnDefinitions="Auto,*,Auto">
+										<Border Grid.Column="0"
+                                                Width="42"
+                                                Height="42"
+                                                Margin="0,0,12,0"
+                                                Background="{DynamicResource AccentIndigoBrush}"
+                                                CornerRadius="999">
+											<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
+                                                  Stroke="#FFFFFF"
+                                                  StrokeThickness="1.8"
+                                                  Width="18"
+                                                  Height="18"
+                                                  Stretch="Uniform"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+										</Border>
 
-					<!-- Действия в чате -->
-					<StackPanel Grid.Column="2"
-                                Orientation="Horizontal"
-                                Spacing="8"
-                                VerticalAlignment="Center">
-						<!-- TODO: Command="{Binding StartCallCommand}" -->
-						<Button Content="Созвон"
-                                Height="36"
-                                Padding="14,0"
-                                CornerRadius="8"
-                                Background="{StaticResource BgPrimaryBrush}"
-                                BorderBrush="{StaticResource BorderDefaultBrush}"
-                                BorderThickness="1"
-                                Foreground="{StaticResource TextPrimaryBrush}"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                VerticalContentAlignment="Center" />
+										<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
+											<TextBlock Text="{Binding Id, StringFormat='Диалог #{0}'}"
+                                                       FontSize="14"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+											<TextBlock FontSize="12"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis">
+												<Run Text="Участники #" />
+												<Run Text="{Binding SenderId}" />
+												<Run Text=" · #" />
+												<Run Text="{Binding ReceiverId}" />
+											</TextBlock>
+										</StackPanel>
 
-						<!-- TODO: Command="{Binding OpenPeerProfileCommand}" -->
-						<Button Content="Анкета"
-                                Height="36"
-                                Padding="14,0"
-                                CornerRadius="8"
-                                Background="Transparent"
-                                BorderBrush="{StaticResource BorderDefaultBrush}"
-                                BorderThickness="1"
-                                Foreground="{StaticResource TextSecondaryBrush}"
-                                FontSize="12"
-                                FontWeight="Medium"
-                                VerticalContentAlignment="Center" />
-					</StackPanel>
+										<StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
+											<TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:dd.MM}'}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       HorizontalAlignment="Right" />
+											<Border Background="#2410B981"
+                                                    CornerRadius="999"
+                                                    Padding="7,1"
+                                                    HorizontalAlignment="Right">
+												<TextBlock Text="{Binding MatchScore, StringFormat='{}{0}%'}"
+                                                           FontSize="10"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource SuccessGreenBrush}" />
+											</Border>
+										</StackPanel>
+									</Grid>
+								</Border>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 				</Grid>
 			</Border>
 
-			<!-- Индикатор загрузки и блок ошибки -->
-			<StackPanel Grid.Row="1">
-				<!-- TODO: IsVisible="{Binding IsBusy}" -->
-				<ProgressBar IsIndeterminate="True"
-                             Height="3"
-                             IsVisible="False" />
+			<!-- ПРАВАЯ КОЛОНКА: АКТИВНЫЙ ДИАЛОГ -->
+			<Grid Grid.Column="1">
 
-				<!-- TODO: IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" -->
-				<Border Background="#1FEF4444"
-                        BorderBrush="#66EF4444"
-                        BorderThickness="0,0,0,1"
-                        Padding="24,10"
-                        IsVisible="False">
-					<!-- TODO: Text="{Binding ErrorMessage}" -->
-					<TextBlock Text="Не удалось отправить сообщение. Проверьте соединение."
-                               FontSize="12"
-                               FontWeight="Medium"
-                               Foreground="#F87171"
-                               TextWrapping="Wrap" />
-				</Border>
-			</StackPanel>
+				<!-- Основной чат (виден, когда диалог выбран) -->
+				<Grid RowDefinitions="Auto,Auto,*,Auto"
+                      IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNotNull}}">
 
-			<!-- Лента сообщений -->
-			<!-- TODO: заменить StackPanel на ItemsControl с ItemsSource="{Binding Messages}" -->
-			<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-				<StackPanel Margin="28,20,28,20" Spacing="14">
+					<!-- Шапка выбранного диалога -->
+					<Border Grid.Row="0"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="24,14">
+						<Grid ColumnDefinitions="Auto,*,Auto">
 
-					<!-- Разделитель даты -->
-					<Border HorizontalAlignment="Center"
-                            Background="{StaticResource BgSurfaceBrush}"
-                            BorderBrush="{StaticResource BorderSoftBrush}"
-                            BorderThickness="1"
-                            CornerRadius="999"
-                            Padding="12,4">
-						<TextBlock Text="Сегодня"
-                                   FontSize="11"
-                                   FontWeight="Medium"
-                                   Foreground="{StaticResource TextMutedBrush}" />
+							<Border Grid.Column="0"
+                                    Width="42"
+                                    Height="42"
+                                    Margin="0,0,14,0"
+                                    Background="{DynamicResource AccentIndigoBrush}"
+                                    CornerRadius="999">
+								<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="1.8"
+                                      Width="19"
+                                      Height="19"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+								<TextBlock Text="{Binding SelectedConversation.Id, StringFormat='Диалог #{0}'}"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+								<StackPanel Orientation="Horizontal" Spacing="6">
+									<TextBlock Text="{Binding SelectedConversation.MatchScore, StringFormat='Совместимость {0}%'}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SuccessGreenBrush}"
+                                               FontWeight="SemiBold" />
+									<TextBlock Text="•"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource BorderDefaultBrush}" />
+									<TextBlock Text="{Binding SelectedConversation.CreatedAt, StringFormat='Создан {0:dd.MM.yyyy}'}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+								</StackPanel>
+							</StackPanel>
+
+							<!-- Действия в чате -->
+							<StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+
+								<!-- Обновить историю -->
+								<Button Command="{Binding LoadMessagesCommand}"
+                                        ToolTip.Tip="Обновить сообщения"
+                                        Height="36"
+                                        Padding="12,0"
+                                        CornerRadius="8"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                        FontSize="12"
+                                        FontWeight="Medium"
+                                        VerticalContentAlignment="Center"
+                                        Content="Обновить" />
+
+								<!-- Кнопка видеозвонка с вводом хоста и порта -->
+								<Button Height="36"
+                                        Padding="14,0"
+                                        CornerRadius="8"
+                                        Background="{DynamicResource AccentIndigoBrush}"
+                                        Foreground="#FFFFFF"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        VerticalContentAlignment="Center">
+									<StackPanel Orientation="Horizontal" Spacing="7">
+										<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
+                                              Fill="#FFFFFF"
+                                              Width="15"
+                                              Height="15"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+										<TextBlock Text="Созвон" VerticalAlignment="Center" />
+									</StackPanel>
+
+									<Button.Flyout>
+										<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+											<StackPanel Width="260" Spacing="10" Margin="6">
+												<TextBlock Text="Параметры видеозвонка"
+                                                           FontSize="13"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+												<StackPanel Spacing="4">
+													<TextBlock Text="IP или адрес собеседника"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+													<TextBox Text="{Binding CallTargetHost, Mode=TwoWay}"
+                                                             PlaceholderText="127.0.0.1 или 192.168.x.x"
+                                                             Height="36" />
+												</StackPanel>
+
+												<StackPanel Spacing="4">
+													<TextBlock Text="Порт"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+													<TextBox Text="{Binding CallTargetPort, Mode=TwoWay}"
+                                                             PlaceholderText="5050"
+                                                             Height="36" />
+												</StackPanel>
+
+												<Button Content="Позвонить"
+                                                        Command="{Binding StartCallCommand}"
+                                                        Height="38"
+                                                        HorizontalAlignment="Stretch"
+                                                        CornerRadius="8"
+                                                        Background="{DynamicResource AccentIndigoBrush}"
+                                                        Foreground="#FFFFFF"
+                                                        FontSize="13"
+                                                        FontWeight="SemiBold" />
+											</StackPanel>
+										</Flyout>
+									</Button.Flyout>
+								</Button>
+							</StackPanel>
+						</Grid>
 					</Border>
 
-					<!-- Входящее сообщение 1 -->
-					<StackPanel HorizontalAlignment="Left" MaxWidth="560" Spacing="4">
-						<Border Background="{StaticResource BgSurfaceBrush}"
-                                BorderBrush="{StaticResource BorderDefaultBrush}"
+					<!-- Индикатор отправки, статус звонка и ошибки -->
+					<StackPanel Grid.Row="1">
+						<ProgressBar IsIndeterminate="True"
+                                     Height="3"
+                                     IsVisible="{Binding IsSending}" />
+
+						<Border Background="#1FEF4444"
+                                BorderBrush="#66EF4444"
+                                BorderThickness="0,0,0,1"
+                                Padding="24,10"
+                                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+							<TextBlock Text="{Binding ErrorMessage}"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource DangerRedBrush}"
+                                       TextWrapping="Wrap" />
+						</Border>
+
+						<Border Background="#1A6366F1"
+                                BorderBrush="#4D6366F1"
+                                BorderThickness="0,0,0,1"
+                                Padding="24,10"
+                                IsVisible="{Binding CallStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+							<TextBlock Text="{Binding CallStatusMessage}"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap" />
+						</Border>
+					</StackPanel>
+
+					<!-- Лента сообщений -->
+					<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+						<ItemsControl ItemsSource="{Binding Messages}"
+                                      Margin="28,20,28,20">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="models:ChatMessage">
+									<Border Margin="0,0,0,12"
+                                            MaxWidth="640"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource BgSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,10">
+										<StackPanel Spacing="6">
+											<Grid ColumnDefinitions="*,Auto">
+												<TextBlock Grid.Column="0"
+                                                           Text="{Binding SenderId, StringFormat='Пользователь #{0}'}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentIndigoBrush}" />
+												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="14,0,0,0">
+													<TextBlock Text="{Binding SendAt, StringFormat='{}{0:dd.MM HH:mm}'}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+													<TextBlock Text="✓✓"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource SuccessGreenBrush}"
+                                                               IsVisible="{Binding IsRead}" />
+												</StackPanel>
+											</Grid>
+
+											<TextBlock Text="{Binding Content}"
+                                                       FontSize="13"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextWrapping="Wrap" />
+										</StackPanel>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</ScrollViewer>
+
+					<!-- Панель ввода нового сообщения -->
+					<Border Grid.Row="3"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="24,12,24,14">
+						<StackPanel Spacing="6">
+							<Grid ColumnDefinitions="*,Auto">
+								<TextBox Grid.Column="0"
+                                         Text="{Binding DraftMessage, Mode=TwoWay}"
+                                         IsEnabled="{Binding !IsSending}"
+                                         MaxLength="1000"
+                                         PlaceholderText="Напишите сообщение..."
+                                         Height="42"
+                                         VerticalContentAlignment="Center"
+                                         Margin="0,0,12,0">
+									<TextBox.KeyBindings>
+										<KeyBinding Gesture="Enter"
+                                                    Command="{Binding SendMessageCommand}" />
+									</TextBox.KeyBindings>
+								</TextBox>
+
+								<Button Grid.Column="1"
+                                        Content="Отправить"
+                                        Command="{Binding SendMessageCommand}"
+                                        Height="42"
+                                        Padding="22,0"
+                                        CornerRadius="10"
+                                        Background="{DynamicResource AccentIndigoBrush}"
+                                        Foreground="#FFFFFF"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        VerticalContentAlignment="Center" />
+							</Grid>
+
+							<TextBlock Text="{Binding RemainingChars, StringFormat='Осталось символов: {0}'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Right" />
+						</StackPanel>
+					</Border>
+				</Grid>
+
+				<!-- Пустое состояние (когда диалог не выбран) -->
+				<Border Background="{DynamicResource BgPrimaryBrush}"
+                        IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNull}}">
+					<StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8">
+						<TextBlock Text="Выберите диалог"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+						<TextBlock Text="Нажмите на подтверждённый диалог слева, чтобы открыть историю сообщений и созвониться."
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Center" />
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Grid>
+
+		<!-- СЛОЙ 1: ВСТРОЕННЫЙ ОВЕРЛЕЙ АКТИВНОГО ВИДЕОЗВОНКА -->
+		<Border Background="#CC090D16"
+                Padding="32"
+                IsVisible="{Binding IsInCall}">
+			<Border MaxWidth="980"
+                    MaxHeight="680"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    BoxShadow="0 24 60 0 #AA000000"
+                    ClipToBounds="True">
+				<Grid RowDefinitions="Auto,*,Auto">
+
+					<!-- Шапка звонка -->
+					<Border Grid.Row="0"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="22,14">
+						<Grid ColumnDefinitions="Auto,*,Auto">
+							<Border Grid.Column="0"
+                                    Width="40"
+                                    Height="40"
+                                    Margin="0,0,12,0"
+                                    Background="{DynamicResource AccentIndigoBrush}"
+                                    CornerRadius="999">
+								<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
+                                      Fill="#FFFFFF"
+                                      Width="18"
+                                      Height="18"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+								<TextBlock Text="{Binding SelectedConversation.Id, StringFormat='Видеозвонок • Диалог #{0}', FallbackValue='Активный видеозвонок'}"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+								<TextBlock Text="{Binding CallStatusMessage, TargetNullValue='Соединение установлено'}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+							</StackPanel>
+
+							<Border Grid.Column="2"
+                                    Background="#2410B981"
+                                    BorderBrush="#5510B981"
+                                    BorderThickness="1"
+                                    CornerRadius="999"
+                                    Padding="12,5"
+                                    VerticalAlignment="Center">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<Border Width="8"
+                                            Height="8"
+                                            CornerRadius="999"
+                                            Background="{DynamicResource SuccessGreenBrush}"
+                                            VerticalAlignment="Center" />
+									<TextBlock Text="В эфире"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SuccessGreenBrush}"
+                                               VerticalAlignment="Center" />
+								</StackPanel>
+							</Border>
+						</Grid>
+					</Border>
+
+					<!-- Видео собеседника + локальное PiP -->
+					<Grid Grid.Row="1"
+                          Margin="20"
+                          MinWidth="760"
+                          MinHeight="420">
+
+						<Border Background="{DynamicResource BgPrimaryBrush}"
+                                BorderBrush="{DynamicResource BorderSoftBrush}"
                                 BorderThickness="1"
-                                CornerRadius="14,14,14,4"
-                                Padding="14,10">
-							<TextBlock Text="Привет! Рада, что принял заявку. Ты по какому курсу сейчас алгоритмы повторяешь?"
-                                       FontSize="13"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       TextWrapping="Wrap" />
-						</Border>
-						<TextBlock Text="18:35"
-                                   FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   Margin="4,0,0,0" />
-					</StackPanel>
+                                CornerRadius="16"
+                                ClipToBounds="True">
+							<Grid>
+								<StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Spacing="12"
+                                            IsVisible="{Binding !HasRemoteVideo}">
+									<Border Width="96"
+                                            Height="96"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            CornerRadius="999"
+                                            HorizontalAlignment="Center">
+										<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
+                                              Stroke="#FFFFFF"
+                                              StrokeThickness="1.8"
+                                              Width="40"
+                                              Height="40"
+                                              Stretch="Uniform"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+									</Border>
+									<TextBlock Text="Ожидание видеопотока собеседника..."
+                                               FontSize="13"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" />
+								</StackPanel>
 
-					<!-- Исходящее сообщение 1 -->
-					<StackPanel HorizontalAlignment="Right" MaxWidth="560" Spacing="4">
-						<Border Background="{StaticResource AccentIndigoBrush}"
-                                CornerRadius="14,14,4,14"
-                                Padding="14,10">
-							<TextBlock Text="Привет! Иду по базовым структурам и графам, как раз готовлюсь к зачёту на следующей неделе."
-                                       FontSize="13"
-                                       Foreground="#FFFFFF"
-                                       TextWrapping="Wrap" />
-						</Border>
-						<TextBlock Text="18:38"
-                                   FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   HorizontalAlignment="Right"
-                                   Margin="0,0,4,0" />
-					</StackPanel>
+								<Image Source="{Binding RemoteVideoFrame}"
+                                       IsVisible="{Binding HasRemoteVideo}"
+                                       Stretch="UniformToFill" />
 
-					<!-- Входящее сообщение 2 -->
-					<StackPanel HorizontalAlignment="Left" MaxWidth="560" Spacing="4">
-						<Border Background="{StaticResource BgSurfaceBrush}"
-                                BorderBrush="{StaticResource BorderDefaultBrush}"
+								<Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Bottom"
+                                        Margin="14"
+                                        Background="#B3090D16"
+                                        CornerRadius="8"
+                                        Padding="10,5">
+									<TextBlock Text="{Binding CallTargetHost, TargetNullValue='Собеседник'}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+							</Grid>
+						</Border>
+
+						<!-- Локальная камера PiP -->
+						<Border Width="220"
+                                Height="138"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="16"
+                                Background="{DynamicResource BgSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
                                 BorderThickness="1"
-                                CornerRadius="14,14,14,4"
-                                Padding="14,10">
-							<TextBlock Text="Отлично, у меня та же тема. Давай в 19:00 разберём задачи по графам?"
-                                       FontSize="13"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       TextWrapping="Wrap" />
+                                CornerRadius="12"
+                                BoxShadow="0 10 28 0 #88000000"
+                                ClipToBounds="True">
+							<Grid>
+								<StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Spacing="6"
+                                            IsVisible="{Binding !IsCameraEnabled}">
+									<Border Width="42"
+                                            Height="42"
+                                            Background="#334155"
+                                            CornerRadius="999"
+                                            HorizontalAlignment="Center">
+										<TextBlock Text="ВЫ"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+									<TextBlock Text="Камера выкл."
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" />
+								</StackPanel>
+
+								<Image Source="{Binding LocalVideoFrame}"
+                                       IsVisible="{Binding IsCameraEnabled}"
+                                       Stretch="UniformToFill" />
+
+								<Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Bottom"
+                                        Margin="8"
+                                        Background="#B3090D16"
+                                        CornerRadius="6"
+                                        Padding="8,3">
+									<TextBlock Text="Вы"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+							</Grid>
 						</Border>
-						<TextBlock Text="18:42"
-                                   FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   Margin="4,0,0,0" />
-					</StackPanel>
+					</Grid>
 
-				</StackPanel>
-			</ScrollViewer>
+					<!-- Панель управления звонком -->
+					<Border Grid.Row="2"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="22,16">
+						<StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Spacing="12">
 
-			<!-- Панель ввода нового сообщения -->
-			<Border Grid.Row="3"
-                    Background="{StaticResource BgSurfaceBrush}"
-                    BorderBrush="{StaticResource BorderDefaultBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="24,14">
-				<Grid ColumnDefinitions="*,Auto">
-					<!-- TODO: Text="{Binding MessageText}" IsEnabled="{Binding !IsBusy}" -->
-					<TextBox Grid.Column="0"
-                             PlaceholderText="Напишите сообщение..."
-                             Height="42"
-                             Margin="0,0,12,0" />
+							<Button Command="{Binding ToggleMicrophoneCommand}"
+                                    Content="{Binding MicrophoneButtonText}"
+                                    Height="44"
+                                    Padding="20,0"
+                                    CornerRadius="12"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
 
-					<!-- TODO: Command="{Binding SendMessageCommand}" IsEnabled="{Binding !IsBusy}" -->
-					<Button Grid.Column="1"
-                            Content="Отправить"
-                            IsDefault="True"
-                            Height="42"
-                            Padding="22,0"
-                            CornerRadius="10"
-                            Background="{StaticResource AccentIndigoBrush}"
-                            Foreground="#FFFFFF"
-                            FontSize="13"
-                            FontWeight="SemiBold"
-                            VerticalContentAlignment="Center" />
+							<Button Command="{Binding ToggleCameraCommand}"
+                                    Content="{Binding CameraButtonText}"
+                                    Height="44"
+                                    Padding="20,0"
+                                    CornerRadius="12"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+
+							<Button Command="{Binding HangUpCommand}"
+                                    Content="Завершить"
+                                    Height="44"
+                                    Padding="26,0"
+                                    CornerRadius="12"
+                                    Background="#DC2626"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    FontWeight="Bold"
+                                    VerticalContentAlignment="Center" />
+						</StackPanel>
+					</Border>
 				</Grid>
 			</Border>
+		</Border>
 
-			<!-- Пустое состояние (когда диалог не выбран) -->
-			<!-- TODO: IsVisible="{Binding !HasSelectedDialog}" -->
-			<Border Grid.Row="0" Grid.RowSpan="4"
-                    Background="{StaticResource BgPrimaryBrush}"
-                    IsVisible="False">
-				<StackPanel HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Spacing="8">
-					<TextBlock Text="Выберите диалог"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               HorizontalAlignment="Center" />
-					<TextBlock Text="Нажмите на напарника в списке слева, чтобы открыть историю переписки."
-                               FontSize="13"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               HorizontalAlignment="Center" />
-				</StackPanel>
-			</Border>
+		<!-- СЛОЙ 2: ПЛАШКА ВХОДЯЩЕГО ЗВОНКА -->
+		<Border Width="360"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="24"
+                Background="{DynamicResource BgSurfaceBrush}"
+                BorderBrush="{DynamicResource AccentIndigoBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="18"
+                BoxShadow="0 16 40 0 #AA000000"
+                IsVisible="{Binding HasIncomingCall}">
+			<StackPanel Spacing="14">
+				<Grid ColumnDefinitions="Auto,*">
+					<Border Grid.Column="0"
+                            Width="46"
+                            Height="46"
+                            Margin="0,0,14,0"
+                            Background="{DynamicResource AccentIndigoBrush}"
+                            CornerRadius="999">
+						<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
+                              Fill="#FFFFFF"
+                              Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+					</Border>
 
-		</Grid>
+					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+						<Border Background="#2410B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="8,2"
+                                HorizontalAlignment="Left">
+							<TextBlock Text="Входящий звонок"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+						</Border>
+
+						<TextBlock Text="Вызов от напарника"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+
+						<TextBlock Text="{Binding IncomingCallSource}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+					</StackPanel>
+				</Grid>
+
+				<Grid ColumnDefinitions="*,10,*">
+					<Button Grid.Column="0"
+                            Content="Отклонить"
+                            Command="{Binding HangUpCommand}"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="#1FEF4444"
+                            Foreground="{DynamicResource DangerRedBrush}"
+                            FontSize="12"
+                            FontWeight="SemiBold" />
+
+					<Button Grid.Column="2"
+                            Content="Принять"
+                            Command="{Binding AcceptIncomingCallCommand}"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="{DynamicResource SuccessGreenBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="12"
+                            FontWeight="Bold" />
+				</Grid>
+			</StackPanel>
+		</Border>
 
 	</Grid>
 </UserControl>
