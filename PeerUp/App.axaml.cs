@@ -36,6 +36,8 @@ public partial class App : Application
         services.AddScoped<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
         services.AddScoped<ISearchService, SearchServiceFromDb>();
+        services.AddScoped<IModerationService, ModerationServiceFromDb>();
+        services.AddScoped<IAdminService, AdminServiceFromDb>();
         services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
         {
             // таймаут если все зависнет
