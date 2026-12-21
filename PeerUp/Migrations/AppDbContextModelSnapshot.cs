@@ -46,7 +46,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("ProfileId");
 
-                    b.ToTable("AvailabilitySlots", t =>
+                    b.ToTable("AvailabilitySlots", null, t =>
                         {
                             t.HasCheckConstraint("CK_Slot_HoursValid", "[EndHour] <= 23 AND [StartHour] >= 0");
 
@@ -130,7 +130,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("ChatMessages", t =>
+                    b.ToTable("ChatMessages", null, t =>
                         {
                             t.HasCheckConstraint("CK_ChatMessages_ContentNotEmpty", "[Content] <> ''");
                         });
@@ -183,7 +183,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("ReporterId", "ReportedUserId", "Status");
 
-                    b.ToTable("Complaints", t =>
+                    b.ToTable("Complaints", null, t =>
                         {
                             t.HasCheckConstraint("CK_Complaints_NotSelfReport", "[ReporterId] <> [ReportedUserId]");
 
@@ -221,7 +221,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Profiles", t =>
+                    b.ToTable("Profiles", null, t =>
                         {
                             t.HasCheckConstraint("CK_Profile_FullNameNotEmpty", "[FullName] <> ''");
 
@@ -258,7 +258,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("ProfileId", "SubjectId", "GoalId")
                         .IsUnique();
 
-                    b.ToTable("ProfileSubjects", t =>
+                    b.ToTable("ProfileSubjects", null, t =>
                         {
                             t.HasCheckConstraint("CK_PS_LevelRange", "[Level] >= 1 AND [Level] <= 5");
                         });
@@ -280,7 +280,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("Title");
 
-                    b.ToTable("StudyGoals", t =>
+                    b.ToTable("StudyGoals", null, t =>
                         {
                             t.HasCheckConstraint("CK_StudyGoal_TitleNotEmpty", "[Title] <> ''");
                         });
@@ -307,7 +307,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Subjects", t =>
+                    b.ToTable("Subjects", null, t =>
                         {
                             t.HasCheckConstraint("CK_Subject_CategoryNotEmpty", "[Category] <> ''");
 
@@ -361,7 +361,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", t =>
+                    b.ToTable("Users", null, t =>
                         {
                             t.HasCheckConstraint("CK_User_PasswordHashNotEmpty", "[PasswordHash] <> ''");
                         });
