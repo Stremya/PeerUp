@@ -4,7 +4,7 @@
     "Host": "smtp.mail.ru",
     "Port": 465,
     "UseSsl": true,
-    "UserName": "peerup@mail.ru",
+    "UserName": "ПОЧТУ_СЮДА",
     "Password": "ПАРОЛЬ_ПРИЛОЖЕНИЯ_СЮДА",
     "FromName": "PeerUp"
   }
