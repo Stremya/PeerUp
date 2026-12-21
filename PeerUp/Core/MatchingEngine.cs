@@ -1,16 +1,18 @@
-﻿using System;
+﻿using PeerUp.Interfaces;
+using PeerUp.Models;
+using PeerUp.Services;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using PeerUp.Interfaces;
-using PeerUp.Models;
 
 namespace PeerUp.Core
 {
     // движок матчинга
     public class MatchingEngine : IMatchingEngine
     {
+        
         // метод для сервиса поиска
         public async Task<List<MatchResult>> CalculateMatchesAsync(
             User currentUser,
@@ -128,7 +130,7 @@ namespace PeerUp.Core
                 double ratio = Math.Min(1.0, overlapHours / hoursA);
                 sTime = ratio * 25.0;
             }
-
+            
             // Итоговый процент
             double totalScoreRaw = sSubj + sGoal + sLevel + sTime;
 
@@ -164,12 +166,11 @@ namespace PeerUp.Core
                 while (newEnd <= 0) { newEnd += 24; }
                 while (newEnd > 24) { newEnd -= 24; }
 
-                if (newStart > newEnd)
-                {
-                    utcSlot.StartHour = (byte)newStart;
-                    utcSlot.EndHour = (byte)newEnd;
-                    utcSlots.Add(utcSlot);
-                }
+                
+                utcSlot.StartHour = (byte)newStart;
+                utcSlot.EndHour = (byte)newEnd;
+                utcSlots.Add(utcSlot);
+                
             }
             return utcSlots;
         }
@@ -197,6 +198,7 @@ namespace PeerUp.Core
                     }
                 }
             }
+
             return totalOverlap;
         }
     }

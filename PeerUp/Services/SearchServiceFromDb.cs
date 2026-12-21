@@ -32,6 +32,9 @@ namespace PeerUp.Services
                     .Include(u => u.Profile) // 1. Грузим профиль
                         .ThenInclude(p => p.ProfileSubjects) // 2. Внутри профиля грузим связи с предметами
                             .ThenInclude(ps => ps.Subject)   // 3. Внутри связи грузим сам предмет (название)
+                    .Include(u => u.Profile)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.StudyGoal)
                     .Include(u => u.Profile) // 4. Снова указываем на профиль
                         .ThenInclude(p => p.AvailabilitySlots) // 5. И грузим слоты времени напрямую из него
                     .FirstOrDefaultAsync(u => u.Id == currentUserId);
@@ -48,6 +51,9 @@ namespace PeerUp.Services
                     .Include(u => u.Profile)
                         .ThenInclude(p => p!.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject)
+                    .Include(u => u.Profile)
+                        .ThenInclude(p => p!.ProfileSubjects)
+                            .ThenInclude(ps => ps.StudyGoal)
                     .Include(u => u.Profile)
                         .ThenInclude(p => p!.AvailabilitySlots)
                     .ToListAsync();
