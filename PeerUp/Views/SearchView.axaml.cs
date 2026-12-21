@@ -42,6 +42,26 @@ public partial class SearchView : UserControl
             _ => $"День {day}"
         });
 
+    public static readonly FuncValueConverter<object?, string> MatchScoreConverter =
+    new(value => $"{FormatScorePercent(value)}%");
+
+    public static readonly FuncValueConverter<object?, string> MatchScoreModalConverter =
+        new(value => $"Совпадение {FormatScorePercent(value)}%");
+
+    private static int FormatScorePercent(object? value)
+    {
+        if (value == null) return 0;
+
+        double score = Convert.ToDouble(value);
+        if (double.IsNaN(score) || double.IsInfinity(score)) return 0;
+
+        // Если MatchingEngine отдаёт double в диапазоне 0.0..1.0 (например, 0.85), переводим в проценты
+        if (score > 0 && score <= 1.0)
+            score *= 100.0;
+
+        return (int)Math.Clamp(Math.Round(score), 0, 100);
+    }
+
     private SearchViewModel? _searchVm;
     private MainViewModel? _mainVm;
 

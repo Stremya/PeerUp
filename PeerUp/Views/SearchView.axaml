@@ -645,10 +645,11 @@
                                                 BorderThickness="1"
                                                 CornerRadius="999"
                                                 Padding="9,3">
-											<TextBlock Text="{Binding Score, StringFormat='{}{0:0}%'}"
-                                                       FontSize="11"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+											<TextBlock Text="{Binding Score, Converter={x:Static views:SearchView.MatchScoreConverter}, FallbackValue='0%'}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource SuccessGreenBrush}" />
+                                                      
 										</Border>
 									</Grid>
 
@@ -815,10 +816,11 @@
                                             CornerRadius="999"
                                             Padding="8,2"
                                             VerticalAlignment="Center">
-										<TextBlock Text="{Binding SelectedCandidate.Score, StringFormat='Совпадение {0:0}%'}"
-                                                   FontSize="11"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource SuccessGreenBrush}" />
+										<TextBlock Text="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.MatchScoreModalConverter}, FallbackValue='Совпадение 0%'}"
+                                            FontSize="11"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource SuccessGreenBrush}" />
+                                                   
 									</Border>
 								</StackPanel>
 								<TextBlock Text="{Binding SelectedCandidate.Candidate.Profile.University, FallbackValue='Учебное заведение не указано'}"
