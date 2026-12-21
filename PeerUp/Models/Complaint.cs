@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PeerUp.Models
 {
@@ -18,5 +19,17 @@ namespace PeerUp.Models
         public string Reason { get; set; } = string.Empty; // причина жалобы
         public ComplaintStatus Status { get; set; } // статус жалобы
         public DateTime CreatedAt { get; set; } // когда создана
+        public string? ModeratorComment { get; set; } // комментарий модератора
+        public int? ModeratorId { get; set; } // id пользователя
+
+
+        [ForeignKey(nameof(ReporterId))]
+        public User? Reporter { get; set; }         // Кто жаловался
+
+        [ForeignKey(nameof(ReportedUserId))]
+        public User? ReportedUser { get; set; }     // На кого жаловались
+
+        [ForeignKey(nameof(ModeratorId))]
+        public User? Moderator { get; set; }        // Кто рассматривал (для аудита)
     }
 }

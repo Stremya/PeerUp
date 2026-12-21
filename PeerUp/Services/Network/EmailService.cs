@@ -71,6 +71,7 @@ namespace PeerUp.Services.Network
             {
                 using var client = new SmtpClient();
                 client.Timeout = 15000;
+                client.CheckCertificateRevocation = false;
 
                 var options = (_settings.Port == 465 || _settings.UseSsl)
                     ? SecureSocketOptions.SslOnConnect
