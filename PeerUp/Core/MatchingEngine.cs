@@ -164,12 +164,11 @@ namespace PeerUp.Core
                 while (newEnd <= 0) { newEnd += 24; }
                 while (newEnd > 24) { newEnd -= 24; }
 
-                if (newStart > newEnd)
-                {
-                    utcSlot.StartHour = (byte)newStart;
-                    utcSlot.EndHour = (byte)newEnd;
-                    utcSlots.Add(utcSlot);
-                }
+                
+                utcSlot.StartHour = (byte)newStart;
+                utcSlot.EndHour = (byte)newEnd;
+                utcSlots.Add(utcSlot);
+                
             }
             return utcSlots;
         }
