@@ -183,6 +183,7 @@ public partial class RegisterViewModel : ViewModelBase
         }
     }
 
+    /*
     [RelayCommand]
     private void VerifyCode()
     {
@@ -214,7 +215,7 @@ public partial class RegisterViewModel : ViewModelBase
             ErrorMessage = "Неверный код подтверждения.";
         }
     }
-
+    */
     [RelayCommand]
     private async Task RegisterAsync()
     {
@@ -246,12 +247,14 @@ public partial class RegisterViewModel : ViewModelBase
             ErrorMessage = "Пароли не совпадают.";
             return;
         }
-
+        
+        /*
         if (_emailService != null && !IsEmailVerified)
         {
             ErrorMessage = "Подтвердите email кодом из письма.";
             return;
         }
+        */
 
         try
         {

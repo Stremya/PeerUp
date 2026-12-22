@@ -321,6 +321,7 @@
                                          Height="40"
                                          IsEnabled="{Binding !IsBusy}" />
 
+                                <!--
 								<Button Grid.Column="2"
                                         Content="Отправить код"
                                         Command="{Binding SendVerificationCodeCommand}"
@@ -348,6 +349,7 @@
                                         Foreground="#FFFFFF"
                                         FontSize="12"
                                         FontWeight="Bold" />
+                                -->
 							</Grid>
 						</StackPanel>
 					</StackPanel>
