@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +13,7 @@ namespace PeerUp.ViewModels;
 public partial class RequestsViewModel : ViewModelBase
 {
     private readonly IRequestService _requestService;
+    private readonly IProfileService? _profileService;
     private readonly MainViewModel _mainViewModel;
 
     private int _currentUserId;
@@ -20,13 +23,22 @@ public partial class RequestsViewModel : ViewModelBase
     [ObservableProperty] private string? _toastMessage;
 
     public RequestsViewModel(IRequestService requestService, MainViewModel mainViewModel)
+        : this(requestService, null, mainViewModel)
+    {
+    }
+
+    public RequestsViewModel(
+        IRequestService requestService,
+        IProfileService? profileService,
+        MainViewModel mainViewModel)
     {
         _requestService = requestService;
+        _profileService = profileService;
         _mainViewModel = mainViewModel;
     }
 
-    public ObservableCollection<BuddyRequest> IncomingRequests { get; } = [];
-    public ObservableCollection<BuddyRequest> OutgoingRequests { get; } = [];
+    public ObservableCollection<BuddyRequestItemViewModel> IncomingRequests { get; } = [];
+    public ObservableCollection<BuddyRequestItemViewModel> OutgoingRequests { get; } = [];
 
     public int IncomingCount => IncomingRequests.Count;
     public int OutgoingCount => OutgoingRequests.Count;
@@ -47,13 +59,21 @@ public partial class RequestsViewModel : ViewModelBase
             var incoming = await _requestService.GetIncomingRequestsAsync(_currentUserId);
             var outgoing = await _requestService.GetOutgoingRequestsAsync(_currentUserId);
 
+            var profilesByUserId = await LoadProfilesAsync(incoming.Concat(outgoing), _currentUserId);
+
             IncomingRequests.Clear();
             foreach (var r in incoming)
-                IncomingRequests.Add(r);
+            {
+                profilesByUserId.TryGetValue(r.SenderId, out var profile);
+                IncomingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId, profile));
+            }
 
             OutgoingRequests.Clear();
             foreach (var r in outgoing)
-                OutgoingRequests.Add(r);
+            {
+                profilesByUserId.TryGetValue(r.ReceiverId, out var profile);
+                OutgoingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId, profile));
+            }
 
             OnPropertyChanged(nameof(IncomingCount));
             OnPropertyChanged(nameof(OutgoingCount));
@@ -70,14 +90,40 @@ public partial class RequestsViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
-    private async Task AcceptAsync(BuddyRequest? request)
+    private async Task<Dictionary<int, Profile>> LoadProfilesAsync(IEnumerable<BuddyRequest> requests, int currentUserId)
     {
-        if (request == null) return;
+        var result = new Dictionary<int, Profile>();
+        if (_profileService == null)
+            return result;
+
+        var companionIds = requests
+            .Select(r => r.SenderId == currentUserId ? r.ReceiverId : r.SenderId)
+            .Distinct();
+
+        foreach (var id in companionIds)
+        {
+            try
+            {
+                var profile = await _profileService.GetProfileAsync(id);
+                if (profile != null)
+                    result[id] = profile;
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        return result;
+    }
+
+    [RelayCommand]
+    private async Task AcceptAsync(BuddyRequestItemViewModel? item)
+    {
+        if (item == null) return;
 
         try
         {
-            await _requestService.AcceptRequestAsync(request.Id);
+            await _requestService.AcceptRequestAsync(item.Id);
             ToastMessage = "Заявка принята";
             await RefreshAsync();
         }
@@ -89,13 +135,13 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task DeclineAsync(BuddyRequest? request)
+    private async Task DeclineAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
         try
         {
-            await _requestService.RejectRequestAsync(request.Id);
+            await _requestService.RejectRequestAsync(item.Id);
             ToastMessage = "Заявка отклонена";
             await RefreshAsync();
         }
@@ -107,13 +153,13 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task CancelRequestAsync(BuddyRequest? request)
+    private async Task CancelRequestAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
         try
         {
-            await _requestService.CancelRequestAsync(request.Id);
+            await _requestService.CancelRequestAsync(item.Id);
             ToastMessage = "Заявка отменена";
             await RefreshAsync();
         }
@@ -125,17 +171,16 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OpenChatAsync(BuddyRequest? request)
+    private async Task OpenChatAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
-        // Чат доступен только для подтверждённых заявок
-        if (request.Status != RequestStatus.Accepted)
+        if (item.Status != RequestStatus.Accepted)
         {
             ToastMessage = "Чат доступен только после принятия заявки.";
             return;
         }
 
-        await _mainViewModel.NavigateChatToRequestAsync(request.Id);
+        await _mainViewModel.NavigateChatToRequestAsync(item.Id);
     }
 }
