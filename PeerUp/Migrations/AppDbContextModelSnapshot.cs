@@ -46,7 +46,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("ProfileId");
 
-                    b.ToTable("AvailabilitySlots", null, t =>
+                    b.ToTable("AvailabilitySlots", t =>
                         {
                             t.HasCheckConstraint("CK_Slot_HoursValid", "[EndHour] <= 23 AND [StartHour] >= 0");
 
@@ -130,7 +130,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("ChatMessages", null, t =>
+                    b.ToTable("ChatMessages", t =>
                         {
                             t.HasCheckConstraint("CK_ChatMessages_ContentNotEmpty", "[Content] <> ''");
                         });
@@ -183,7 +183,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("ReporterId", "ReportedUserId", "Status");
 
-                    b.ToTable("Complaints", null, t =>
+                    b.ToTable("Complaints", t =>
                         {
                             t.HasCheckConstraint("CK_Complaints_NotSelfReport", "[ReporterId] <> [ReportedUserId]");
 
@@ -198,6 +198,9 @@ namespace PeerUp.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AvatarPath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Bio")
                         .HasColumnType("nvarchar(max)");
@@ -221,7 +224,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Profiles", null, t =>
+                    b.ToTable("Profiles", t =>
                         {
                             t.HasCheckConstraint("CK_Profile_FullNameNotEmpty", "[FullName] <> ''");
 
@@ -258,7 +261,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("ProfileId", "SubjectId", "GoalId")
                         .IsUnique();
 
-                    b.ToTable("ProfileSubjects", null, t =>
+                    b.ToTable("ProfileSubjects", t =>
                         {
                             t.HasCheckConstraint("CK_PS_LevelRange", "[Level] >= 1 AND [Level] <= 5");
                         });
@@ -280,7 +283,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("Title");
 
-                    b.ToTable("StudyGoals", null, t =>
+                    b.ToTable("StudyGoals", t =>
                         {
                             t.HasCheckConstraint("CK_StudyGoal_TitleNotEmpty", "[Title] <> ''");
                         });
@@ -307,7 +310,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Subjects", null, t =>
+                    b.ToTable("Subjects", t =>
                         {
                             t.HasCheckConstraint("CK_Subject_CategoryNotEmpty", "[Category] <> ''");
 
@@ -361,7 +364,7 @@ namespace PeerUp.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", null, t =>
+                    b.ToTable("Users", t =>
                         {
                             t.HasCheckConstraint("CK_User_PasswordHashNotEmpty", "[PasswordHash] <> ''");
                         });
@@ -376,6 +379,25 @@ namespace PeerUp.Migrations
                         .IsRequired();
 
                     b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("PeerUp.Models.BuddyRequest", b =>
+                {
+                    b.HasOne("PeerUp.Models.User", "Receiver")
+                        .WithMany()
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PeerUp.Models.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Receiver");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("PeerUp.Models.ChatMessage", b =>

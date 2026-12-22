@@ -1,8 +1,8 @@
-﻿using System;
+﻿using PeerUp.Models;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
-
-using PeerUp.Models;
 
 namespace PeerUp.Interfaces
 {
@@ -20,5 +20,8 @@ namespace PeerUp.Interfaces
 
         // цели обучения в профиле
         Task<List<StudyGoal>> GetStudyGoalAsync();
+
+        // обновление аватарки
+        Task<bool> UpdateAvatarAsync(int userId, Stream imageStream, string originalFileName); // Принимает ID пользователя, поток с картинкой и оригинальное имя файла (для определения расширения)
     }
 }

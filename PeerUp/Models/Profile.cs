@@ -12,6 +12,7 @@ namespace PeerUp.Models
         public string University { get; set; } = string.Empty; // учебное заведение
         public string? Bio {  get; set; } // описание профиля
         public int TimeZoneOffset { get; set; } // часовой пояс
+        public string? AvatarPath { get; set; } // аватарка (хранится относительный путь к файлу)
 
         public User? User { get; set; } // владелец профиля 
         public List<AvailabilitySlot> AvailabilitySlots { get; set; } = new();
