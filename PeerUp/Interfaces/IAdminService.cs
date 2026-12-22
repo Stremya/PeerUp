@@ -16,5 +16,10 @@ namespace PeerUp.Interfaces
 
         // Изменить роль пользователя (повысить до модера или понизить до студента)
         Task ChangeUserRoleAsync(int adminId, int userId, UserRole newRole);
+
+        Task<Subject?> AddSubjectAsync(int adminId, string name, string category);
+        Task DeleteSubjectAsync(int adminId, int subjectId);
+        Task<StudyGoal?> AddStudyGoalAsync(int adminId, string title);
+        Task DeleteStudyGoalAsync(int adminId, int goalId);
     }
 }
