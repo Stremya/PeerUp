@@ -1,12 +1,13 @@
-﻿using System;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PeerUp.Interfaces;
+using PeerUp.Models;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using PeerUp.Interfaces;
-using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
 
@@ -30,6 +31,9 @@ public partial class AdminViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _newSubjectName = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedSubjectCategory = "Программирование / IT";
 
     [ObservableProperty]
     private string _newStudyGoalName = string.Empty;
@@ -57,6 +61,15 @@ public partial class AdminViewModel : ViewModelBase
     public ObservableCollection<User> FilteredUsers { get; } = [];
     public ObservableCollection<Subject> Subjects { get; } = [];
     public ObservableCollection<StudyGoal> StudyGoals { get; } = [];
+
+    public IReadOnlyList<string> SubjectCategories { get; } =
+    [
+        "Программирование / IT",
+        "Базы данных",
+        "Точные науки",
+        "Языки и гуманитарные",
+        "Другое"
+    ];
 
     public bool IsDictionariesTab => !IsUsersTab;
     public int UsersCount => _allUsers.Count;
@@ -231,20 +244,55 @@ public partial class AdminViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task AddSubjectAsync()
+    private async Task AddSubjectAsync()
     {
         var name = NewSubjectName.Trim();
+        var category = string.IsNullOrWhiteSpace(SelectedSubjectCategory)
+            ? "Программирование / IT"
+            : SelectedSubjectCategory.Trim();
+
         if (string.IsNullOrEmpty(name))
         {
             ErrorMessage = "Введите название предмета.";
-            return Task.CompletedTask;
+            return;
         }
 
-        // TODO: добавить Subject через метод сервиса справочников, когда он появится в IAdminService / IProfileService
-        NewSubjectName = string.Empty;
-        NotifySummaryChanged();
-        StatusMessage = "Добавление предмета ждёт метод сервиса.";
-        return Task.CompletedTask;
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            var created = await _adminService.AddSubjectAsync(_adminId, name, category);
+            if (created == null)
+            {
+                ErrorMessage = "Предмет с таким названием уже существует или данные некорректны.";
+                return;
+            }
+
+            Subjects.Add(created);
+            NewSubjectName = string.Empty;
+            NotifySummaryChanged();
+            StatusMessage = $"Предмет «{created.Name}» добавлен.";
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось добавить предмет.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -253,17 +301,28 @@ public partial class AdminViewModel : ViewModelBase
         if (subject == null)
             return;
 
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
+            return;
+        }
+
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = null;
 
         try
         {
-            // TODO: заменить на await _adminService.DeleteSubjectAsync(subject.Id); когда метод появится в IAdminService
-            await Task.CompletedTask;
-            StatusMessage = "Удаление предмета ждёт метод сервиса.";
+            await _adminService.DeleteSubjectAsync(_adminId, subject.Id);
+            Subjects.Remove(subject);
+            NotifySummaryChanged();
+            StatusMessage = $"Предмет «{subject.Name}» удалён.";
         }
         catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
         {
             ErrorMessage = ex.Message;
         }
@@ -278,27 +337,20 @@ public partial class AdminViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task AddStudyGoalAsync()
+    private async Task AddStudyGoalAsync()
     {
         var title = NewStudyGoalName.Trim();
         if (string.IsNullOrEmpty(title))
         {
             ErrorMessage = "Введите название цели обучения.";
-            return Task.CompletedTask;
+            return;
         }
 
-        // TODO: добавить StudyGoal через метод сервиса справочников
-        NewStudyGoalName = string.Empty;
-        NotifySummaryChanged();
-        StatusMessage = "Добавление цели ждёт метод сервиса.";
-        return Task.CompletedTask;
-    }
-
-    [RelayCommand]
-    private async Task DeleteStudyGoalAsync(StudyGoal? goal)
-    {
-        if (goal == null)
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
             return;
+        }
 
         IsBusy = true;
         ErrorMessage = null;
@@ -306,11 +358,55 @@ public partial class AdminViewModel : ViewModelBase
 
         try
         {
-            // TODO: заменить на await _adminService.DeleteStudyGoalAsync(goal.Id); когда метод появится в IAdminService
-            await Task.CompletedTask;
-            StatusMessage = "Удаление цели ждёт метод сервиса.";
+            var created = await _adminService.AddStudyGoalAsync(_adminId, title);
+            if (created == null)
+            {
+                ErrorMessage = "Цель обучения с таким названием уже существует.";
+                return;
+            }
+            StudyGoals.Add(created);
+            NewStudyGoalName = string.Empty;
+            NotifySummaryChanged();
+            StatusMessage = $"Цель обучения «{created.Title}» добавлена.";
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось добавить цель обучения.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+    [RelayCommand]
+    private async Task DeleteStudyGoalAsync(StudyGoal? goal)
+    {
+        if (goal == null)
+            return;
+        if (_adminService == null || _adminId <= 0)
+        {
+            ErrorMessage = "Сервис администрирования не подключён.";
+            return;
+        }
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+        try
+        {
+            await _adminService.DeleteStudyGoalAsync(_adminId, goal.Id);
+            StudyGoals.Remove(goal);
+            NotifySummaryChanged();
+            StatusMessage = $"Цель обучения «{goal.Title}» удалена.";
         }
         catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
         {
             ErrorMessage = ex.Message;
         }
@@ -323,11 +419,9 @@ public partial class AdminViewModel : ViewModelBase
             IsBusy = false;
         }
     }
-
     private void ApplyUserFilter()
     {
         IEnumerable<User> query = _allUsers;
-
         query = UserFilter switch
         {
             "Student" => query.Where(u => u.Role == UserRole.Student),
@@ -336,22 +430,19 @@ public partial class AdminViewModel : ViewModelBase
             "Blocked" => query.Where(u => u.IsBlocked),
             _ => query
         };
-
         var search = UserSearchQuery.Trim();
         if (!string.IsNullOrEmpty(search))
         {
             query = query.Where(u =>
-                u.Id.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)
-                || u.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || (u.Profile?.FullName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
+            u.Id.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)
+            || u.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || (u.Profile?.FullName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
         }
-
         var items = query.ToList();
         FilteredUsers.Clear();
         foreach (var user in items)
             FilteredUsers.Add(user);
     }
-
     private void NotifySummaryChanged()
     {
         OnPropertyChanged(nameof(UsersCount));
