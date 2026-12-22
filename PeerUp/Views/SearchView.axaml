@@ -87,6 +87,49 @@
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource AccentIndigoBrush}" />
 						</Border>
+						<!-- Бейдж роли Администратора (как в Figma) -->
+						<Border x:Name="AdminRoleBadge"
+								IsVisible="False"
+								Background="#1FEF4444"
+								BorderBrush="#66EF4444"
+								BorderThickness="1"
+								CornerRadius="999"
+								Padding="12,5">
+							<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+								<PathIcon Data="M19.14,12.94 C19.18,12.64 19.2,12.33 19.2,12 C19.2,11.68 19.18,11.36 19.13,11.06 L21.16,9.48 C21.34,9.34 21.39,9.07 21.28,8.87 L19.36,5.55 C19.24,5.33 18.99,5.26 18.77,5.33 L16.38,6.29 C15.88,5.91 15.35,5.59 14.76,5.35 L14.4,2.81 C14.36,2.57 14.16,2.4 13.92,2.4 H10.08 C9.84,2.4 9.65,2.57 9.61,2.81 L9.25,5.35 C8.66,5.59 8.12,5.92 7.63,6.29 L5.24,5.33 C5.02,5.25 4.77,5.33 4.65,5.55 L2.74,8.87 C2.62,9.08 2.66,9.34 2.86,9.48 L4.89,11.06 C4.84,11.36 4.8,11.69 4.8,12 C4.8,12.31 4.82,12.64 4.87,12.94 L2.84,14.52 C2.66,14.66 2.61,14.93 2.72,15.13 L4.64,18.45 C4.76,18.67 5.01,18.74 5.23,18.67 L7.62,17.71 C8.12,18.09 8.65,18.41 9.24,18.65 L9.6,21.19 C9.65,21.43 9.84,21.6 10.08,21.6 H13.92 C14.16,21.6 14.36,21.43 14.39,21.19 L14.75,18.65 C15.34,18.41 15.88,18.09 16.37,17.71 L18.76,18.67 C18.98,18.75 19.23,18.67 19.35,18.45 L21.27,15.13 C21.39,14.91 21.34,14.66 21.15,14.52 L19.14,12.94 Z M12,15.6 C10.02,15.6 8.4,13.98 8.4,12 C8.4,10.02 10.02,8.4 12,8.4 C13.98,8.4 15.6,10.02 15.6,12 C15.6,13.98 13.98,15.6 12,15.6 Z"
+										  Width="13"
+										  Height="13"
+										  Foreground="{DynamicResource DangerRedBrush}"
+										  VerticalAlignment="Center" />
+								<TextBlock Text="Администратор"
+										   FontSize="12"
+										   FontWeight="SemiBold"
+										   Foreground="{DynamicResource DangerRedBrush}"
+										   VerticalAlignment="Center" />
+							</StackPanel>
+						</Border>
+
+						<!-- Бейдж роли Модератора -->
+						<Border x:Name="ModerRoleBadge"
+								IsVisible="False"
+								Background="#24F59E0B"
+								BorderBrush="#66F59E0B"
+								BorderThickness="1"
+								CornerRadius="999"
+								Padding="12,5">
+							<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+								<PathIcon Data="M12,2 L4,5 V11 C4,16.55 7.84,21.74 12,23 C16.16,21.74 20,16.55 20,11 V5 L12,2 Z"
+										  Width="12"
+										  Height="12"
+										  Foreground="{DynamicResource WarningAmberBrush}"
+										  VerticalAlignment="Center" />
+								<TextBlock Text="Модератор"
+										   FontSize="12"
+										   FontWeight="SemiBold"
+										   Foreground="{DynamicResource WarningAmberBrush}"
+										   VerticalAlignment="Center" />
+							</StackPanel>
+						</Border>
 					</StackPanel>
 
 					<!-- Приветственный заголовок -->
@@ -288,7 +331,7 @@
 					</Border>
 
 					<!-- Правая карточка: Входящие заявки -->
-					<Border Grid.Column="2"
+					<Border Grid.Column="2" x:Name="HomeRequestsCard"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                             BorderThickness="1"
@@ -351,6 +394,169 @@
                                         FontWeight="SemiBold" />
 							</Grid>
 						</StackPanel>
+					</Border>
+					<!-- Правая карточка для Администратора (по макету Figma) -->
+					<Border x:Name="HomeAdminCard"
+							Grid.Column="2"
+							IsVisible="False"
+							Background="{DynamicResource BgSurfaceBrush}"
+							BorderBrush="{DynamicResource BorderDefaultBrush}"
+							BorderThickness="1"
+							CornerRadius="16"
+							Padding="24">
+						<Grid RowDefinitions="Auto,*,Auto">
+							<Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+								<TextBlock Grid.Column="0"
+										   Text="СОСТОЯНИЕ СИСТЕМЫ"
+										   FontSize="11"
+										   FontWeight="Bold"
+										   Foreground="{DynamicResource TextMutedBrush}"
+										   VerticalAlignment="Center" />
+
+								<Border Grid.Column="1"
+										Background="#1F10B981"
+										BorderBrush="#5510B981"
+										BorderThickness="1"
+										CornerRadius="7"
+										Padding="10,4">
+									<TextBlock x:Name="HomeDbStatusText"
+											   Text="SQL Server • Подключено"
+											   FontSize="11"
+											   FontWeight="SemiBold"
+											   Foreground="{DynamicResource SuccessGreenBrush}" />
+								</Border>
+							</Grid>
+
+							<Grid Grid.Row="1" ColumnDefinitions="Auto,*" VerticalAlignment="Center" Margin="0,0,0,22">
+								<Border Grid.Column="0"
+										Width="44"
+										Height="44"
+										Margin="0,0,14,0"
+										CornerRadius="12"
+										Background="#1FEF4444"
+										BorderBrush="#55EF4444"
+										BorderThickness="1">
+									<Path Data="M4,6 C4,4.34 7.58,3 12,3 C16.42,3 20,4.34 20,6 C20,7.66 16.42,9 12,9 C7.58,9 4,7.66 4,6 Z M4,6 V18 C4,19.66 7.58,21 12,21 C16.42,21 20,19.66 20,18 V6 M4,12 C4,13.66 7.58,15 12,15 C16.42,15 20,13.66 20,12"
+										  Stroke="{DynamicResource DangerRedBrush}"
+										  StrokeThickness="1.7"
+										  StrokeLineCap="Round"
+										  StrokeJoin="Round"
+										  Width="18"
+										  Height="18"
+										  Stretch="Uniform"
+										  HorizontalAlignment="Center"
+										  VerticalAlignment="Center" />
+								</Border>
+
+								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+									<TextBlock Text="Панель администратора"
+											   FontSize="16"
+											   FontWeight="Bold"
+											   Foreground="{DynamicResource TextPrimaryBrush}" />
+									<TextBlock Text="Управление аккаунтами, ролями, справочниками и логами (/logs)"
+											   FontSize="12"
+											   Foreground="{DynamicResource TextMutedBrush}"
+											   TextWrapping="Wrap" />
+								</StackPanel>
+							</Grid>
+
+							<Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+								<Button Grid.Column="1"
+										Content="Открыть админку"
+										Click="OnOpenAdminFromHomeClick"
+										Height="40"
+										MinWidth="190"
+										Padding="22,0"
+										CornerRadius="10"
+										Background="{DynamicResource BgPrimaryBrush}"
+										BorderBrush="{DynamicResource DangerRedBrush}"
+										BorderThickness="1"
+										Foreground="{DynamicResource TextPrimaryBrush}"
+										FontSize="13"
+										FontWeight="SemiBold" />
+							</Grid>
+						</Grid>
+					</Border>
+
+					<!-- Правая карточка для Модератора -->
+					<Border x:Name="HomeModerCard"
+							Grid.Column="2"
+							IsVisible="False"
+							Background="{DynamicResource BgSurfaceBrush}"
+							BorderBrush="{DynamicResource BorderDefaultBrush}"
+							BorderThickness="1"
+							CornerRadius="16"
+							Padding="24">
+						<Grid RowDefinitions="Auto,*,Auto">
+							<Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+								<TextBlock Grid.Column="0"
+										   Text="МОДЕРАЦИЯ"
+										   FontSize="11"
+										   FontWeight="Bold"
+										   Foreground="{DynamicResource TextMutedBrush}"
+										   VerticalAlignment="Center" />
+
+								<Border Grid.Column="1"
+										Background="#24F59E0B"
+										BorderBrush="#66F59E0B"
+										BorderThickness="1"
+										CornerRadius="7"
+										Padding="10,4">
+									<TextBlock Text="Очередь жалоб"
+											   FontSize="11"
+											   FontWeight="SemiBold"
+											   Foreground="{DynamicResource WarningAmberBrush}" />
+								</Border>
+							</Grid>
+
+							<Grid Grid.Row="1" ColumnDefinitions="Auto,*" VerticalAlignment="Center" Margin="0,0,0,22">
+								<Border Grid.Column="0"
+										Width="44"
+										Height="44"
+										Margin="0,0,14,0"
+										CornerRadius="12"
+										Background="#24F59E0B"
+										BorderBrush="#66F59E0B"
+										BorderThickness="1">
+									<Path Data="M12,2 L4,5 V11 C4,16.55 7.84,21.74 12,23 C16.16,21.74 20,16.55 20,11 V5 L12,2 Z"
+										  Stroke="{DynamicResource WarningAmberBrush}"
+										  StrokeThickness="1.7"
+										  StrokeJoin="Round"
+										  Width="18"
+										  Height="18"
+										  Stretch="Uniform"
+										  HorizontalAlignment="Center"
+										  VerticalAlignment="Center" />
+								</Border>
+
+								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+									<TextBlock Text="Панель модератора"
+											   FontSize="16"
+											   FontWeight="Bold"
+											   Foreground="{DynamicResource TextPrimaryBrush}" />
+									<TextBlock Text="Рассмотрение жалоб студентов, предупреждения и блокировки нарушителей"
+											   FontSize="12"
+											   Foreground="{DynamicResource TextMutedBrush}"
+											   TextWrapping="Wrap" />
+								</StackPanel>
+							</Grid>
+
+							<Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+								<Button Grid.Column="1"
+										Content="Открыть модерацию"
+										Click="OnOpenModerationFromHomeClick"
+										Height="40"
+										MinWidth="190"
+										Padding="22,0"
+										CornerRadius="10"
+										Background="{DynamicResource BgPrimaryBrush}"
+										BorderBrush="{DynamicResource WarningAmberBrush}"
+										BorderThickness="1"
+										Foreground="{DynamicResource TextPrimaryBrush}"
+										FontSize="13"
+										FontWeight="SemiBold" />
+							</Grid>
+						</Grid>
 					</Border>
 				</Grid>
 
