@@ -160,6 +160,30 @@ public partial class SearchView : UserControl
             ? $"Ждут ответа: {pending} · Исходящих: {outgoing}"
             : $"Сейчас нет новых приглашений · Исходящих: {outgoing}";
 
+        // Ролевой режим главной (Админ / Модератор / Студент)
+        var role = _mainVm?.CurrentUserRole ?? UserRole.Student;
+        bool isAdmin = role == UserRole.Admin;
+        bool isModer = role == UserRole.Moder;
+
+        AdminRoleBadge.IsVisible = isAdmin;
+        ModerRoleBadge.IsVisible = isModer;
+
+        HomeRequestsCard.IsVisible = !isAdmin && !isModer;
+        HomeAdminCard.IsVisible = isAdmin;
+        HomeModerCard.IsVisible = isModer;
+
+        if (isAdmin)
+        {
+            HeroSubtitleText.Text = "Все системы работают штатно. Запусти поиск напарников или перейди в админку для управления ролями, справочниками и логами.";
+            HomeDbStatusText.Text = _mainVm?.IsDatabaseConnected == true
+                ? "SQL Server • Подключено"
+                : (_mainVm?.DatabaseStatusText ?? "SQL Server");
+        }
+        else if (isModer)
+        {
+            HeroSubtitleText.Text = "Все системы работают штатно. Запусти поиск напарников или перейди в модерацию для рассмотрения жалоб.";
+        }
+
         // Карточка чата и созвонов
         int unread = _mainVm?.UnreadMessagesCount ?? 0;
         HomeChatBadgeText.Text = unread > 0
@@ -211,5 +235,11 @@ public partial class SearchView : UserControl
             return trimmed.Split('@')[0];
 
         return trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+
     }
+    private void OnOpenAdminFromHomeClick(object? sender, RoutedEventArgs e)
+    => _mainVm?.NavigateAdminCommand.Execute(null);
+
+    private void OnOpenModerationFromHomeClick(object? sender, RoutedEventArgs e)
+        => _mainVm?.NavigateModerationCommand.Execute(null);
 }
