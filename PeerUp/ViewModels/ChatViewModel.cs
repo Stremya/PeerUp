@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -22,7 +21,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     private readonly IChatService _chatService;
     private readonly IRequestService _requestService;
-    private readonly IProfileService? _profileService;
     private readonly ICallService? _callService;
     private readonly DispatcherTimer _videoTimer;
 
@@ -74,7 +72,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private Bitmap? _remoteVideoFrame;
 
     public ChatViewModel(IChatService chatService, IRequestService requestService)
-        : this(chatService, requestService, null, null)
+        : this(chatService, requestService, null)
     {
     }
 
@@ -82,19 +80,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         IChatService chatService,
         IRequestService requestService,
         ICallService? callService)
-        : this(chatService, requestService, null, callService)
-    {
-    }
-
-    public ChatViewModel(
-        IChatService chatService,
-        IRequestService requestService,
-        IProfileService? profileService,
-        ICallService? callService = null)
     {
         _chatService = chatService;
         _requestService = requestService;
-        _profileService = profileService;
         _callService = callService;
 
         _videoTimer = new DispatcherTimer(VideoFrameInterval, DispatcherPriority.Background, OnVideoTimerTick);
@@ -211,22 +199,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             var incoming = await _requestService.GetIncomingRequestsAsync(currentUserId);
             var outgoing = await _requestService.GetOutgoingRequestsAsync(currentUserId);
 
-            var acceptedRequests = incoming
+            var accepted = incoming
                 .Concat(outgoing)
                 .Where(r => r.Status == RequestStatus.Accepted)
                 .GroupBy(r => r.Id)
-                .Select(g => g.First())
+                .Select(g => new BuddyRequestItemViewModel(g.First(), currentUserId))
                 .ToList();
 
-            var profilesByUserId = await LoadCompanionProfilesAsync(acceptedRequests, currentUserId);
-
             Conversations.Clear();
-            foreach (var request in acceptedRequests)
-            {
-                var companionId = request.SenderId == currentUserId ? request.ReceiverId : request.SenderId;
-                profilesByUserId.TryGetValue(companionId, out var profile);
-                Conversations.Add(new BuddyRequestItemViewModel(request, currentUserId, profile));
-            }
+            foreach (var conv in accepted)
+                Conversations.Add(conv);
 
             OnPropertyChanged(nameof(SelectedCompanionName));
             OnPropertyChanged(nameof(SelectedCompanionUniversity));
@@ -253,35 +235,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private async Task<Dictionary<int, Profile>> LoadCompanionProfilesAsync(
-        IEnumerable<BuddyRequest> requests,
-        int currentUserId)
-    {
-        var result = new Dictionary<int, Profile>();
-        if (_profileService == null)
-            return result;
-
-        var companionIds = requests
-            .Select(r => r.SenderId == currentUserId ? r.ReceiverId : r.SenderId)
-            .Distinct();
-
-        foreach (var id in companionIds)
-        {
-            try
-            {
-                var profile = await _profileService.GetProfileAsync(id);
-                if (profile != null)
-                    result[id] = profile;
-            }
-            catch (Exception)
-            {
-                // При ошибке загрузки отдельного профиля сработает фолбэк "Студент #ID"
-            }
-        }
-
-        return result;
-    }
-
     [RelayCommand]
     public async Task LoadMessagesAsync()
     {
@@ -304,13 +257,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             var history = await _chatService.GetMessagesAsync(conversation.Id);
             if (cts.IsCancellationRequested)
                 return;
+
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
             {
                 if (msg.SenderId != CurrentUserId && !msg.IsRead)
                     hasUnreadIncoming = true;
+
                 Messages.Add(msg);
             }
+
             if (hasUnreadIncoming && CurrentUserId != 0)
             {
                 try
@@ -318,6 +274,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
                     if (cts.IsCancellationRequested)
                         return;
+
                     foreach (var msg in Messages)
                     {
                         if (msg.SenderId != CurrentUserId)
@@ -337,14 +294,17 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             ErrorMessage = "Не удалось загрузить историю сообщений.";
         }
     }
+
     [RelayCommand(CanExecute = nameof(CanSendMessage))]
     public async Task SendMessageAsync()
     {
         if (!CanSendMessage || SelectedConversation == null || CurrentUserId == 0)
             return;
+
         string content = DraftMessage.Trim();
         IsSending = true;
         ErrorMessage = null;
+
         try
         {
             await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);

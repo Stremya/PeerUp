@@ -18,10 +18,13 @@ public sealed class BuddyRequestItemViewModel
     public string CompanionUniversity { get; }
     public string CompanionInitials { get; }
 
-    public BuddyRequestItemViewModel(BuddyRequest request, int currentUserId, Profile? companionProfile)
+    public BuddyRequestItemViewModel(BuddyRequest request, int currentUserId)
     {
         Request = request;
-        var companionId = request.SenderId == currentUserId ? request.ReceiverId : request.SenderId;
+
+        var isOutgoing = request.SenderId == currentUserId;
+        var companionId = isOutgoing ? request.ReceiverId : request.SenderId;
+        var companionProfile = isOutgoing ? request.Receiver?.Profile : request.Sender?.Profile;
 
         CompanionName = !string.IsNullOrWhiteSpace(companionProfile?.FullName)
             ? companionProfile.FullName

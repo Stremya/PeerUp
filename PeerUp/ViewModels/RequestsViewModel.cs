@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,7 +11,6 @@ namespace PeerUp.ViewModels;
 public partial class RequestsViewModel : ViewModelBase
 {
     private readonly IRequestService _requestService;
-    private readonly IProfileService? _profileService;
     private readonly MainViewModel _mainViewModel;
 
     private int _currentUserId;
@@ -23,17 +20,8 @@ public partial class RequestsViewModel : ViewModelBase
     [ObservableProperty] private string? _toastMessage;
 
     public RequestsViewModel(IRequestService requestService, MainViewModel mainViewModel)
-        : this(requestService, null, mainViewModel)
-    {
-    }
-
-    public RequestsViewModel(
-        IRequestService requestService,
-        IProfileService? profileService,
-        MainViewModel mainViewModel)
     {
         _requestService = requestService;
-        _profileService = profileService;
         _mainViewModel = mainViewModel;
     }
 
@@ -59,21 +47,13 @@ public partial class RequestsViewModel : ViewModelBase
             var incoming = await _requestService.GetIncomingRequestsAsync(_currentUserId);
             var outgoing = await _requestService.GetOutgoingRequestsAsync(_currentUserId);
 
-            var profilesByUserId = await LoadProfilesAsync(incoming.Concat(outgoing), _currentUserId);
-
             IncomingRequests.Clear();
             foreach (var r in incoming)
-            {
-                profilesByUserId.TryGetValue(r.SenderId, out var profile);
-                IncomingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId, profile));
-            }
+                IncomingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId));
 
             OutgoingRequests.Clear();
             foreach (var r in outgoing)
-            {
-                profilesByUserId.TryGetValue(r.ReceiverId, out var profile);
-                OutgoingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId, profile));
-            }
+                OutgoingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId));
 
             OnPropertyChanged(nameof(IncomingCount));
             OnPropertyChanged(nameof(OutgoingCount));
@@ -88,32 +68,6 @@ public partial class RequestsViewModel : ViewModelBase
         {
             IsLoading = false;
         }
-    }
-
-    private async Task<Dictionary<int, Profile>> LoadProfilesAsync(IEnumerable<BuddyRequest> requests, int currentUserId)
-    {
-        var result = new Dictionary<int, Profile>();
-        if (_profileService == null)
-            return result;
-
-        var companionIds = requests
-            .Select(r => r.SenderId == currentUserId ? r.ReceiverId : r.SenderId)
-            .Distinct();
-
-        foreach (var id in companionIds)
-        {
-            try
-            {
-                var profile = await _profileService.GetProfileAsync(id);
-                if (profile != null)
-                    result[id] = profile;
-            }
-            catch (Exception)
-            {
-            }
-        }
-
-        return result;
     }
 
     [RelayCommand]
