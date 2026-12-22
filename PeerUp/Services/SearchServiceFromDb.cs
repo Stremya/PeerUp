@@ -29,13 +29,13 @@ namespace PeerUp.Services
             try
             {
                 var currentUser = await _dbContext.Users
-                    .Include(u => u.Profile) // 1. Грузим профиль
+                    .Include(u => u.Profile!) // 1. Грузим профиль
                         .ThenInclude(p => p.ProfileSubjects) // 2. Внутри профиля грузим связи с предметами
                             .ThenInclude(ps => ps.Subject)   // 3. Внутри связи грузим сам предмет (название)
-                    .Include(u => u.Profile)
+                    .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
-                    .Include(u => u.Profile) // 4. Снова указываем на профиль
+                    .Include(u => u.Profile!) // 4. Снова указываем на профиль
                         .ThenInclude(p => p.AvailabilitySlots) // 5. И грузим слоты времени напрямую из него
                     .FirstOrDefaultAsync(u => u.Id == currentUserId);
 
@@ -80,7 +80,71 @@ namespace PeerUp.Services
         // Поиск по фильтрам 
         public async Task<List<MatchResult>> SearchByFiltersAsync(int currentUserId, string query, int? subjectId, int? goalId)
         {
-            return await GetRecommendedCandidatesAsync(currentUserId);
+            try
+            {
+                var currentUser = await _dbContext.Users
+                    .Include(u => u.Profile)
+                        .ThenInclude(p => p!.ProfileSubjects)
+                            .ThenInclude(ps => ps.Subject)
+                    .Include(u => u.Profile)
+                        .ThenInclude(p => p!.AvailabilitySlots)
+                    .FirstOrDefaultAsync(u => u.Id == currentUserId);
+
+                if (currentUser?.Profile == null)
+                    return new List<MatchResult>();
+
+                // Базовый запрос кандидатов
+                var candidatesQuery = _dbContext.Users
+                    .Where(u => u.Id != currentUserId && !u.IsBlocked)
+                    .Include(u => u.Profile)
+                        .ThenInclude(ps => ps!.ProfileSubjects)
+                            .ThenInclude(ps => ps.Subject)
+                    .Include(u => u.Profile)
+                        .ThenInclude(ps => ps!.ProfileSubjects)
+                            .ThenInclude(p => p!.StudyGoal)
+                    .Include(u => u.Profile)
+                        .ThenInclude(p => p!.AvailabilitySlots)
+                    .AsQueryable();
+
+                // Текстовый поиск: имя, вуз, email
+                if (!string.IsNullOrWhiteSpace(query))
+                {
+                    var q = query.Trim().ToLowerInvariant();
+                    candidatesQuery = candidatesQuery.Where(u =>
+                        (u.Profile!.FullName.ToLower().Contains(q)) ||
+                        (u.Profile.University.ToLower().Contains(q)) ||
+                        (u.Email.ToLower().Contains(q)));
+                }
+
+                // Фильтр по предмету
+                if (subjectId.HasValue)
+                {
+                    candidatesQuery = candidatesQuery.Where(u =>
+                        u.Profile!.ProfileSubjects.Any(ps => ps.SubjectId == subjectId.Value));
+                }
+
+                // Фильтр по цели обучения
+                if (goalId.HasValue)
+                {
+                    candidatesQuery = candidatesQuery.Where(u =>
+                        u.Profile!.ProfileSubjects.Any(ps => ps.GoalId == goalId.Value));
+                }
+
+                var candidates = await candidatesQuery.ToListAsync();
+
+                if (candidates.Count == 0)
+                    return new List<MatchResult>();
+
+                var matches = await _matchingEngine.CalculateMatchesAsync(currentUser, candidates);
+
+                _logger.Log($"[Search] Найдено {matches.Count} подходящих кандидатов для User {currentUserId}.");
+                return matches;
+            }
+            catch (Exception ex)
+            {
+                _logger.Log($"[Search] Ошибка при поиске с фильтрами: {ex.Message}");
+                throw;
+            }
         }
     }
 }

@@ -31,7 +31,7 @@ public partial class App : Application
         var services = new ServiceCollection();
         var connectionString = File.Exists("connection.local.txt")
             ? File.ReadAllText("connection.local.txt").Trim()
-            : "Server=.\\SQLEXPRESS;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
+            : "Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
         services.AddScoped<IAuthService, AuthServiceImpl>();
         services.AddScoped<IProfileService, ProfileServiceFromDb>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
