@@ -56,6 +56,7 @@ public partial class App : Application
         services.AddScoped<IModerationService, ModerationServiceFromDb>();
         services.AddScoped<IAdminService, AdminServiceFromDb>();
         services.AddSingleton<FileLogger>();
+        services.AddSingleton<BackgroundSyncWorker>();
         services.AddDbContext<AppDbContext>(options => 
             options.UseSqlServer(connectionString));
 
