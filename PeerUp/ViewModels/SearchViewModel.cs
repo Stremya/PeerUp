@@ -183,7 +183,7 @@ public partial class SearchViewModel : ViewModelBase
     private async Task SendRequestAsync(MatchResult? candidate = null)
     {
         var target = candidate ?? SelectedCandidate;
-        if (!TryGetTargetUserId(target, out int targetUserId)) return;
+        if (target == null || !TryGetTargetUserId(target, out int targetUserId)) return;
 
         SelectedCandidate = target;
 
@@ -196,7 +196,8 @@ public partial class SearchViewModel : ViewModelBase
                 return;
             }
 
-            var created = await _requestService.SendRequestAsync(_currentUserId, targetUserId);
+            int matchScore = (int)Math.Round(target.Score);
+            var created = await _requestService.SendRequestAsync(_currentUserId, targetUserId, matchScore);
             IsRequestAlreadySent = created != null;
             StatusMessage = created != null ? "Запрос отправлен" : "Не удалось отправить заявку.";
         }
@@ -205,6 +206,7 @@ public partial class SearchViewModel : ViewModelBase
             StatusMessage = "Конфликт при отправке заявки.";
         }
     }
+
 
     [RelayCommand(CanExecute = nameof(CanReportCandidate))]
     private async Task ReportCandidateAsync(MatchResult? candidate = null)
