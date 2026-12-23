@@ -23,7 +23,7 @@ namespace PeerUp.Services
         }
 
         // Отправить заявку
-        public async Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId)
+        public async Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId, int matchScore)
         {
             try
             {
@@ -45,7 +45,8 @@ namespace PeerUp.Services
                 {
                     SenderId = senderId,
                     ReceiverId = receiverId,
-                    Status = RequestStatus.Pending
+                    Status = RequestStatus.Pending,
+                    MatchScore = matchScore
                 };
 
                 await _dbContext.BuddyRequests.AddAsync(request);
