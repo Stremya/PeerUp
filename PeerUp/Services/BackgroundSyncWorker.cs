@@ -70,6 +70,31 @@ namespace PeerUp.Services
                         .Select(g => new { UserId = g.Key, Count = g.Count() })
                         .ToListAsync(ct);
 
+                    // Загрузка непрочитанные сообщения вместе с информацией о заявке (чтобы знать участников)
+                    var unreadMessages = await db.ChatMessages
+                        .Where(m => !m.IsRead)
+                        .Include(m => m.Request) // Обязательно подтягиваем Request, чтобы видеть Sender/Receiver
+                        .ToListAsync(ct);
+
+                    // Группируем на стороне клиента (C#), так как структура данных требует логики "кто кому пишет"
+                    var unreadMap = unreadMessages
+                        .GroupBy(m =>
+                        {
+                            // Определяем получателя dynamically
+                            if (m.Request == null) return -1; // Защита от битых данных
+
+                            // Если автор сообщения (SenderId) это Sender заявки, то получатель — Receiver
+                            if (m.SenderId == m.Request.SenderId) return m.Request.ReceiverId;
+
+                            // Иначе (автор — Receiver), получатель — Sender
+                            return m.Request.SenderId;
+                        })
+                        .Where(g => g.Key != -1) // Отбрасываем мусор
+                        .ToDictionary(
+                            group => group.Key,       // UserId получателя
+                            group => group.Count()    // Количество непрочитанных
+                        );
+
                     // отправка результата слушателям
                     OnDataUpdated?.Invoke(new SyncUpdatePayload
                     {
