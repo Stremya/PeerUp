@@ -325,7 +325,9 @@ namespace PeerUp.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
 
                     b.Property<int>("CreatorUserId")
                         .HasColumnType("int");
@@ -346,7 +348,10 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("Tasks");
+                    b.ToTable("Tasks", t =>
+                        {
+                            t.HasCheckConstraint("CK_Task_TitleNotEmpty", "[Title] <> ''");
+                        });
                 });
 
             modelBuilder.Entity("PeerUp.Models.User", b =>
@@ -511,7 +516,7 @@ namespace PeerUp.Migrations
                     b.HasOne("PeerUp.Models.User", "CreatorUser")
                         .WithMany()
                         .HasForeignKey("CreatorUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PeerUp.Models.BuddyRequest", "Request")

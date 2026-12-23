@@ -32,7 +32,7 @@ namespace PeerUp.Core
 
                 double score = CalculateCompatibilityScore(currentUser.Profile, cand.Profile);
 
-                if (score > 0.30)
+                if (score > 0.20)
                 {
                     results.Add(new MatchResult(cand, score));
                 }
@@ -58,9 +58,15 @@ namespace PeerUp.Core
             // объединение: сколько предметов совпадает
             int commonCount = subjectsAIds.Intersect(subjectsBIds).Count();
 
-            if (subjectsAIds.Count > 0)
+            if (commonCount > 0)
             {
-                sSubj = ((double)commonCount / subjectsAIds.Count) * 40.0;
+                int denominator = Math.Max(subjectsAIds.Count, subjectsBIds.Count);
+
+                // Дополнительный бонус за полное покрытие меньшего профиля
+                // Если у Б 1 предмет, и он есть у А, то для Б это 100% релевантности.
+                // Можно добавить коэффициент, но для начала используем базовую нормировку.
+
+                sSubj = ((double)commonCount / denominator) * 40.0;
             }
 
             // --- расчет критерия целей ---
@@ -72,18 +78,42 @@ namespace PeerUp.Core
                 foreach (var subjectId in subjectsAIds.Intersect(subjectsBIds))
                 {
                     // берется первая попавшая цель для предмета 
-                    var goalA = profileA.ProfileSubjects.FirstOrDefault(ps => ps.SubjectId == subjectId)?.GoalId ?? 0;
-                    var goalB = profileB.ProfileSubjects.FirstOrDefault(ps => ps.SubjectId == subjectId)?.GoalId ?? 0;
+                    var goalA = profileA.ProfileSubjects.FirstOrDefault(ps => ps.SubjectId == subjectId);
+                    var goalB = profileB.ProfileSubjects.FirstOrDefault(ps => ps.SubjectId == subjectId);
 
-                    if (goalA != 0 && goalB != 0)
+                    if (goalA?.StudyGoal != null && goalB?.StudyGoal != null)
                     {
-                        if (goalA == goalB)
+                        string goalTitleA = goalA.StudyGoal.Title.ToLowerInvariant();
+                        string goalTitleB = goalB.StudyGoal.Title.ToLowerInvariant();
+
+                        // ЛОГИКА ПАРНЫХ ЦЕЛЕЙ (MENTOR <-> LEARNER)
+                        bool isMentorLearnerPair =
+                            (goalTitleA.Contains("ментор") && goalTitleB.Contains("обучен")) ||
+                            (goalTitleA.Contains("обучен") && goalTitleB.Contains("ментор"));
+
+                        bool isPeerPair =
+                            (goalTitleA.Contains("проект") && goalTitleB.Contains("проект")) ||
+                            (goalTitleA.Contains("курсач") && goalTitleB.Contains("курсач"));
+
+                        if (isMentorLearnerPair)
                         {
-                            sumGoalScores += 1.0; // полное совпадение
-                        } 
+                            // Идеальная связка: один учит, другой учится
+                            sumGoalScores += 1.0;
+                        }
+                        else if (goalTitleA == goalTitleB)
+                        {
+                            // Полное совпадение (например, оба хотят проект)
+                            sumGoalScores += 0.8;
+                        }
+                        else if (isPeerPair)
+                        {
+                            // Похожие активности
+                            sumGoalScores += 0.6;
+                        }
                         else
                         {
-                            sumGoalScores += 0.3; // Разные цели, но общий предмет
+                            // Несовместимые цели (например, экзамен и менторство)
+                            sumGoalScores += 0.2;
                         }
                     }
                 }
@@ -121,13 +151,15 @@ namespace PeerUp.Core
 
             // расчет общего количества часов доступности у A для знаменателя
             double hoursA = slotsAUtc.Sum(s => s.EndHour - s.StartHour);
+            double hoursB = slotsBUtc.Sum(s => s.EndHour - s.StartHour);
+            double maxHours = Math.Max(hoursA, hoursB);
 
-            if (hoursA > 0)
+            if (maxHours > 0)
             {
                 // расчет часов пересечения
                 double overlapHours = CalculateOverlapHours(slotsAUtc, slotsBUtc);
 
-                double ratio = Math.Min(1.0, overlapHours / hoursA);
+                double ratio = Math.Min(1.0, overlapHours / maxHours);
                 sTime = ratio * 25.0;
             }
             

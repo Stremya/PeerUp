@@ -74,7 +74,7 @@ namespace PeerUp.Services
                         .ThenInclude(u => u.Profile!)
                             .ThenInclude(p => p.ProfileSubjects)
                                 .ThenInclude(ps => ps.Subject!)
-                                    .ThenInclude(subj => subj.Category)
+                                    
                     // ВЕТКА SENDER (Цели обучения)
                     .Include(r => r.Sender!)
                         .ThenInclude(u => u.Profile!)
@@ -90,7 +90,7 @@ namespace PeerUp.Services
                         .ThenInclude(u => u.Profile!)
                             .ThenInclude(p => p.ProfileSubjects)
                                 .ThenInclude(ps => ps.Subject!)
-                                    .ThenInclude(subj => subj.Category)
+                                    
                     // ВЕТКА RECEIVER (Цели обучения)
                     .Include(r => r.Receiver!)
                         .ThenInclude(u => u.Profile!)
@@ -125,7 +125,7 @@ namespace PeerUp.Services
                         .ThenInclude(u => u.Profile!)
                             .ThenInclude(p => p.ProfileSubjects)
                                 .ThenInclude(ps => ps.Subject!)
-                                    .ThenInclude(subj => subj.Category)
+                                    
                     // ВЕТКА SENDER (Цели обучения)
                     .Include(r => r.Sender!)
                         .ThenInclude(u => u.Profile!)
@@ -141,7 +141,7 @@ namespace PeerUp.Services
                         .ThenInclude(u => u.Profile!)
                             .ThenInclude(p => p.ProfileSubjects)
                                 .ThenInclude(ps => ps.Subject!)
-                                    .ThenInclude(subj => subj.Category)
+                                   
                     // ВЕТКА RECEIVER (Цели обучения)
                     .Include(r => r.Receiver!)
                         .ThenInclude(u => u.Profile!)
