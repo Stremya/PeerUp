@@ -86,7 +86,7 @@ namespace PeerUp.Services
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject!)
-                                .ThenInclude(s => s.Category)
+                                
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
@@ -104,7 +104,7 @@ namespace PeerUp.Services
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject!)
-                                .ThenInclude(s => s.Category)
+                                
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
