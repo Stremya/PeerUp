@@ -83,11 +83,16 @@ namespace PeerUp.Services
             try
             {
                 var currentUser = await _dbContext.Users
-                    .Include(u => u.Profile)
-                        .ThenInclude(p => p!.ProfileSubjects)
-                            .ThenInclude(ps => ps.Subject)
-                    .Include(u => u.Profile)
-                        .ThenInclude(p => p!.AvailabilitySlots)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.Subject!)
+                                .ThenInclude(s => s.Category)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.StudyGoal)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.AvailabilitySlots)
+                    .AsSplitQuery()
                     .FirstOrDefaultAsync(u => u.Id == currentUserId);
 
                 if (currentUser?.Profile == null)
@@ -95,15 +100,17 @@ namespace PeerUp.Services
 
                 // Базовый запрос кандидатов
                 var candidatesQuery = _dbContext.Users
-                    .Where(u => u.Id != currentUserId && !u.IsBlocked)
-                    .Include(u => u.Profile)
-                        .ThenInclude(ps => ps!.ProfileSubjects)
-                            .ThenInclude(ps => ps.Subject)
-                    .Include(u => u.Profile)
-                        .ThenInclude(ps => ps!.ProfileSubjects)
-                            .ThenInclude(p => p!.StudyGoal)
-                    .Include(u => u.Profile)
-                        .ThenInclude(p => p!.AvailabilitySlots)
+                    .Where(u => u.Id != currentUserId && !u.IsBlocked && u.Profile != null)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.Subject!)
+                                .ThenInclude(s => s.Category)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.StudyGoal)
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.AvailabilitySlots)
+                    .AsSplitQuery()
                     .AsQueryable();
 
                 // Текстовый поиск: имя, вуз, email

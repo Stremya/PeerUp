@@ -67,7 +67,7 @@ namespace PeerUp.Services
             try
             {
                 return await _dbContext.BuddyRequests
-                    .Where(r => r.ReceiverId == userId && r.Status == RequestStatus.Pending) // пример условия
+                    .Where(r => r.ReceiverId == userId && (r.Status == RequestStatus.Pending || r.Status == RequestStatus.Accepted)) // пример условия
                                                                                              // ВЕТКА SENDER
                                                                                              // ВЕТКА SENDER (Предметы + Категории)
                     .Include(r => r.Sender!)
@@ -101,6 +101,7 @@ namespace PeerUp.Services
                         .ThenInclude(u => u.Profile!)
                             .ThenInclude(p => p.AvailabilitySlots)
 
+                    .AsSplitQuery()
                     .OrderByDescending(r => r.CreatedAt)
                     .ToListAsync();
             }
@@ -117,8 +118,42 @@ namespace PeerUp.Services
             try
             {
                 return await _dbContext.BuddyRequests
-                    .Where(r => r.SenderId == userId)
-                    .OrderByDescending(r => r.Id)
+                    .Where(r => r.SenderId == userId) // пример условия
+                                                                                             // ВЕТКА SENDER
+                                                                                             // ВЕТКА SENDER (Предметы + Категории)
+                    .Include(r => r.Sender!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.ProfileSubjects)
+                                .ThenInclude(ps => ps.Subject!)
+                                    .ThenInclude(subj => subj.Category)
+                    // ВЕТКА SENDER (Цели обучения)
+                    .Include(r => r.Sender!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.ProfileSubjects)
+                                .ThenInclude(ps => ps.StudyGoal)
+                    // ВЕТКА SENDER (Слоты)
+                    .Include(r => r.Sender!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.AvailabilitySlots!)
+
+                    // ВЕТКА RECEIVER (Предметы + Категории)
+                    .Include(r => r.Receiver!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.ProfileSubjects)
+                                .ThenInclude(ps => ps.Subject!)
+                                    .ThenInclude(subj => subj.Category)
+                    // ВЕТКА RECEIVER (Цели обучения)
+                    .Include(r => r.Receiver!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.ProfileSubjects)
+                                .ThenInclude(ps => ps.StudyGoal)
+                    // ВЕТКА RECEIVER (Слоты)
+                    .Include(r => r.Receiver!)
+                        .ThenInclude(u => u.Profile!)
+                            .ThenInclude(p => p.AvailabilitySlots)
+
+                    .AsSplitQuery()
+                    .OrderByDescending(r => r.CreatedAt)
                     .ToListAsync();
             }
             catch (Exception ex)

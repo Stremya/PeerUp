@@ -4,6 +4,7 @@ using PeerUp.Interfaces;
 using PeerUp.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,6 +15,9 @@ namespace PeerUp.Services
     {
         private readonly AppDbContext _dbContext;
         private readonly FileLogger _logger;
+        // Путь к папке для аватарок. 
+        // Лучше сделать это конфигурацией, но для старта можно захардкодить относительно текущей директории
+        private const string AvatarDirectory = "Assets/Avatars";
 
         // конструктор
         public ProfileServiceFromDb(AppDbContext dbContext, FileLogger logger)
@@ -138,6 +142,56 @@ namespace PeerUp.Services
             {
                 _logger.Log($"[ProfileService] Ошибка сохранения профиля: {ex}");
                 throw;
+            }
+        }
+
+        public async Task<bool> UpdateAvatarAsync(int userId, Stream imageStream, string originalFileName)
+        {
+            if (imageStream == null || imageStream.Length == 0) return false;
+
+            try
+            {
+                // поиск пользователя и его профиль
+                var profile = await _dbContext.Profiles
+                    .FirstOrDefaultAsync(p => p.UserId == userId);
+
+                if (profile == null)
+                {
+                    _logger?.Log($"[Profile] Профиль не найден для User {userId}");
+                    return false;
+                }
+
+                // определение расширения файла 
+                string extension = Path.GetExtension(originalFileName);
+                if (string.IsNullOrEmpty(extension)) extension = ".png"; // дефолт
+
+                // генерация уникального имени файла, чтобы перезаписывать старые
+                // Формат: avatar_{userId}_{timestamp}{ext}
+                string fileName = $"avatar_{userId}_{DateTime.UtcNow.Ticks}{extension}";
+                string fullPath = Path.Combine(Directory.GetCurrentDirectory(), AvatarDirectory, fileName);
+
+                // Относительный путь для базы данных (чтобы UI мог построить полный путь легко)
+                string relativePath = $"{AvatarDirectory}/{fileName}";
+
+                // сохранение файла на диск
+                using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write))
+                {
+                    await imageStream.CopyToAsync(fileStream);
+                }
+
+                // Обновление записи в БД
+                // Старый файл можно удалить, если хочешь экономить место, но для начала оставим логику простой
+                profile.AvatarPath = relativePath;
+
+                await _dbContext.SaveChangesAsync();
+
+                _logger?.Log($"[Profile] Аватар обновлен для User {userId}. Путь: {relativePath}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger?.Log($"[Profile] Ошибка при обновлении аватара: {ex.Message}");
+                return false;
             }
         }
     }

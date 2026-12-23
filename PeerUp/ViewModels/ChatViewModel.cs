@@ -31,7 +31,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
-    private BuddyRequest? _selectedConversation;
+    private BuddyRequestItemViewModel? _selectedConversation;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
@@ -106,16 +106,25 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
             _currentUserId = value;
             OnPropertyChanged(nameof(CurrentUserId));
+            OnPropertyChanged(nameof(SelectedCompanionName));
+            OnPropertyChanged(nameof(SelectedCompanionUniversity));
+            OnPropertyChanged(nameof(SelectedCompanionInitials));
         }
     }
 
-    public ObservableCollection<BuddyRequest> Conversations { get; } = [];
+    public ObservableCollection<BuddyRequestItemViewModel> Conversations { get; } = [];
     public ObservableCollection<ChatMessage> Messages { get; } = [];
+
+    public string SelectedCompanionName => SelectedConversation?.CompanionName ?? string.Empty;
+
+    public string SelectedCompanionUniversity => SelectedConversation?.CompanionUniversity ?? string.Empty;
+
+    public string SelectedCompanionInitials => SelectedConversation?.CompanionInitials ?? string.Empty;
 
     public int RemainingChars => MaxMessageLength - (DraftMessage?.Length ?? 0);
 
     public bool CanSendMessage =>
-        SelectedConversation is { Status: RequestStatus.Accepted }
+        SelectedConversation?.Request is { Status: RequestStatus.Accepted }
         && !IsSending
         && !string.IsNullOrWhiteSpace(DraftMessage)
         && DraftMessage.Length <= MaxMessageLength;
@@ -128,9 +137,12 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     public string CameraButtonText => IsCameraEnabled ? "Камера: Вкл" : "Камера: Выкл";
 
-    partial void OnSelectedConversationChanged(BuddyRequest? value)
+    partial void OnSelectedConversationChanged(BuddyRequestItemViewModel? value)
     {
         OnPropertyChanged(nameof(CanSendMessage));
+        OnPropertyChanged(nameof(SelectedCompanionName));
+        OnPropertyChanged(nameof(SelectedCompanionUniversity));
+        OnPropertyChanged(nameof(SelectedCompanionInitials));
         SendMessageCommand.NotifyCanExecuteChanged();
         CallStatusMessage = null;
         _ = LoadMessagesAsync();
@@ -184,7 +196,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
         try
         {
-            // Берём подтверждённые заявки через IRequestService
             var incoming = await _requestService.GetIncomingRequestsAsync(currentUserId);
             var outgoing = await _requestService.GetOutgoingRequestsAsync(currentUserId);
 
@@ -192,16 +203,22 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 .Concat(outgoing)
                 .Where(r => r.Status == RequestStatus.Accepted)
                 .GroupBy(r => r.Id)
-                .Select(g => g.First())
+                .Select(g => new BuddyRequestItemViewModel(g.First(), currentUserId))
                 .ToList();
 
             Conversations.Clear();
             foreach (var conv in accepted)
                 Conversations.Add(conv);
 
-            BuddyRequest? target = preselectRequestId.HasValue
+            OnPropertyChanged(nameof(SelectedCompanionName));
+            OnPropertyChanged(nameof(SelectedCompanionUniversity));
+            OnPropertyChanged(nameof(SelectedCompanionInitials));
+
+            BuddyRequestItemViewModel? target = preselectRequestId.HasValue
                 ? Conversations.FirstOrDefault(c => c.Id == preselectRequestId.Value) ?? Conversations.FirstOrDefault()
-                : SelectedConversation ?? Conversations.FirstOrDefault();
+                : SelectedConversation != null
+                    ? Conversations.FirstOrDefault(c => c.Id == SelectedConversation.Id) ?? Conversations.FirstOrDefault()
+                    : Conversations.FirstOrDefault();
 
             if (ReferenceEquals(SelectedConversation, target))
             {
@@ -266,13 +283,11 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 }
                 catch (Exception)
                 {
-                    // История уже загружена; сбой отметки прочтения не скрываем за ошибкой загрузки
                 }
             }
         }
         catch (OperationCanceledException)
         {
-            // Игнорируем отменённую загрузку при быстром переключении диалога
         }
         catch (Exception)
         {
@@ -305,7 +320,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IsSending = false;
         }
     }
-
     [RelayCommand]
     public async Task StartCallAsync()
     {
@@ -314,27 +328,24 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Выберите диалог для созвона.";
             return;
         }
-
         if (_callService == null)
         {
             CallStatusMessage = "Сервис звонков не подключён.";
             return;
         }
-
         if (string.IsNullOrWhiteSpace(CallTargetHost) || CallTargetPort <= 0)
         {
             CallStatusMessage = "Не указан адрес или порт собеседника для звонка.";
             return;
         }
-
         try
         {
             CallStatusMessage = $"Вызов {CallTargetHost}:{CallTargetPort}...";
             await _callService.StartOutgoingCallAsync(CallTargetHost.Trim(), CallTargetPort);
             IsInCall = _callService.IsInCall;
             CallStatusMessage = IsInCall
-                ? "Созвон активен."
-                : "Собеседник не принял вызов.";
+            ? "Созвон активен."
+            : "Собеседник не принял вызов.";
         }
         catch (Exception)
         {
@@ -342,13 +353,11 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Не удалось начать созвон.";
         }
     }
-
     [RelayCommand]
     public async Task AcceptIncomingCallAsync()
     {
         if (_callService == null)
             return;
-
         try
         {
             await _callService.AcceptIncomingCallAsync();
@@ -361,13 +370,11 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Не удалось принять звонок.";
         }
     }
-
     [RelayCommand]
     public async Task HangUpAsync()
     {
         if (_callService == null)
             return;
-
         try
         {
             await _callService.HangUpAsync();
@@ -382,34 +389,28 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IncomingCallSource = null;
         }
     }
-
     [RelayCommand]
     public void ToggleMicrophone()
     {
         if (_callService == null)
             return;
-
         bool next = !IsMicrophoneEnabled;
         _callService.ToggleMicrophone(next);
         IsMicrophoneEnabled = next;
     }
-
     [RelayCommand]
     public void ToggleCamera()
     {
         if (_callService == null)
             return;
-
         bool next = !IsCameraEnabled;
         _callService.ToggleCamera(next);
         IsCameraEnabled = next;
     }
-
     private async void OnVideoTimerTick(object? sender, EventArgs e)
     {
         if (_disposed || !IsInCall || _callService == null || _isPollingFrames)
             return;
-
         _isPollingFrames = true;
         try
         {
@@ -420,12 +421,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             }
             catch (Exception)
             {
-                // Отдельный сбой локального кадра не останавливает опрос удалённого
             }
-
             if (_disposed || !IsInCall)
                 return;
-
             byte[]? remoteBytes = null;
             try
             {
@@ -433,12 +431,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             }
             catch (Exception)
             {
-                // Отдельный сбой удалённого кадра не должен ронять таймер звонка
             }
-
             if (_disposed || !IsInCall)
                 return;
-
             ReplaceFrame(ref _localVideoFrame, nameof(LocalVideoFrame), localBytes);
             ReplaceFrame(ref _remoteVideoFrame, nameof(RemoteVideoFrame), remoteBytes);
         }
@@ -447,12 +442,10 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             _isPollingFrames = false;
         }
     }
-
     private void ReplaceFrame(ref Bitmap? targetField, string propertyName, byte[]? jpegBytes)
     {
         if (jpegBytes is null || jpegBytes.Length == 0)
             return;
-
         Bitmap? nextBitmap = null;
         try
         {
@@ -464,20 +457,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             nextBitmap?.Dispose();
             return;
         }
-
         var previous = targetField;
         targetField = nextBitmap;
         OnPropertyChanged(propertyName);
         previous?.Dispose();
     }
-
     private void StopVideoPollingAndClearFrames()
     {
         _videoTimer.Stop();
-
         var local = _localVideoFrame;
         var remote = _remoteVideoFrame;
-
         if (local != null || remote != null)
         {
             _localVideoFrame = null;
@@ -488,58 +477,48 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             remote?.Dispose();
         }
     }
-
     private void OnIncomingCallReceived(string callerId)
     {
         Dispatcher.UIThread.Post(() =>
         {
             if (_disposed)
                 return;
-
             IncomingCallSource = callerId;
             CallStatusMessage = $"Входящий звонок: {callerId}";
         });
     }
-
     private void OnCallEnded()
     {
         Dispatcher.UIThread.Post(() =>
         {
             if (_disposed)
                 return;
-
             IsInCall = false;
             IncomingCallSource = null;
             CallStatusMessage = "Звонок завершён.";
         });
     }
-
     private void OnMicrophoneToggled(bool enabled)
     {
         Dispatcher.UIThread.Post(() =>
         {
             if (_disposed)
                 return;
-
             IsMicrophoneEnabled = enabled;
         });
     }
-
     public void Dispose()
     {
         if (_disposed)
             return;
-
         _disposed = true;
         StopVideoPollingAndClearFrames();
-
         if (_callService != null)
         {
             _callService.IncomingCallReceived -= OnIncomingCallReceived;
             _callService.CallEnded -= OnCallEnded;
             _callService.MicrophoneToggled -= OnMicrophoneToggled;
         }
-
         _loadMessagesCts?.Cancel();
         _loadMessagesCts?.Dispose();
         _loadMessagesCts = null;
