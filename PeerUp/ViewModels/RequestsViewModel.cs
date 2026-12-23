@@ -25,8 +25,8 @@ public partial class RequestsViewModel : ViewModelBase
         _mainViewModel = mainViewModel;
     }
 
-    public ObservableCollection<BuddyRequest> IncomingRequests { get; } = [];
-    public ObservableCollection<BuddyRequest> OutgoingRequests { get; } = [];
+    public ObservableCollection<BuddyRequestItemViewModel> IncomingRequests { get; } = [];
+    public ObservableCollection<BuddyRequestItemViewModel> OutgoingRequests { get; } = [];
 
     public int IncomingCount => IncomingRequests.Count;
     public int OutgoingCount => OutgoingRequests.Count;
@@ -49,11 +49,11 @@ public partial class RequestsViewModel : ViewModelBase
 
             IncomingRequests.Clear();
             foreach (var r in incoming)
-                IncomingRequests.Add(r);
+                IncomingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId));
 
             OutgoingRequests.Clear();
             foreach (var r in outgoing)
-                OutgoingRequests.Add(r);
+                OutgoingRequests.Add(new BuddyRequestItemViewModel(r, _currentUserId));
 
             OnPropertyChanged(nameof(IncomingCount));
             OnPropertyChanged(nameof(OutgoingCount));
@@ -71,13 +71,13 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task AcceptAsync(BuddyRequest? request)
+    private async Task AcceptAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
         try
         {
-            await _requestService.AcceptRequestAsync(request.Id);
+            await _requestService.AcceptRequestAsync(item.Id);
             ToastMessage = "Заявка принята";
             await RefreshAsync();
         }
@@ -89,13 +89,13 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task DeclineAsync(BuddyRequest? request)
+    private async Task DeclineAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
         try
         {
-            await _requestService.RejectRequestAsync(request.Id);
+            await _requestService.RejectRequestAsync(item.Id);
             ToastMessage = "Заявка отклонена";
             await RefreshAsync();
         }
@@ -107,13 +107,13 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task CancelRequestAsync(BuddyRequest? request)
+    private async Task CancelRequestAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
         try
         {
-            await _requestService.CancelRequestAsync(request.Id);
+            await _requestService.CancelRequestAsync(item.Id);
             ToastMessage = "Заявка отменена";
             await RefreshAsync();
         }
@@ -125,17 +125,16 @@ public partial class RequestsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OpenChatAsync(BuddyRequest? request)
+    private async Task OpenChatAsync(BuddyRequestItemViewModel? item)
     {
-        if (request == null) return;
+        if (item == null) return;
 
-        // Чат доступен только для подтверждённых заявок
-        if (request.Status != RequestStatus.Accepted)
+        if (item.Status != RequestStatus.Accepted)
         {
             ToastMessage = "Чат доступен только после принятия заявки.";
             return;
         }
 
-        await _mainViewModel.NavigateChatToRequestAsync(request.Id);
+        await _mainViewModel.NavigateChatToRequestAsync(item.Id);
     }
 }
