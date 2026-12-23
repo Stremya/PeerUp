@@ -9,7 +9,7 @@ namespace PeerUp.Services.Stubs
 {
     public class RequestServiceStub : IRequestService
     {
-        public Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId)
+        public Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId, int matchScore = 0)
         {
             // Имитация успеха: создание объекта с фиктивным ID
             return Task.FromResult((BuddyRequest?)new BuddyRequest
@@ -17,7 +17,9 @@ namespace PeerUp.Services.Stubs
                 Id = 1,
                 SenderId = senderId,
                 ReceiverId = receiverId,
+                MatchScore = matchScore,
                 Status = RequestStatus.Pending
+
             });
         }
 
