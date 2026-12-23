@@ -196,7 +196,7 @@ public partial class SearchViewModel : ViewModelBase
                 return;
             }
 
-            int matchScore = (int)Math.Round(target.Score);
+            int matchScore = (int)Math.Round(target.Score * 100);
             var created = await _requestService.SendRequestAsync(_currentUserId, targetUserId, matchScore);
             IsRequestAlreadySent = created != null;
             StatusMessage = created != null ? "Запрос отправлен" : "Не удалось отправить заявку.";

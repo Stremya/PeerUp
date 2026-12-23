@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PeerUp.Data;
 using PeerUp.Interfaces;
-using PeerUp.Services.Stubs;
 using PeerUp.ViewModels;
 using PeerUp.Views;
 using PeerUp.Services.Network;
