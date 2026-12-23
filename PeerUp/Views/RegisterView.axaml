@@ -409,10 +409,10 @@
 											Foreground="{DynamicResource TextSecondaryBrush}"
 											FontSize="12"
 											FontWeight="SemiBold" />
-
+                                    
 									<Button Grid.Column="3"
 											Content="Ок"
-											Command="{Binding VerifyCodeCommand}"
+											Command="{Binding VerifyCodeCommand}"								
 											IsVisible="{Binding IsVerificationSent}"
 											IsEnabled="{Binding !IsBusy}"
 											Height="40"
@@ -423,7 +423,7 @@
 											Foreground="#FFFFFF"
 											FontSize="12"
 											FontWeight="Bold" />
-
+									
 								</Grid>
 							</StackPanel>
 						</StackPanel>
@@ -454,5 +454,6 @@
 		</Grid>
 	</Grid>
 </UserControl>
+
 
 
