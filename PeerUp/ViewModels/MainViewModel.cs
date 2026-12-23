@@ -1,22 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using PeerUp.Interfaces;
 using PeerUp.Models;
+using PeerUp.Services;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace PeerUp.ViewModels;
 
 public partial class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
+    private readonly BackgroundSyncWorker _syncWorker;
     private IServiceScope? _pageScope;
     private User? _currentUser;
+    private bool _isSyncSubscribed;
 
     private ViewModelBase? _currentPage;
     private string _currentTab = "Search";
@@ -33,9 +38,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private string _databaseStatusText = "SQL Server: Проверка...";
     private bool _isDarkTheme = true;
 
-    public MainViewModel(IServiceProvider serviceProvider)
+    public MainViewModel(IServiceProvider serviceProvider, BackgroundSyncWorker syncWorker)
     {
         _serviceProvider = serviceProvider;
+        _syncWorker = syncWorker;
         ShowLogin();
     }
 
@@ -224,6 +230,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             SetCurrentUser(user);
             await HydrateUserProfileAsync(user);
+            await StartBackgroundSyncAsync();
             await RefreshCountersAndStatusAsync();
             await NavigateSearch();
         }
@@ -239,6 +246,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             SetCurrentUser(user);
             await HydrateUserProfileAsync(user);
+            await StartBackgroundSyncAsync();
             await RefreshCountersAndStatusAsync();
             OpenProfileScreen(isOnboarding: true);
         }
@@ -246,6 +254,41 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             DatabaseStatusText = "SQL Server: Ошибка после регистрации";
         }
+    }
+
+    private async Task StartBackgroundSyncAsync()
+    {
+        if (!_isSyncSubscribed)
+        {
+            _syncWorker.OnDataUpdated += HandleSyncUpdate;
+            _isSyncSubscribed = true;
+        }
+
+        await _syncWorker.StartAsync();
+    }
+
+    private async Task StopBackgroundSyncAsync()
+    {
+        if (_isSyncSubscribed)
+        {
+            _syncWorker.OnDataUpdated -= HandleSyncUpdate;
+            _isSyncSubscribed = false;
+        }
+
+        await _syncWorker.StopAsync();
+    }
+
+    private void HandleSyncUpdate(SyncUpdatePayload payload)
+    {
+        Dispatcher.UIThread.Post(async () =>
+        {
+            if (_currentUser == null) return;
+
+            if (payload.PendingRequestsMap.TryGetValue(_currentUser.Id, out var pendingCount))
+                PendingRequestsCount = pendingCount;
+
+            await RefreshCountersAndStatusAsync();
+        });
     }
 
     private async Task HydrateUserProfileAsync(User user)
@@ -306,38 +349,31 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void NavigateProfile() => OpenProfileScreen(isOnboarding: false);
-
     [RelayCommand]
     public async Task NavigateModeration()
     {
         if (_currentUser == null || !IsModeratorOrAdmin) return;
-
         CurrentTab = "Moderation";
         var moderationVm = ResolvePage<ModeratorViewModel>();
         CurrentPage = moderationVm;
         await moderationVm.LoadComplaintsAsync(_currentUser.Id);
     }
-
     [RelayCommand]
     public async Task NavigateAdmin()
     {
         if (_currentUser == null || !IsAdmin) return;
-
         CurrentTab = "Admin";
         var adminVm = ResolvePage<AdminViewModel>();
         CurrentPage = adminVm;
         await adminVm.LoadAsync(_currentUser.Id);
     }
-
     private async void OpenProfileScreen(bool isOnboarding)
     {
         if (_currentUser == null) return;
-
         try
         {
             CurrentTab = "Profile";
             var profileVm = ResolvePage<ProfileViewModel>();
-
             profileVm.ProfileSaved += async updatedProfile =>
             {
                 try
@@ -347,7 +383,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                         _currentUser.Profile = updatedProfile;
                         SetCurrentUser(_currentUser);
                     }
-
                     await HydrateUserProfileAsync(_currentUser!);
                     await NavigateSearch();
                 }
@@ -356,7 +391,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                     DatabaseStatusText = "SQL Server: Ошибка перехода к поиску";
                 }
             };
-
             CurrentPage = profileVm;
             await profileVm.LoadProfileAsync(_currentUser.Id, isOnboarding);
         }
@@ -365,7 +399,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             DatabaseStatusText = "SQL Server: Ошибка загрузки профиля";
         }
     }
-
     [RelayCommand]
     public async Task RefreshCountersAndStatusAsync(CancellationToken ct = default)
     {
@@ -375,31 +408,25 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             DatabaseStatusText = "SQL Server: Ожидание входа";
             return;
         }
-
         try
         {
             using var scope = _serviceProvider.CreateScope();
             var requestService = scope.ServiceProvider.GetRequiredService<IRequestService>();
             var chatService = scope.ServiceProvider.GetRequiredService<IChatService>();
-
             var incoming = await requestService.GetIncomingRequestsAsync(_currentUser.Id);
             var outgoing = await requestService.GetOutgoingRequestsAsync(_currentUser.Id);
-
             PendingRequestsCount = CountPending(incoming);
             OutgoingRequestsCount = CountPending(outgoing);
-
             var acceptedRequests = incoming
-                .Concat(outgoing)
-                .Where(r => r.Status == RequestStatus.Accepted)
-                .DistinctBy(r => r.Id);
-
+            .Concat(outgoing)
+            .Where(r => r.Status == RequestStatus.Accepted)
+            .DistinctBy(r => r.Id);
             int unread = 0;
             foreach (var req in acceptedRequests)
             {
                 var messages = await chatService.GetMessagesAsync(req.Id);
                 unread += messages.Count(m => m.SenderId != _currentUser.Id && !m.IsRead);
             }
-
             UnreadMessagesCount = unread;
             IsDatabaseConnected = true;
             DatabaseStatusText = "SQL Server: Подключено";
@@ -411,21 +438,19 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             StatusSummaryText = "Ошибка подключения к БД";
         }
     }
-
     private static int CountPending(IEnumerable<BuddyRequest> requests) =>
-        requests.Count(r => r.Status == RequestStatus.Pending);
-
+    requests.Count(r => r.Status == RequestStatus.Pending);
     private void UpdateStatusSummary()
     {
         var summary = $"Входящих: {PendingRequestsCount} · Исходящих: {OutgoingRequestsCount}";
         StatusSummaryText = string.IsNullOrWhiteSpace(CurrentUserTimeZone)
-            ? summary
-            : $"{summary} · {CurrentUserTimeZone}";
+        ? summary
+        : $"{summary} · {CurrentUserTimeZone}";
     }
-
     [RelayCommand]
-    private void Logout()
+    private async Task Logout()
     {
+        await StopBackgroundSyncAsync();
         _currentUser = null;
         IsAuthenticated = false;
         CurrentUserFullName = string.Empty;
@@ -441,26 +466,21 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         NotifyRolePropertiesChanged();
         ShowLogin();
     }
-
     public void SetCurrentUser(User user)
     {
         _currentUser = user;
         IsAuthenticated = true;
         CurrentUserEmail = user.Email;
-
         string displayName = !string.IsNullOrWhiteSpace(user.Profile?.FullName)
-            ? user.Profile.FullName
-            : user.Email;
-
+        ? user.Profile.FullName
+        : user.Email;
         CurrentUserFullName = displayName;
         CurrentUserInitials = BuildInitials(displayName, user.Email);
         CurrentUserTimeZone = user.Profile != null
-            ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
-            : string.Empty;
-
+        ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
+        : string.Empty;
         NotifyRolePropertiesChanged();
     }
-
     private void NotifyRolePropertiesChanged()
     {
         OnPropertyChanged(nameof(CurrentUserRole));
@@ -468,7 +488,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsAdmin));
         OnPropertyChanged(nameof(CurrentUserRoleBadgeText));
     }
-
     private static string FormatTimeZoneOffset(int offset) => offset switch
     {
         2 => "Калининград (UTC+2)",
@@ -484,23 +503,25 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         12 => "Камчатка (UTC+12)",
         _ => offset >= 0 ? $"UTC+{offset}" : $"UTC{offset}"
     };
-
     private static string BuildInitials(string fullName, string email)
     {
         var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2)
             return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}";
-
         if (parts.Length == 1 && parts[0].Length > 0 && !parts[0].Contains('@'))
             return char.ToUpperInvariant(parts[0][0]).ToString();
-
         return !string.IsNullOrWhiteSpace(email)
-            ? char.ToUpperInvariant(email[0]).ToString()
-            : "U";
+        ? char.ToUpperInvariant(email[0]).ToString()
+        : "U";
     }
-
     public void Dispose()
     {
+        if (_isSyncSubscribed)
+        {
+            _syncWorker.OnDataUpdated -= HandleSyncUpdate;
+            _isSyncSubscribed = false;
+        }
+        _syncWorker.Dispose();
         _pageScope?.Dispose();
         _pageScope = null;
     }
