@@ -48,4 +48,8 @@
     <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     <PackageReference Include="Silk.NET.OpenAL.Extensions.EXT" Version="2.23.0" />
   </ItemGroup>
+	
+  <ItemGroup>
+    <Folder Include="Services\Stubs\" />
+  </ItemGroup>
 </Project>
