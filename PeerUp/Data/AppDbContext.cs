@@ -16,6 +16,7 @@ namespace PeerUp.Data
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<BuddyRequest> BuddyRequests { get; set; }
         public DbSet<AvailabilitySlot> AvailabilitySlots { get; set; }
+        public DbSet<TaskItem> Tasks { get; set; }
 
         // конструктор для работы с DI
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
@@ -201,6 +202,25 @@ namespace PeerUp.Data
 
                 // Проверка: нельзя подать жалобу на самого себя (дублирование логики сервиса на уровне БД)
                 entity.ToTable(t => t.HasCheckConstraint("CK_Complaints_NotSelfReport", "[ReporterId] <> [ReportedUserId]"));
+            });
+
+            modelBuilder.Entity<TaskItem>(entity =>
+            {
+                entity.HasIndex(t => t.RequestId);
+
+                entity.HasOne(t => t.Request)
+                      .WithMany() 
+                      .HasForeignKey(t => t.RequestId)
+                      .OnDelete(DeleteBehavior.Cascade); 
+
+                entity.HasOne(t => t.CreatorUser)
+                      .WithMany()
+                      .HasForeignKey(t => t.CreatorUserId)
+                      .OnDelete(DeleteBehavior.Restrict); 
+
+                entity.ToTable(t => t.HasCheckConstraint("CK_Task_TitleNotEmpty", "[Title] <> ''"));
+
+                entity.Property(t => t.CreatedAt).HasDefaultValueSql("GETDATE()");
             });
         }
     }
