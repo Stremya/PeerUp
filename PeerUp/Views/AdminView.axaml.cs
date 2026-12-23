@@ -120,8 +120,7 @@ public partial class AdminView : UserControl
     private AdminViewModel? _vm;
     private readonly List<LogEntry> _allLogs = [];
     private string _activeLogLevel = "ALL";
-    private int _activeTab; // 0 = Users, 1 = Dictionaries, 2 = Logs
-    private bool _syncingFilter;
+    private int _activeTab;
     private string? _loadedLogPath;
 
     public AdminView()
@@ -212,7 +211,7 @@ public partial class AdminView : UserControl
 
     private void OnRoleFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_syncingFilter || _vm == null) return;
+        if (_vm == null) return;
 
         if (RoleFilterComboBox.SelectedItem is RoleFilterOption opt)
             _vm.FilterUsersCommand.Execute(opt.Key);
@@ -240,7 +239,9 @@ public partial class AdminView : UserControl
         string q = SubjectSearchBox.Text?.Trim() ?? string.Empty;
         SubjectsList.ItemsSource = string.IsNullOrEmpty(q)
             ? _vm.Subjects
-            : _vm.Subjects.Where(s => s.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            : _vm.Subjects.Where(s =>
+                s.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || s.Category.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private void OnOpenAddSubjectModalClick(object? sender, RoutedEventArgs e)
@@ -254,8 +255,6 @@ public partial class AdminView : UserControl
 
     private void OnRefreshUniversityCacheClick(object? sender, RoutedEventArgs e)
         => UniversityCacheTimeText.Text = $"Сегодня, {DateTime.Now:HH:mm}";
-
-    private void OnRefreshLogsClick(object? sender, RoutedEventArgs e) => LoadLogs();
 
     private void OnLogFilterClick(object? sender, RoutedEventArgs e)
     {

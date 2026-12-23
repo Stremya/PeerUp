@@ -147,7 +147,6 @@
 
 	<Grid>
 
-		<!-- ЭКРАН 1: ГЛАВНАЯ -->
 		<Grid x:Name="HomeDashboardPanel" ClipToBounds="True">
 
 			<Grid IsHitTestVisible="False" ClipToBounds="True">
@@ -725,7 +724,6 @@
 			</ScrollViewer>
 		</Grid>
 
-		<!-- ЭКРАН 2: КАТАЛОГ ПОИСКА НАПАРНИКОВ -->
 		<ScrollViewer x:Name="SearchCatalogPanel"
                       IsVisible="False"
                       VerticalScrollBarVisibility="Auto">
@@ -1028,29 +1026,12 @@
                                                        TextTrimming="CharacterEllipsis" />
 										</StackPanel>
 
-										<Grid Grid.Column="4"
-                                              Width="46"
-                                              Height="46"
-                                              Margin="0,0,18,0"
-                                              VerticalAlignment="Center">
-											<Ellipse Width="46"
-                                                     Height="46"
-                                                     Stroke="{DynamicResource BorderDefaultBrush}"
-                                                     StrokeThickness="3.5" />
-											<Arc Width="46"
-                                                 Height="46"
-                                                 StartAngle="-90"
-                                                 SweepAngle="{Binding Score, Converter={x:Static views:SearchView.ScoreSweepAngleConverter}}"
-                                                 Stroke="{Binding Score, Converter={x:Static views:SearchView.ScoreRingBrushConverter}}"
-                                                 StrokeThickness="3.5"
-                                                 StrokeLineCap="Round" />
-											<TextBlock Text="{Binding Score, Converter={x:Static views:SearchView.MatchScoreConverter}}"
-                                                       FontSize="11"
-                                                       FontWeight="Bold"
-                                                       Foreground="{Binding Score, Converter={x:Static views:SearchView.ScoreRingBrushConverter}}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
-										</Grid>
+										<views:MatchScoreRing Grid.Column="4"
+                                                              Score="{Binding Score}"
+                                                              RingSize="46"
+                                                              StrokeWidth="3.5"
+                                                              Margin="0,0,18,0"
+                                                              VerticalAlignment="Center" />
 
 										<Grid Grid.Column="5" VerticalAlignment="Center">
 											<Button Content="Открыть анкету"
@@ -1112,7 +1093,6 @@
 			</StackPanel>
 		</ScrollViewer>
 
-		<!-- МОДАЛКА ДЕТАЛЬНОЙ АНКЕТЫ КАНДИДАТА -->
 		<Border Background="#BD050814"
                 IsVisible="{Binding IsCandidateModalOpen}">
 			<Border Width="640"
@@ -1160,25 +1140,11 @@
                                            TextTrimming="CharacterEllipsis" />
 							</StackPanel>
 
-							<Grid Grid.Column="2" Width="56" Height="56" VerticalAlignment="Center">
-								<Ellipse Width="56"
-                                         Height="56"
-                                         Stroke="{DynamicResource BorderDefaultBrush}"
-                                         StrokeThickness="4.5" />
-								<Arc Width="56"
-                                     Height="56"
-                                     StartAngle="-90"
-                                     SweepAngle="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.ScoreSweepAngleConverter}}"
-                                     Stroke="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.ScoreRingBrushConverter}}"
-                                     StrokeThickness="4.5"
-                                     StrokeLineCap="Round" />
-								<TextBlock Text="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.MatchScoreConverter}}"
-                                           FontSize="14"
-                                           FontWeight="Bold"
-                                           Foreground="{Binding SelectedCandidate.Score, Converter={x:Static views:SearchView.ScoreRingBrushConverter}}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-							</Grid>
+							<views:MatchScoreRing Grid.Column="2"
+                                                  Score="{Binding SelectedCandidate.Score}"
+                                                  RingSize="56"
+                                                  StrokeWidth="4.5"
+                                                  VerticalAlignment="Center" />
 						</Grid>
 
 						<Grid ColumnDefinitions="*,12,*,12,*">
@@ -1420,7 +1386,6 @@
 			</Border>
 		</Border>
 
-		<!-- МОДАЛКА ОТПРАВКИ ЖАЛОБЫ -->
 		<Border x:Name="ReportModalOverlay"
                 IsVisible="False"
                 Background="#CC050814">

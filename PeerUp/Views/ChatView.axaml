@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PeerUp.ViewModels"
              xmlns:models="using:PeerUp.Models"
+             xmlns:views="using:PeerUp.Views"
              x:Class="PeerUp.Views.ChatView"
              x:Name="Root"
              x:DataType="vm:ChatViewModel"
@@ -26,17 +27,14 @@
 
 	<Grid>
 
-		<!-- ОСНОВНОЙ ДВУХКОЛОНОЧНЫЙ ИНТЕРФЕЙС ЧАТА -->
 		<Grid ColumnDefinitions="340,*">
 
-			<!-- ЛЕВАЯ КОЛОНКА: СПИСОК ДИАЛОГОВ -->
 			<Border Grid.Column="0"
                     Background="{DynamicResource BgSurfaceBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}"
                     BorderThickness="0,0,1,0">
 				<Grid RowDefinitions="Auto,*">
 
-					<!-- Заголовок + счётчик -->
 					<Grid Grid.Row="0"
                           ColumnDefinitions="*,Auto"
                           Margin="20,20,20,14">
@@ -61,13 +59,12 @@
 						</Border>
 					</Grid>
 
-					<!-- Список подтверждённых диалогов -->
 					<ListBox Grid.Row="1"
                              Classes="chat-list"
                              ItemsSource="{Binding Conversations}"
                              SelectedItem="{Binding SelectedConversation, Mode=TwoWay}">
 						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="models:BuddyRequest">
+							<DataTemplate x:DataType="vm:BuddyRequestItemViewModel">
 								<Border CornerRadius="12"
                                         BorderBrush="{DynamicResource BorderSoftBrush}"
                                         BorderThickness="1"
@@ -79,30 +76,24 @@
                                                 Margin="0,0,12,0"
                                                 Background="{DynamicResource AccentIndigoBrush}"
                                                 CornerRadius="999">
-											<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
-                                                  Stroke="#FFFFFF"
-                                                  StrokeThickness="1.8"
-                                                  Width="18"
-                                                  Height="18"
-                                                  Stretch="Uniform"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
+											<TextBlock Text="{Binding CompanionInitials}"
+                                                       FontSize="13"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
 										</Border>
 
 										<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
-											<TextBlock Text="{Binding Id, StringFormat='Диалог #{0}'}"
+											<TextBlock Text="{Binding CompanionName}"
                                                        FontSize="14"
                                                        FontWeight="Bold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
-											<TextBlock FontSize="12"
+											<TextBlock Text="{Binding CompanionUniversity}"
+                                                       FontSize="12"
                                                        Foreground="{DynamicResource TextMutedBrush}"
-                                                       TextTrimming="CharacterEllipsis">
-												<Run Text="Участники #" />
-												<Run Text="{Binding SenderId}" />
-												<Run Text=" · #" />
-												<Run Text="{Binding ReceiverId}" />
-											</TextBlock>
+                                                       TextTrimming="CharacterEllipsis" />
 										</StackPanel>
 
 										<StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
@@ -128,14 +119,11 @@
 				</Grid>
 			</Border>
 
-			<!-- ПРАВАЯ КОЛОНКА: АКТИВНЫЙ ДИАЛОГ -->
 			<Grid Grid.Column="1">
 
-				<!-- Основной чат (виден, когда диалог выбран) -->
 				<Grid RowDefinitions="Auto,Auto,*,Auto"
                       IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNotNull}}">
 
-					<!-- Шапка выбранного диалога -->
 					<Border Grid.Row="0"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -149,57 +137,38 @@
                                     Margin="0,0,14,0"
                                     Background="{DynamicResource AccentIndigoBrush}"
                                     CornerRadius="999">
-								<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
-                                      Stroke="#FFFFFF"
-                                      StrokeThickness="1.8"
-                                      Width="19"
-                                      Height="19"
-                                      Stretch="Uniform"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
+								<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
 							</Border>
 
 							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-								<TextBlock Text="{Binding SelectedConversation.Id, StringFormat='Диалог #{0}'}"
+								<TextBlock Text="{Binding SelectedCompanionName}"
                                            FontSize="15"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TextPrimaryBrush}" />
 								<StackPanel Orientation="Horizontal" Spacing="6">
+									<TextBlock Text="{Binding SelectedCompanionUniversity}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+									<TextBlock Text="•"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource BorderDefaultBrush}" />
 									<TextBlock Text="{Binding SelectedConversation.MatchScore, StringFormat='Совместимость {0}%'}"
                                                FontSize="12"
                                                Foreground="{DynamicResource SuccessGreenBrush}"
                                                FontWeight="SemiBold" />
-									<TextBlock Text="•"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource BorderDefaultBrush}" />
-									<TextBlock Text="{Binding SelectedConversation.CreatedAt, StringFormat='Создан {0:dd.MM.yyyy}'}"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource TextMutedBrush}" />
 								</StackPanel>
 							</StackPanel>
 
-							<!-- Действия в чате -->
 							<StackPanel Grid.Column="2"
                                         Orientation="Horizontal"
                                         Spacing="8"
                                         VerticalAlignment="Center">
 
-								<!-- Обновить историю -->
-								<Button Command="{Binding LoadMessagesCommand}"
-                                        ToolTip.Tip="Обновить сообщения"
-                                        Height="36"
-                                        Padding="12,0"
-                                        CornerRadius="8"
-                                        Background="Transparent"
-                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
-                                        BorderThickness="1"
-                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                        FontSize="12"
-                                        FontWeight="Medium"
-                                        VerticalContentAlignment="Center"
-                                        Content="Обновить" />
-
-								<!-- Кнопка видеозвонка с вводом хоста и порта -->
 								<Button Height="36"
                                         Padding="14,0"
                                         CornerRadius="8"
@@ -261,7 +230,6 @@
 						</Grid>
 					</Border>
 
-					<!-- Индикатор отправки, статус звонка и ошибки -->
 					<StackPanel Grid.Row="1">
 						<ProgressBar IsIndeterminate="True"
                                      Height="3"
@@ -292,7 +260,6 @@
 						</Border>
 					</StackPanel>
 
-					<!-- Лента сообщений -->
 					<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
 						<ItemsControl ItemsSource="{Binding Messages}"
                                       Margin="28,20,28,20">
@@ -300,19 +267,33 @@
 								<DataTemplate x:DataType="models:ChatMessage">
 									<Border Margin="0,0,0,12"
                                             MaxWidth="640"
-                                            HorizontalAlignment="Left"
                                             Background="{DynamicResource BgSurfaceBrush}"
                                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                                             BorderThickness="1"
                                             CornerRadius="14"
                                             Padding="14,10">
+										<Border.HorizontalAlignment>
+											<MultiBinding Converter="{x:Static views:ChatView.MessageAlignmentConverter}">
+												<Binding Path="SenderId" />
+												<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+											</MultiBinding>
+										</Border.HorizontalAlignment>
+
 										<StackPanel Spacing="6">
 											<Grid ColumnDefinitions="*,Auto">
 												<TextBlock Grid.Column="0"
-                                                           Text="{Binding SenderId, StringFormat='Пользователь #{0}'}"
                                                            FontSize="11"
                                                            FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource AccentIndigoBrush}" />
+                                                           Foreground="{DynamicResource AccentIndigoBrush}">
+													<TextBlock.Text>
+														<MultiBinding Converter="{x:Static views:ChatView.MessageAuthorConverter}">
+															<Binding Path="SenderId" />
+															<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+															<Binding Path="#Root.((vm:ChatViewModel)DataContext).SelectedCompanionName" />
+														</MultiBinding>
+													</TextBlock.Text>
+												</TextBlock>
+
 												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="14,0,0,0">
 													<TextBlock Text="{Binding SendAt, StringFormat='{}{0:dd.MM HH:mm}'}"
                                                                FontSize="11"
@@ -335,7 +316,6 @@
 						</ItemsControl>
 					</ScrollViewer>
 
-					<!-- Панель ввода нового сообщения -->
 					<Border Grid.Row="3"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -378,7 +358,6 @@
 					</Border>
 				</Grid>
 
-				<!-- Пустое состояние (когда диалог не выбран) -->
 				<Border Background="{DynamicResource BgPrimaryBrush}"
                         IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNull}}">
 					<StackPanel HorizontalAlignment="Center"
@@ -398,7 +377,6 @@
 			</Grid>
 		</Grid>
 
-		<!-- СЛОЙ 1: ВСТРОЕННЫЙ ОВЕРЛЕЙ АКТИВНОГО ВИДЕОЗВОНКА -->
 		<Border Background="#CC090D16"
                 Padding="32"
                 IsVisible="{Binding IsInCall}">
@@ -414,7 +392,6 @@
                     ClipToBounds="True">
 				<Grid RowDefinitions="Auto,*,Auto">
 
-					<!-- Шапка звонка -->
 					<Border Grid.Row="0"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -437,7 +414,7 @@
 							</Border>
 
 							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-								<TextBlock Text="{Binding SelectedConversation.Id, StringFormat='Видеозвонок • Диалог #{0}', FallbackValue='Активный видеозвонок'}"
+								<TextBlock Text="{Binding SelectedCompanionName, StringFormat='Видеозвонок • {0}', FallbackValue='Активный видеозвонок'}"
                                            FontSize="15"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -469,7 +446,6 @@
 						</Grid>
 					</Border>
 
-					<!-- Видео собеседника + локальное PiP -->
 					<Grid Grid.Row="1"
                           Margin="20"
                           MinWidth="760"
@@ -490,14 +466,12 @@
                                             Background="{DynamicResource AccentIndigoBrush}"
                                             CornerRadius="999"
                                             HorizontalAlignment="Center">
-										<Path Data="M12,12 A4,4 0 1,0 12,4 A4,4 0 1,0 12,12 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
-                                              Stroke="#FFFFFF"
-                                              StrokeThickness="1.8"
-                                              Width="40"
-                                              Height="40"
-                                              Stretch="Uniform"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
+										<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                                   FontSize="30"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
 									</Border>
 									<TextBlock Text="Ожидание видеопотока собеседника..."
                                                FontSize="13"
@@ -515,7 +489,7 @@
                                         Background="#B3090D16"
                                         CornerRadius="8"
                                         Padding="10,5">
-									<TextBlock Text="{Binding CallTargetHost, TargetNullValue='Собеседник'}"
+									<TextBlock Text="{Binding SelectedCompanionName, FallbackValue='Собеседник'}"
                                                FontSize="12"
                                                FontWeight="SemiBold"
                                                Foreground="#FFFFFF" />
@@ -523,7 +497,6 @@
 							</Grid>
 						</Border>
 
-						<!-- Локальная камера PiP -->
 						<Border Width="220"
                                 Height="138"
                                 HorizontalAlignment="Right"
@@ -577,7 +550,6 @@
 						</Border>
 					</Grid>
 
-					<!-- Панель управления звонком -->
 					<Border Grid.Row="2"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -629,7 +601,6 @@
 			</Border>
 		</Border>
 
-		<!-- СЛОЙ 2: ПЛАШКА ВХОДЯЩЕГО ЗВОНКА -->
 		<Border Width="360"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
