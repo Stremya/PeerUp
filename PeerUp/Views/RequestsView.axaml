@@ -37,7 +37,6 @@
                     Margin="36,28,36,40"
                     Spacing="20">
 
-			<!-- Шапка + переключатель Входящие / Исходящие -->
 			<Grid ColumnDefinitions="*,Auto">
 				<StackPanel Grid.Column="0" Spacing="5" VerticalAlignment="Center">
 					<TextBlock Text="Центр заявок"
@@ -92,7 +91,6 @@
                            TextWrapping="Wrap" />
 			</Border>
 
-			<!-- ВКЛАДКА 0: ВХОДЯЩИЕ -->
 			<StackPanel Spacing="12"
                         IsVisible="{Binding SelectedTabIndex, Converter={x:Static views:RequestsView.IsIncomingTabConverter}}">
 				<ItemsControl ItemsSource="{Binding IncomingRequests}">
@@ -110,35 +108,24 @@
                                             Background="{Binding Converter={x:Static views:RequestsView.IncomingAccentStripConverter}}" />
 
 									<Grid Grid.Column="1"
-                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnDefinitions="Auto,*,Auto,Auto"
                                           Margin="22,18,22,18">
 
-										<!-- Кольцо совместимости -->
-										<Grid Grid.Column="0"
-                                              Width="48"
-                                              Height="48"
-                                              Margin="0,0,18,0"
-                                              VerticalAlignment="Center">
-											<Ellipse Width="48"
-                                                     Height="48"
-                                                     Stroke="{DynamicResource BorderDefaultBrush}"
-                                                     StrokeThickness="3.5" />
-											<Arc Width="48"
-                                                 Height="48"
-                                                 StartAngle="-90"
-                                                 SweepAngle="{Binding MatchScore, Converter={x:Static views:RequestsView.ScoreSweepAngleConverter}}"
-                                                 Stroke="{Binding MatchScore, Converter={x:Static views:RequestsView.ScoreRingBrushConverter}}"
-                                                 StrokeThickness="3.5"
-                                                 StrokeLineCap="Round" />
-											<TextBlock Text="{Binding MatchScore, StringFormat='{}{0}%'}"
-                                                       FontSize="12"
+										<Border Grid.Column="0"
+                                                Width="44"
+                                                Height="44"
+                                                Margin="0,0,16,0"
+                                                VerticalAlignment="Center"
+                                                CornerRadius="999"
+                                                Background="{Binding Converter={x:Static views:RequestsView.IncomingAvatarBrushConverter}}">
+											<TextBlock Text="{Binding CompanionInitials}"
+                                                       FontSize="14"
                                                        FontWeight="Bold"
-                                                       Foreground="{Binding MatchScore, Converter={x:Static views:RequestsView.ScoreRingBrushConverter}}"
+                                                       Foreground="#FFFFFF"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
-										</Grid>
+										</Border>
 
-										<!-- Данные отправителя -->
 										<StackPanel Grid.Column="1"
                                                     VerticalAlignment="Center"
                                                     Spacing="6"
@@ -213,8 +200,13 @@
                                                        TextTrimming="CharacterEllipsis" />
 										</StackPanel>
 
-										<!-- Кнопки действий -->
-										<StackPanel Grid.Column="2"
+										<views:MatchScoreRing Grid.Column="2"
+                                                              Score="{Binding MatchScore}"
+                                                              RingSize="48"
+                                                              Margin="0,0,18,0"
+                                                              VerticalAlignment="Center" />
+
+										<StackPanel Grid.Column="3"
                                                     Orientation="Horizontal"
                                                     Spacing="10"
                                                     VerticalAlignment="Center">
@@ -321,7 +313,6 @@
 				</Border>
 			</StackPanel>
 
-			<!-- ВКЛАДКА 1: ИСХОДЯЩИЕ -->
 			<StackPanel Spacing="12"
                         IsVisible="{Binding SelectedTabIndex, Converter={x:Static views:RequestsView.IsOutgoingTabConverter}}">
 				<ItemsControl ItemsSource="{Binding OutgoingRequests}">
@@ -339,10 +330,9 @@
                                             Background="{Binding Status, Converter={x:Static views:RequestsView.OutgoingAccentStripConverter}}" />
 
 									<Grid Grid.Column="1"
-                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnDefinitions="Auto,*,Auto,Auto"
                                           Margin="22,18,22,18">
 
-										<!-- Аватар с инициалами -->
 										<Border Grid.Column="0"
                                                 Width="44"
                                                 Height="44"
@@ -358,7 +348,6 @@
                                                        VerticalAlignment="Center" />
 										</Border>
 
-										<!-- Данные получателя -->
 										<StackPanel Grid.Column="1"
                                                     VerticalAlignment="Center"
                                                     Spacing="5"
@@ -412,18 +401,6 @@
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DangerRedBrush}" />
 												</Border>
-
-												<Border Background="{Binding Converter={x:Static views:RequestsView.OutgoingScoreBgConverter}}"
-                                                        BorderBrush="{Binding Converter={x:Static views:RequestsView.OutgoingScoreBorderConverter}}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="7"
-                                                        Padding="9,3"
-                                                        VerticalAlignment="Center">
-													<TextBlock Text="{Binding MatchScore, StringFormat='{}{0}%'}"
-                                                               FontSize="11"
-                                                               FontWeight="Bold"
-                                                               Foreground="{Binding Converter={x:Static views:RequestsView.OutgoingScoreTextConverter}}" />
-												</Border>
 											</WrapPanel>
 
 											<TextBlock Text="{Binding Converter={x:Static views:RequestsView.OutgoingMetaLineConverter}}"
@@ -432,8 +409,13 @@
                                                        TextTrimming="CharacterEllipsis" />
 										</StackPanel>
 
-										<!-- Действия по статусу -->
-										<StackPanel Grid.Column="2"
+										<views:MatchScoreRing Grid.Column="2"
+                                                              Score="{Binding MatchScore}"
+                                                              RingSize="48"
+                                                              Margin="0,0,18,0"
+                                                              VerticalAlignment="Center" />
+
+										<StackPanel Grid.Column="3"
                                                     Orientation="Horizontal"
                                                     Spacing="10"
                                                     VerticalAlignment="Center">

@@ -51,12 +51,6 @@ public partial class RequestsView : UserControl
     public static readonly FuncValueConverter<int, bool> IsZeroConverter =
         new(count => count == 0);
 
-    public static readonly FuncValueConverter<int, double> ScoreSweepAngleConverter =
-        new(score => Math.Min(Math.Clamp(score, 0, 100) * 3.6, 359.5));
-
-    public static readonly FuncValueConverter<int, IBrush> ScoreRingBrushConverter =
-        new(score => score >= 80 ? GreenBrush : score >= 50 ? AmberBrush : MutedSlateBrush);
-
     public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> IncomingAccentStripConverter =
         new(item =>
         {
@@ -73,6 +67,16 @@ public partial class RequestsView : UserControl
             RequestStatus.Pending => AmberBrush,
             RequestStatus.Rejected => RedBrush,
             _ => Brushes.Transparent
+        });
+
+    public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> IncomingAvatarBrushConverter =
+        new(item =>
+        {
+            if (item == null || item.Status == RequestStatus.Rejected)
+                return MutedSlateBrush;
+
+            int idx = Math.Abs(item.SenderId) % AvatarPalette.Length;
+            return AvatarPalette[idx];
         });
 
     public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> OutgoingAvatarBrushConverter =
@@ -93,21 +97,6 @@ public partial class RequestsView : UserControl
 
     public static readonly FuncValueConverter<int, IBrush> IncomingSubjectTagTextConverter =
         new(score => score >= 80 ? IndigoTextBrush : NeutralTagTextBrush);
-
-    public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> OutgoingScoreBgConverter =
-        new(item => item != null && item.Status != RequestStatus.Rejected && item.MatchScore >= 70
-            ? IndigoBgBrush
-            : NeutralTagBgBrush);
-
-    public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> OutgoingScoreBorderConverter =
-        new(item => item != null && item.Status != RequestStatus.Rejected && item.MatchScore >= 70
-            ? IndigoBorderBrush
-            : NeutralTagBorderBrush);
-
-    public static readonly FuncValueConverter<BuddyRequestItemViewModel?, IBrush> OutgoingScoreTextConverter =
-        new(item => item != null && item.Status != RequestStatus.Rejected && item.MatchScore >= 70
-            ? IndigoTextBrush
-            : NeutralTagTextBrush);
 
     public static readonly FuncValueConverter<BuddyRequestItemViewModel?, bool> HasSubjectsConverter =
         new(item => item != null && item.CompanionSubjects.Count > 0);
