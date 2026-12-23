@@ -58,8 +58,12 @@ public partial class App : Application
         services.AddScoped<ITaskService, TaskServiceFromDb>();
         services.AddSingleton<FileLogger>();
         services.AddSingleton<BackgroundSyncWorker>();
-        services.AddDbContext<AppDbContext>(options => 
-            options.UseSqlServer(connectionString));
+        services.AddDbContextFactory<AppDbContext>(options =>
+    options.UseSqlServer(connectionString));
+        services.AddScoped<AppDbContext>(sp =>
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
+
+
 
         services.AddTransient<LoginViewModel>();
         services.AddTransient<RegisterViewModel>();
