@@ -296,8 +296,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
             IsDatabaseConnected = true;
             DatabaseStatusText = "SQL Server: Подключено";
+
+            if (CurrentPage is ChatViewModel chatVm)
+            {
+                _ = chatVm.SyncActiveConversationAsync();
+            }
         });
     }
+
 
     private async Task HydrateUserProfileAsync(User user)
     {

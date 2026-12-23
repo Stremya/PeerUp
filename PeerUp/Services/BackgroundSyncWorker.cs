@@ -99,7 +99,8 @@ namespace PeerUp.Services
                     OnDataUpdated?.Invoke(new SyncUpdatePayload
                     {
                         Timestamp = DateTime.Now,
-                        PendingRequestsMap = pendingCounts.ToDictionary(x => x.UserId, x => x.Count)
+                        PendingRequestsMap = pendingCounts.ToDictionary(x => x.UserId, x => x.Count),
+                        UnreadMessagesMap = unreadMap
                     });
 
                 }

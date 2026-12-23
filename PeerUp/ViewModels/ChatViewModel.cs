@@ -333,6 +333,60 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             ErrorMessage = "Не удалось загрузить историю сообщений.";
         }
     }
+
+    public async Task SyncActiveConversationAsync()
+    {
+        var conversation = SelectedConversation;
+        if (conversation == null || CurrentUserId == 0 || IsSending)
+            return;
+
+        try
+        {
+            var latest = await _chatService.GetMessagesAsync(conversation.Id);
+            if (SelectedConversation?.Id != conversation.Id)
+                return;
+
+            var indexById = new System.Collections.Generic.Dictionary<int, int>(Messages.Count);
+            for (int i = 0; i < Messages.Count; i++)
+                indexById[Messages[i].Id] = i;
+
+            bool hasUnreadIncoming = false;
+
+            foreach (var msg in latest)
+            {
+                if (indexById.TryGetValue(msg.Id, out int idx))
+                {
+                    if (Messages[idx].IsRead != msg.IsRead)
+                        Messages[idx] = msg;
+                }
+                else
+                {
+                    if (msg.SenderId != CurrentUserId && !msg.IsRead)
+                        hasUnreadIncoming = true;
+
+                    Messages.Add(msg);
+                }
+            }
+
+            if (hasUnreadIncoming)
+            {
+                await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
+                for (int i = 0; i < Messages.Count; i++)
+                {
+                    if (Messages[i].SenderId != CurrentUserId && !Messages[i].IsRead)
+                    {
+                        var updated = Messages[i];
+                        updated.IsRead = true;
+                        Messages[i] = updated;
+                    }
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
+
     [RelayCommand]
     public async Task LoadTasksAsync()
     {
