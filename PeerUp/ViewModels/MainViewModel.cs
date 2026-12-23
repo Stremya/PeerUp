@@ -280,14 +280,22 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private void HandleSyncUpdate(SyncUpdatePayload payload)
     {
-        Dispatcher.UIThread.Post(async () =>
+        Dispatcher.UIThread.Post(() =>
         {
             if (_currentUser == null) return;
 
-            if (payload.PendingRequestsMap.TryGetValue(_currentUser.Id, out var pendingCount))
-                PendingRequestsCount = pendingCount;
+            int userId = _currentUser.Id;
 
-            await RefreshCountersAndStatusAsync();
+            PendingRequestsCount = payload.PendingRequestsMap.TryGetValue(userId, out var pendingCount)
+                ? pendingCount
+                : 0;
+
+            UnreadMessagesCount = payload.UnreadMessagesMap.TryGetValue(userId, out var unreadCount)
+                ? unreadCount
+                : 0;
+
+            IsDatabaseConnected = true;
+            DatabaseStatusText = "SQL Server: Подключено";
         });
     }
 
