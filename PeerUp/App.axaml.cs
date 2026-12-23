@@ -1,21 +1,19 @@
-﻿using Avalonia;
+﻿using System;
+using System.IO;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using PeerUp.Core;
 using PeerUp.Data;
 using PeerUp.Interfaces;
-using PeerUp.Services.Stubs;
+using PeerUp.Services;
+using PeerUp.Services.Network;
 using PeerUp.ViewModels;
 using PeerUp.Views;
-using PeerUp.Services.Network;
-using System;
-using System.IO;
-using PeerUp.Services;
-using PeerUp.Core;
 
 namespace PeerUp;
-
 
 public partial class App : Application
 {
@@ -31,19 +29,17 @@ public partial class App : Application
         var services = new ServiceCollection();
         var connectionString = File.Exists("connection.local.txt")
             ? File.ReadAllText("connection.local.txt").Trim()
-            : "Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
-        services.AddScoped<IAuthService, AuthServiceImpl>();
-        services.AddScoped<IProfileService, ProfileServiceFromDb>();
+            : "Server=.\\SQLEXPRESS;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
+
+        services.AddDbContextFactory<AppDbContext>(options =>
+            options.UseSqlServer(connectionString));
+        services.AddScoped<AppDbContext>(sp =>
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
+
+        services.AddSingleton<FileLogger>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
-        services.AddScoped<ISearchService, SearchServiceFromDb>();
-        services.AddScoped<IModerationService, ModerationServiceFromDb>();
-        services.AddScoped<IAdminService, AdminServiceFromDb>();
-        services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
-        {
-            // таймаут если все зависнет
-            client.Timeout = TimeSpan.FromSeconds(15);
-        });
-        services.AddScoped<IChatService, ChatService>();
+        services.AddSingleton<BackgroundSyncWorker>();
+
         services.AddSingleton<ICallService>(sp =>
         {
             int port = 5050;
@@ -51,23 +47,40 @@ public partial class App : Application
             if (args.Length > 1 && int.TryParse(args[1], out var p)) port = p;
             return new CallService(sp.GetRequiredService<FileLogger>(), listenPort: port);
         });
+
+        services.AddScoped<IAuthService, AuthServiceImpl>();
+        services.AddScoped<IProfileService, ProfileServiceFromDb>();
+        services.AddScoped<ISearchService, SearchServiceFromDb>();
+        services.AddScoped<IChatService, ChatService>();
         services.AddScoped<IRequestService, RequestServiceFromDb>();
-        services.AddSingleton<IEmailService, EmailService>();
+        services.AddScoped<IModerationService, ModerationServiceFromDb>();
+        services.AddScoped<IAdminService, AdminServiceFromDb>();
         services.AddScoped<ITaskService, TaskServiceFromDb>();
-        services.AddSingleton<FileLogger>();
-        services.AddSingleton<BackgroundSyncWorker>();
-        services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
-        services.AddScoped<AppDbContext>(sp =>
-            sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
+        services.AddHttpClient<IExternalApiClient, ExternalApiClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
 
+        IEmailService? TryCreateEmailService(IServiceProvider sp)
+        {
+            var logger = sp.GetRequiredService<FileLogger>();
+            try
+            {
+                return new EmailService(logger);
+            }
+            catch (Exception ex)
+            {
+                logger.Log($"[Startup] EmailService отключён: {ex.Message}");
+                return null;
+            }
+        }
 
-        services.AddDbContextFactory<AppDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        services.AddTransient<LoginViewModel>(sp =>
+            new LoginViewModel(sp.GetRequiredService<IAuthService>(), TryCreateEmailService(sp)));
+        services.AddTransient<RegisterViewModel>(sp =>
+            new RegisterViewModel(sp.GetRequiredService<IAuthService>(), TryCreateEmailService(sp)));
 
-        services.AddTransient<LoginViewModel>();
-        services.AddTransient<RegisterViewModel>();
         services.AddTransient<ProfileViewModel>();
         services.AddTransient<SearchViewModel>();
         services.AddTransient<RequestsViewModel>();
@@ -82,7 +95,7 @@ public partial class App : Application
         {
             using var scope = Provider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.Database.Migrate();   // сам применит все миграции, включая новые SQL-объекты
+            db.Database.Migrate();
             DbSeeder.Seed(db);
         }
         catch (Exception ex)
