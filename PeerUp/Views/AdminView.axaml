@@ -56,7 +56,6 @@
                         Margin="36,24,36,40"
                         Spacing="20">
 
-				<!-- ВЕРХНЯЯ ШАПКА: АДМИНКА + ВКЛАДКИ + ПРАВЫЕ ДЕЙСТВИЯ -->
 				<Grid ColumnDefinitions="Auto,*,Auto">
 
 					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
@@ -89,7 +88,6 @@
 						</Border>
 					</StackPanel>
 
-					<!-- Правые контролы для вкладки Пользователи -->
 					<StackPanel x:Name="UsersHeaderControls"
                                 Grid.Column="2"
                                 Orientation="Horizontal"
@@ -106,26 +104,8 @@
                                   Width="195"
                                   Height="38"
                                   SelectionChanged="OnRoleFilterSelectionChanged" />
-
-						<Button Command="{Binding RefreshCommand}"
-                                IsEnabled="{Binding !IsBusy}"
-                                ToolTip.Tip="Обновить список"
-                                Height="38"
-                                Padding="12,0"
-                                CornerRadius="8"
-                                Background="{DynamicResource BgSurfaceBrush}"
-                                BorderBrush="{DynamicResource BorderDefaultBrush}"
-                                BorderThickness="1"
-                                Foreground="{DynamicResource TextSecondaryBrush}">
-							<Path Data="M17.65,6.35 C16.2,4.9 14.21,4 12,4 C7.58,4 4.01,7.58 4.01,12 C4.01,16.42 7.58,20 12,20 C15.73,20 18.84,17.45 19.73,14 H17.65 C16.83,16.33 14.61,18 12,18 C8.69,18 6,15.31 6,12 C6,8.69 8.69,6 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 H20 V4 L17.65,6.35 Z"
-                                  Fill="{DynamicResource TextSecondaryBrush}"
-                                  Width="16"
-                                  Height="16"
-                                  Stretch="Uniform" />
-						</Button>
 					</StackPanel>
 
-					<!-- Правые контролы для вкладки Справочники -->
 					<StackPanel x:Name="DictionariesHeaderControls"
                                 Grid.Column="2"
                                 IsVisible="False"
@@ -144,25 +124,12 @@
                                 Content="+ Добавить предмет" />
 					</StackPanel>
 
-					<!-- Правые контролы для вкладки Логи -->
 					<StackPanel x:Name="LogsHeaderControls"
                                 Grid.Column="2"
                                 IsVisible="False"
                                 Orientation="Horizontal"
                                 Spacing="10"
                                 VerticalAlignment="Center">
-						<Button Click="OnRefreshLogsClick"
-                                Height="38"
-                                Padding="14,0"
-                                CornerRadius="8"
-                                Background="{DynamicResource BgSurfaceBrush}"
-                                BorderBrush="{DynamicResource BorderDefaultBrush}"
-                                BorderThickness="1"
-                                Foreground="{DynamicResource TextSecondaryBrush}"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Content="Обновить" />
-
 						<Button Click="OnExportLogsClick"
                                 Height="38"
                                 Padding="14,0"
@@ -177,7 +144,6 @@
 					</StackPanel>
 				</Grid>
 
-				<!-- Прогресс / Ошибка / Статус -->
 				<ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
 
 				<Border Background="#1FEF4444"
@@ -206,12 +172,8 @@
                                TextWrapping="Wrap" />
 				</Border>
 
-				
-				<!-- ВКЛАДКА 1: ПОЛЬЗОВАТЕЛИ И РОЛИ (ПО FIGMA) -->
-				
 				<StackPanel x:Name="UsersTabPanel" Spacing="12">
 
-					<!-- Краткая строка статистики -->
 					<StackPanel Orientation="Horizontal" Spacing="16">
 						<TextBlock Text="{Binding TotalUsersCount, StringFormat='Всего аккаунтов: {0}'}"
                                    FontSize="12"
@@ -237,7 +199,6 @@
                                         ClipToBounds="True">
 									<Grid ColumnDefinitions="4,*">
 
-										<!-- Левая акцентная полоса по роли (красная для Админа, янтарная для Модера) -->
 										<Border Grid.Column="0"
                                                 Background="{Binding Role, Converter={x:Static views:AdminView.RoleAccentBrushConverter}}" />
 
@@ -245,7 +206,6 @@
                                               ColumnDefinitions="Auto,240,*,Auto,Auto,Auto"
                                               Margin="18,14,18,14">
 
-											<!-- Аватар с инициалами и индикатором статуса -->
 											<Grid Grid.Column="0" Width="44" Height="44" Margin="0,0,14,0">
 												<Border Background="{Binding Converter={x:Static views:AdminView.UserAvatarBrushConverter}}"
                                                         CornerRadius="999">
@@ -267,7 +227,6 @@
                                                         IsVisible="{Binding !IsBlocked}" />
 											</Grid>
 
-											<!-- Имя и почта -->
 											<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,14,0">
 												<TextBlock Text="{Binding Converter={x:Static views:AdminView.UserDisplayNameConverter}}"
                                                            FontSize="14"
@@ -280,7 +239,6 @@
                                                            TextTrimming="CharacterEllipsis" />
 											</StackPanel>
 
-											<!-- Вуз и дата регистрации -->
 											<TextBlock Grid.Column="2"
                                                        Text="{Binding Converter={x:Static views:AdminView.UserMetaConverter}}"
                                                        FontSize="12"
@@ -289,7 +247,6 @@
                                                        TextTrimming="CharacterEllipsis"
                                                        Margin="0,0,14,0" />
 
-											<!-- Бейдж статуса (Активен / В бане) -->
 											<Grid Grid.Column="3" VerticalAlignment="Center" Margin="0,0,10,0">
 												<Border Background="#1F10B981"
                                                         BorderBrush="#5510B981"
@@ -316,7 +273,6 @@
 												</Border>
 											</Grid>
 
-											<!-- Смена роли -->
 											<ComboBox Grid.Column="4"
                                                       Classes="input"
                                                       Width="165"
@@ -335,7 +291,6 @@
 												</ComboBox.ItemTemplate>
 											</ComboBox>
 
-											<!-- Кнопка блокировки / разблокировки -->
 											<Grid Grid.Column="5" VerticalAlignment="Center">
 												<Button Content="Бан"
                                                         ToolTip.Tip="Заблокировать пользователя"
@@ -378,14 +333,10 @@
 					</ItemsControl>
 				</StackPanel>
 
-				
-				<!-- ВКЛАДКА 2: СПРАВОЧНИКИ (ПО FIGMA) -->
-				
 				<Grid x:Name="DictionariesTabPanel"
                       IsVisible="False"
                       ColumnDefinitions="*,20,400">
 
-					<!-- Левая колонка: Дисциплины (таблица Subjects) -->
 					<Border Grid.Column="0"
                             Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -420,7 +371,7 @@
 
 							<TextBox x:Name="SubjectSearchBox"
                                      Classes="input"
-                                     PlaceholderText="Найти дисциплину..."
+                                     PlaceholderText="Найти дисциплину или категорию..."
                                      TextChanged="OnSubjectSearchTextChanged"
                                      Height="40" />
 
@@ -435,14 +386,25 @@
                                                 Padding="16,12"
                                                 Margin="0,0,0,8">
 											<Grid ColumnDefinitions="*,Auto">
-												<StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+												<StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
 													<TextBlock Text="{Binding Name}"
                                                                FontSize="14"
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource TextPrimaryBrush}" />
-													<TextBlock Text="{Binding Id, StringFormat='ID #{0} • Таблица Subjects'}"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextMutedBrush}" />
+													<StackPanel Orientation="Horizontal" Spacing="6">
+														<TextBlock Text="{Binding Id, StringFormat='ID #{0}'}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+														<TextBlock Text="•"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource BorderDefaultBrush}"
+                                                                   IsVisible="{Binding Category, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+														<TextBlock Text="{Binding Category}"
+                                                                   FontSize="11"
+                                                                   FontWeight="Medium"
+                                                                   Foreground="{DynamicResource AccentIndigoBrush}"
+                                                                   IsVisible="{Binding Category, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+													</StackPanel>
 												</StackPanel>
 
 												<Button Grid.Column="1"
@@ -467,10 +429,8 @@
 						</StackPanel>
 					</Border>
 
-					<!-- Правая колонка: Цели обучения + Справочник вузов -->
 					<StackPanel Grid.Column="2" Spacing="20">
 
-						<!-- Карточка целей обучения -->
 						<Border Background="{DynamicResource BgSurfaceBrush}"
                                 BorderBrush="{DynamicResource BorderDefaultBrush}"
                                 BorderThickness="1"
@@ -499,18 +459,23 @@
                                             FontWeight="SemiBold" />
 								</Grid>
 
-								<!-- Раскрываемая строка добавления цели -->
 								<Grid x:Name="AddGoalPanel"
                                       IsVisible="False"
                                       ColumnDefinitions="*,8,Auto">
 									<TextBox Grid.Column="0"
                                              Classes="input"
-                                             Text="{Binding NewStudyGoalName}"
+                                             Text="{Binding NewStudyGoalName, Mode=TwoWay}"
                                              PlaceholderText="Название новой цели..."
-                                             Height="36" />
+                                             Height="36">
+										<TextBox.KeyBindings>
+											<KeyBinding Gesture="Enter"
+                                                        Command="{Binding AddStudyGoalCommand}" />
+										</TextBox.KeyBindings>
+									</TextBox>
 									<Button Grid.Column="2"
                                             Content="Ок"
                                             Command="{Binding AddStudyGoalCommand}"
+                                            IsEnabled="{Binding !IsBusy}"
                                             Height="36"
                                             Padding="14,0"
                                             CornerRadius="8"
@@ -540,6 +505,7 @@
 													<Button Grid.Column="1"
                                                             Command="{Binding #AdminRoot.((vm:AdminViewModel)DataContext).DeleteStudyGoalCommand}"
                                                             CommandParameter="{Binding}"
+                                                            IsEnabled="{Binding !#AdminRoot.((vm:AdminViewModel)DataContext).IsBusy}"
                                                             ToolTip.Tip="Удалить цель"
                                                             Width="26"
                                                             Height="26"
@@ -564,7 +530,6 @@
 							</StackPanel>
 						</Border>
 
-						<!-- Карточка справочника вузов (API) -->
 						<Border Background="{DynamicResource BgSurfaceBrush}"
                                 BorderBrush="{DynamicResource BorderDefaultBrush}"
                                 BorderThickness="1"
@@ -617,7 +582,6 @@
 									</Grid>
 								</Border>
 
-								<!-- TODO: привязать к команде обновления кэша вузов на бэкенде -->
 								<Button Click="OnRefreshUniversityCacheClick"
                                         Content="Обновить локальный кэш вузов"
                                         Height="40"
@@ -634,9 +598,6 @@
 					</StackPanel>
 				</Grid>
 
-				
-				<!-- ВКЛАДКА 3: ЛОГИ (/logs) (ПО FIGMA) -->
-				
 				<StackPanel x:Name="LogsTabPanel" IsVisible="False" Spacing="16">
 
 					<Grid ColumnDefinitions="Auto,*,Auto,12,240">
@@ -729,9 +690,6 @@
 			</StackPanel>
 		</ScrollViewer>
 
-		
-		<!-- МОДАЛКА: ДОБАВИТЬ ДИСЦИПЛИНУ (ПО FIGMA) -->
-		
 		<Border x:Name="AddSubjectModal"
                 IsVisible="False"
                 Background="#B3050814">
@@ -761,7 +719,7 @@
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
 						<TextBox Classes="input"
-                                 Text="{Binding NewSubjectName}"
+                                 Text="{Binding NewSubjectName, Mode=TwoWay}"
                                  PlaceholderText="Системное программирование"
                                  Height="42" />
 					</StackPanel>
@@ -772,15 +730,10 @@
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
 						<ComboBox Classes="input"
-                                  SelectedIndex="0"
+                                  ItemsSource="{Binding SubjectCategories}"
+                                  SelectedItem="{Binding SelectedSubjectCategory, Mode=TwoWay}"
                                   HorizontalAlignment="Stretch"
-                                  Height="42">
-							<ComboBoxItem Content="Программирование / IT" />
-							<ComboBoxItem Content="Базы данных" />
-							<ComboBoxItem Content="Точные науки" />
-							<ComboBoxItem Content="Языки и гуманитарные" />
-							<ComboBoxItem Content="Другое" />
-						</ComboBox>
+                                  Height="42" />
 					</StackPanel>
 
 					<Grid ColumnDefinitions="*,12,*" Margin="0,6,0,0">
@@ -801,6 +754,7 @@
                                 Content="+ Добавить в БД"
                                 Command="{Binding AddSubjectCommand}"
                                 Click="OnCloseAddSubjectModalClick"
+                                IsEnabled="{Binding !IsBusy}"
                                 Height="42"
                                 HorizontalAlignment="Stretch"
                                 CornerRadius="10"

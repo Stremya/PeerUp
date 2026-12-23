@@ -329,13 +329,14 @@ public partial class SearchView : UserControl
             ? _mainVm.CurrentUserTimeZone
             : "PeerUP • Подбор напарников";
 
-        int filteredCount = ApplyClientCandidatesFilter();
-        string foundWord = GetPlural(filteredCount, "студент", "студента", "студентов");
+        int totalCount = _searchVm?.CandidatesCount ?? 0;
+        string foundWord = GetPlural(totalCount, "студент", "студента", "студентов");
         CatalogSubtitleText.Text = _searchVm?.IsLoading == true
             ? "Подбираем подходящих напарников..."
-            : $"Найдено {filteredCount} {foundWord} • сортировка по % совпадения";
+            : $"Найдено {totalCount} {foundWord} • сортировка по % совпадения";
 
-        int totalCount = _searchVm?.CandidatesCount ?? 0;
+        CatalogEmptyBorder.IsVisible = _searchVm != null && _searchVm.IsEmpty;
+
         if (_searchVm == null || _searchVm.IsLoading)
         {
             HeroSubtitleText.Text =
@@ -396,51 +397,6 @@ public partial class SearchView : UserControl
             : "Обсуждайте задачи и запускайте видеозвонки прямо внутри подтверждённых диалогов";
     }
 
-    private int ApplyClientCandidatesFilter()
-    {
-        if (_searchVm == null)
-        {
-            CandidatesList.ItemsSource = Array.Empty<MatchResult>();
-            CatalogEmptyBorder.IsVisible = false;
-            return 0;
-        }
-
-        IEnumerable<MatchResult> query = _searchVm.Candidates;
-
-        if (_searchVm.SelectedSubject is { } subj)
-        {
-            query = query.Where(m =>
-                m.Candidate?.Profile?.ProfileSubjects?.Any(ps =>
-                    ps.Subject?.Id == subj.Id
-                    || string.Equals(ps.Subject?.Name, subj.Name, StringComparison.OrdinalIgnoreCase)) == true);
-        }
-
-        if (_searchVm.SelectedGoal is { } goal)
-        {
-            query = query.Where(m =>
-                m.Candidate?.Profile?.ProfileSubjects?.Any(ps =>
-                    ps.GoalId == goal.Id
-                    || ps.StudyGoal?.Id == goal.Id
-                    || string.Equals(ps.StudyGoal?.Title, goal.Title, StringComparison.OrdinalIgnoreCase)) == true);
-        }
-
-        string search = _searchVm.SearchQuery?.Trim() ?? string.Empty;
-        if (!string.IsNullOrEmpty(search))
-        {
-            query = query.Where(m =>
-                (m.Candidate?.Profile?.FullName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                || (m.Candidate?.Profile?.University?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                || (m.Candidate?.Profile?.Bio?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                || (m.Candidate?.Profile?.ProfileSubjects?.Any(ps =>
-                    (ps.Subject?.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                    || (ps.StudyGoal?.Title?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)) ?? false));
-        }
-
-        var list = query.ToList();
-        CandidatesList.ItemsSource = list;
-        CatalogEmptyBorder.IsVisible = !_searchVm.IsLoading && !_searchVm.IsProfileIncomplete && list.Count == 0;
-        return list.Count;
-    }
 
     private void OnOpenReportModalClick(object? sender, RoutedEventArgs e)
     {
