@@ -25,7 +25,6 @@ namespace PeerUp.Models
         public RequestStatus Status { get; set; } // статус заявки
         public DateTime CreatedAt { get; set; } // когда создана заявка
 
-        public List<ChatMessage> Messages { get; set; } = new();
         public ICollection<ChatMessage>? ChatMessages { get; set; }
     }
 }
