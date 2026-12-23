@@ -63,12 +63,17 @@ namespace PeerUp.Services
 
                     using var db = await _dbContextFactory.CreateDbContextAsync(ct);
 
+                    // --- ЛОГИРОВАНИЕ ДИАГНОСТИКИ ---
+                    _logger.Log("[Worker] Tick received. Querying DB...");
+
                     // --- Логика сбора данных ---
                     var pendingCounts = await db.BuddyRequests
                         .Where(r => r.Status == RequestStatus.Pending)
                         .GroupBy(r => r.ReceiverId)
                         .Select(g => new { UserId = g.Key, Count = g.Count() })
                         .ToListAsync(ct);
+
+                    _logger.Log($"[Worker] Found {pendingCounts.Count} users with pending requests.");
 
                     // Загрузка непрочитанные сообщения вместе с информацией о заявке (чтобы знать участников)
                     var unreadMessages = await db.ChatMessages
@@ -95,13 +100,15 @@ namespace PeerUp.Services
                             group => group.Count()    // Количество непрочитанных
                         );
 
+                    _logger.Log($"[Worker] Calculated Unread Map for {unreadMap.Count} users.");
+
                     // отправка результата слушателям
                     OnDataUpdated?.Invoke(new SyncUpdatePayload
                     {
                         Timestamp = DateTime.Now,
                         PendingRequestsMap = pendingCounts.ToDictionary(x => x.UserId, x => x.Count)
                     });
-
+                    _logger.Log("[Worker] Payload sent to listeners.");
                 }
                 catch (OperationCanceledException)
                 {
