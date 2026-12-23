@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using PeerUp.Models;
 
 namespace PeerUp.ViewModels;
@@ -16,7 +18,15 @@ public sealed class BuddyRequestItemViewModel
 
     public string CompanionName { get; }
     public string CompanionUniversity { get; }
+    public string CompanionBio { get; }
     public string CompanionInitials { get; }
+
+    public IReadOnlyList<ProfileSubject> CompanionSubjects { get; }
+    public IReadOnlyList<AvailabilitySlot> CompanionSlots { get; }
+
+    public string SubjectsSummary { get; }
+    public string GoalsSummary { get; }
+    public string SlotsSummary { get; }
 
     public BuddyRequestItemViewModel(BuddyRequest request, int currentUserId)
     {
@@ -34,7 +44,49 @@ public sealed class BuddyRequestItemViewModel
             ? companionProfile.University
             : "Вуз не указан";
 
+        CompanionBio = companionProfile?.Bio ?? string.Empty;
         CompanionInitials = BuildInitials(CompanionName);
+
+        CompanionSubjects = companionProfile?.ProfileSubjects?.ToList() ?? [];
+        CompanionSlots = companionProfile?.AvailabilitySlots?.ToList() ?? [];
+
+        SubjectsSummary = CompanionSubjects.Count > 0
+            ? string.Join(", ", CompanionSubjects
+                .Select(ps => ps.Subject?.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct())
+            : "Предметы не указаны";
+
+        GoalsSummary = CompanionSubjects.Count > 0
+            ? string.Join(", ", CompanionSubjects
+                .Select(ps => ps.StudyGoal?.Title)
+                .Where(title => !string.IsNullOrWhiteSpace(title))
+                .Distinct())
+            : "Цели не указаны";
+
+        SlotsSummary = CompanionSlots.Count > 0
+            ? string.Join(", ", CompanionSlots
+                .OrderBy(s => s.DayOfWeek)
+                .ThenBy(s => s.StartHour)
+                .Select(FormatSlot))
+            : "Слоты не указаны";
+    }
+
+    private static string FormatSlot(AvailabilitySlot slot)
+    {
+        string day = slot.DayOfWeek switch
+        {
+            1 => "Пн",
+            2 => "Вт",
+            3 => "Ср",
+            4 => "Чт",
+            5 => "Пт",
+            6 => "Сб",
+            0 or 7 => "Вс",
+            _ => $"Д{slot.DayOfWeek}"
+        };
+
+        return $"{day} {slot.StartHour:00}:00–{slot.EndHour:00}:00";
     }
 
     private static string BuildInitials(string name)
