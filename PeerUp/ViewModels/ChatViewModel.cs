@@ -10,18 +10,21 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
+using TaskStatus = PeerUp.Models.TaskStatus;
 
 namespace PeerUp.ViewModels;
 
 public partial class ChatViewModel : ViewModelBase, IDisposable
 {
     public const int MaxMessageLength = 1000;
+    public const int MaxTaskTitleLength = 200;
     public const int DefaultCallPort = 5050;
     private static readonly TimeSpan VideoFrameInterval = TimeSpan.FromMilliseconds(33);
 
     private readonly IChatService _chatService;
     private readonly IRequestService _requestService;
     private readonly ICallService? _callService;
+    private readonly ITaskService? _taskService;
     private readonly DispatcherTimer _videoTimer;
 
     private int _currentUserId;
@@ -31,6 +34,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateTaskCommand))]
     private BuddyRequestItemViewModel? _selectedConversation;
 
     [ObservableProperty]
@@ -40,6 +44,14 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
     private bool _isSending;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateTaskCommand))]
+    private string _newTaskTitle = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateTaskCommand))]
+    private bool _isTaskBusy;
 
     [ObservableProperty]
     private string? _errorMessage;
@@ -72,18 +84,20 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private Bitmap? _remoteVideoFrame;
 
     public ChatViewModel(IChatService chatService, IRequestService requestService)
-        : this(chatService, requestService, null)
+        : this(chatService, requestService, null, null)
     {
     }
 
     public ChatViewModel(
         IChatService chatService,
         IRequestService requestService,
-        ICallService? callService)
+        ICallService? callService,
+        ITaskService? taskService = null)
     {
         _chatService = chatService;
         _requestService = requestService;
         _callService = callService;
+        _taskService = taskService;
 
         _videoTimer = new DispatcherTimer(VideoFrameInterval, DispatcherPriority.Background, OnVideoTimerTick);
 
@@ -114,6 +128,18 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<BuddyRequestItemViewModel> Conversations { get; } = [];
     public ObservableCollection<ChatMessage> Messages { get; } = [];
+    public ObservableCollection<TaskItem> Tasks { get; } = [];
+
+    public bool HasTasks => Tasks.Count > 0;
+
+    public int ActiveTasksCount => Tasks.Count(t => t.Status == TaskStatus.Active);
+
+    public bool CanCreateTask =>
+        _taskService != null
+        && SelectedConversation?.Request is { Status: RequestStatus.Accepted }
+        && !IsTaskBusy
+        && !string.IsNullOrWhiteSpace(NewTaskTitle)
+        && NewTaskTitle.Trim().Length <= MaxTaskTitleLength;
 
     public string SelectedCompanionName => SelectedConversation?.CompanionName ?? string.Empty;
 
@@ -140,12 +166,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     partial void OnSelectedConversationChanged(BuddyRequestItemViewModel? value)
     {
         OnPropertyChanged(nameof(CanSendMessage));
+        OnPropertyChanged(nameof(CanCreateTask));
         OnPropertyChanged(nameof(SelectedCompanionName));
         OnPropertyChanged(nameof(SelectedCompanionUniversity));
         OnPropertyChanged(nameof(SelectedCompanionInitials));
         SendMessageCommand.NotifyCanExecuteChanged();
+        CreateTaskCommand.NotifyCanExecuteChanged();
         CallStatusMessage = null;
+        NewTaskTitle = string.Empty;
         _ = LoadMessagesAsync();
+        _ = LoadTasksAsync();
     }
 
     partial void OnDraftMessageChanged(string value)
@@ -159,6 +189,18 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(CanSendMessage));
         SendMessageCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnNewTaskTitleChanged(string value)
+    {
+        OnPropertyChanged(nameof(CanCreateTask));
+        CreateTaskCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsTaskBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanCreateTask));
+        CreateTaskCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsMicrophoneEnabledChanged(bool value) =>
@@ -223,6 +265,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             if (ReferenceEquals(SelectedConversation, target))
             {
                 await LoadMessagesAsync();
+                await LoadTasksAsync();
             }
             else
             {
@@ -257,16 +300,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             var history = await _chatService.GetMessagesAsync(conversation.Id);
             if (cts.IsCancellationRequested)
                 return;
-
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
             {
                 if (msg.SenderId != CurrentUserId && !msg.IsRead)
                     hasUnreadIncoming = true;
-
                 Messages.Add(msg);
             }
-
             if (hasUnreadIncoming && CurrentUserId != 0)
             {
                 try
@@ -274,7 +314,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
                     if (cts.IsCancellationRequested)
                         return;
-
                     foreach (var msg in Messages)
                     {
                         if (msg.SenderId != CurrentUserId)
@@ -294,17 +333,125 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             ErrorMessage = "Не удалось загрузить историю сообщений.";
         }
     }
-
+    [RelayCommand]
+    public async Task LoadTasksAsync()
+    {
+        Tasks.Clear();
+        NotifyTasksChanged();
+        var conversation = SelectedConversation;
+        if (conversation == null || _taskService == null)
+            return;
+        try
+        {
+            var items = await _taskService.GetTasksForDialogAsync(conversation.Id);
+            if (SelectedConversation?.Id != conversation.Id)
+                return;
+            Tasks.Clear();
+            foreach (var item in items)
+                Tasks.Add(item);
+            NotifyTasksChanged();
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось загрузить закреплённые задачи.";
+        }
+    }
+    [RelayCommand(CanExecute = nameof(CanCreateTask))]
+    public async Task CreateTaskAsync()
+    {
+        if (!CanCreateTask || _taskService == null || SelectedConversation == null || CurrentUserId == 0)
+            return;
+        string title = NewTaskTitle.Trim();
+        IsTaskBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var created = await _taskService.CreateTaskAsync(SelectedConversation.Id, CurrentUserId, title);
+            if (created != null)
+            {
+                NewTaskTitle = string.Empty;
+                await LoadTasksAsync();
+            }
+            else
+            {
+                ErrorMessage = "Не удалось закрепить задачу.";
+            }
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Ошибка при создании задачи.";
+        }
+        finally
+        {
+            IsTaskBusy = false;
+        }
+    }
+    [RelayCommand]
+    public async Task CompleteTaskAsync(TaskItem? task)
+    {
+        if (task == null || _taskService == null || CurrentUserId == 0 || IsTaskBusy)
+            return;
+        IsTaskBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            bool ok = await _taskService.CompleteTaskAsync(task.Id, CurrentUserId);
+            if (ok)
+                await LoadTasksAsync();
+            else
+                ErrorMessage = "Не удалось отметить задачу выполненной.";
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Ошибка при обновлении статуса задачи.";
+        }
+        finally
+        {
+            IsTaskBusy = false;
+        }
+    }
+    [RelayCommand]
+    public async Task DeleteTaskAsync(TaskItem? task)
+    {
+        if (task == null || _taskService == null || CurrentUserId == 0 || IsTaskBusy)
+            return;
+        IsTaskBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            bool ok = await _taskService.DeleteTaskAsync(task.Id, CurrentUserId);
+            if (ok)
+            {
+                Tasks.Remove(task);
+                NotifyTasksChanged();
+            }
+            else
+            {
+                ErrorMessage = "Не удалось удалить задачу.";
+            }
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Ошибка при удалении задачи.";
+        }
+        finally
+        {
+            IsTaskBusy = false;
+        }
+    }
+    private void NotifyTasksChanged()
+    {
+        OnPropertyChanged(nameof(HasTasks));
+        OnPropertyChanged(nameof(ActiveTasksCount));
+    }
     [RelayCommand(CanExecute = nameof(CanSendMessage))]
     public async Task SendMessageAsync()
     {
         if (!CanSendMessage || SelectedConversation == null || CurrentUserId == 0)
             return;
-
         string content = DraftMessage.Trim();
         IsSending = true;
         ErrorMessage = null;
-
         try
         {
             await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);
