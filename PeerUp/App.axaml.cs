@@ -53,8 +53,6 @@ public partial class App : Application
         });
         services.AddScoped<IRequestService, RequestServiceFromDb>();
         services.AddSingleton<IEmailService, EmailService>();
-        services.AddScoped<IModerationService, ModerationServiceFromDb>();
-        services.AddScoped<IAdminService, AdminServiceFromDb>();
         services.AddScoped<ITaskService, TaskServiceFromDb>();
         services.AddSingleton<FileLogger>();
         services.AddSingleton<BackgroundSyncWorker>();
@@ -64,6 +62,9 @@ public partial class App : Application
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
 
+
+        services.AddDbContextFactory<AppDbContext>(options =>
+            options.UseSqlServer(connectionString));
 
         services.AddTransient<LoginViewModel>();
         services.AddTransient<RegisterViewModel>();
