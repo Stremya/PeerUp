@@ -3,11 +3,15 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using PeerUp.Models;
 using PeerUp.ViewModels;
 
@@ -230,6 +234,11 @@ public partial class SearchView : UserControl
     private MainViewModel? _mainVm;
     private int _selectedReportReasonIndex;
 
+    private CancellationTokenSource? _entranceCts;
+    private DispatcherTimer? _greetingShimmerTimer;
+    private LinearGradientBrush? _greetingBrush;
+    private double _shimmerElapsedSeconds;
+
     public SearchView()
     {
         InitializeComponent();
@@ -237,6 +246,7 @@ public partial class SearchView : UserControl
         DataContextChanged += OnDataContextChanged;
         AttachedToVisualTree += OnAttachedToVisualTree;
         DetachedFromVisualTree += OnDetachedFromVisualTree;
+        ActualThemeVariantChanged += (_, _) => RebuildGreetingBrush();
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -271,10 +281,21 @@ public partial class SearchView : UserControl
             _mainVm.PropertyChanged += OnMainVmPropertyChanged;
 
         SyncDashboard();
+
+        if (HomeDashboardPanel.IsVisible)
+        {
+            PlayHomeEntrance();
+            StartGreetingShimmer();
+        }
     }
 
     private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        StopGreetingShimmer();
+        _entranceCts?.Cancel();
+        _entranceCts?.Dispose();
+        _entranceCts = null;
+
         UnsubscribeSearchVm();
 
         if (_mainVm != null)
@@ -487,6 +508,8 @@ public partial class SearchView : UserControl
     {
         HomeDashboardPanel.IsVisible = true;
         SearchCatalogPanel.IsVisible = false;
+        PlayHomeEntrance();
+        StartGreetingShimmer();
     }
 
     private void OnQuickSubjectClick(object? sender, RoutedEventArgs e)
@@ -501,6 +524,8 @@ public partial class SearchView : UserControl
     {
         HomeDashboardPanel.IsVisible = false;
         SearchCatalogPanel.IsVisible = true;
+        StopGreetingShimmer();
+        _entranceCts?.Cancel();
     }
 
     private void OnOpenChatClick(object? sender, RoutedEventArgs e) =>
@@ -517,6 +542,119 @@ public partial class SearchView : UserControl
 
     private void OnOpenModerationFromHomeClick(object? sender, RoutedEventArgs e) =>
         _mainVm?.NavigateModerationCommand.Execute(null);
+
+    private async void PlayHomeEntrance()
+    {
+        _entranceCts?.Cancel();
+        _entranceCts?.Dispose();
+        _entranceCts = new CancellationTokenSource();
+        var ct = _entranceCts.Token;
+
+        Control[] items =
+        [
+            HeroPillsPanel,
+            GreetingTitleText,
+            HeroSubtitleText,
+            HeroCtaContainer,
+            HeroSubjectsControl,
+            HomeBottomCardsGrid
+        ];
+
+        foreach (var item in items)
+            item.Classes.Remove("visible");
+
+        try
+        {
+            await Task.Delay(30, ct);
+
+            foreach (var item in items)
+            {
+                item.Classes.Add("visible");
+                await Task.Delay(75, ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void RebuildGreetingBrush()
+    {
+        bool isLight = ActualThemeVariant == ThemeVariant.Light;
+
+        Color baseColor = isLight ? Color.Parse("#0F172A") : Color.Parse("#F8FAFC");
+        Color accent1 = isLight ? Color.Parse("#4F46E5") : Color.Parse("#818CF8");
+        Color accent2 = isLight ? Color.Parse("#059669") : Color.Parse("#34D399");
+
+        _greetingBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(-0.8, 0.5, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(-0.1, 0.5, RelativeUnit.Relative),
+            SpreadMethod = GradientSpreadMethod.Pad,
+            GradientStops =
+            {
+                new GradientStop(baseColor, 0.0),
+                new GradientStop(accent1, 0.35),
+                new GradientStop(accent2, 0.55),
+                new GradientStop(accent1, 0.75),
+                new GradientStop(baseColor, 1.0)
+            }
+        };
+
+        GreetingTitleText.Foreground = _greetingBrush;
+    }
+
+    private void StartGreetingShimmer()
+    {
+        if (_greetingBrush == null)
+            RebuildGreetingBrush();
+
+        if (_greetingShimmerTimer == null)
+        {
+            _greetingShimmerTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(30)
+            };
+            _greetingShimmerTimer.Tick += OnGreetingShimmerTick;
+        }
+
+        _shimmerElapsedSeconds = 0;
+        if (!_greetingShimmerTimer.IsEnabled)
+            _greetingShimmerTimer.Start();
+    }
+
+    private void StopGreetingShimmer()
+    {
+        _greetingShimmerTimer?.Stop();
+    }
+
+    private void OnGreetingShimmerTick(object? sender, EventArgs e)
+    {
+        if (_greetingBrush == null || !HomeDashboardPanel.IsVisible)
+            return;
+
+        const double sweepDuration = 1.8;
+        const double totalCycle = 5.0;
+
+        _shimmerElapsedSeconds = (_shimmerElapsedSeconds + 0.03) % totalCycle;
+
+        if (_shimmerElapsedSeconds <= sweepDuration)
+        {
+            double t = _shimmerElapsedSeconds / sweepDuration;
+            double eased = 0.5 - 0.5 * Math.Cos(t * Math.PI);
+            double center = -0.45 + eased * 1.9;
+
+            _greetingBrush.StartPoint = new RelativePoint(center - 0.35, 0.5, RelativeUnit.Relative);
+            _greetingBrush.EndPoint = new RelativePoint(center + 0.35, 0.5, RelativeUnit.Relative);
+            GreetingTitleText.InvalidateVisual();
+        }
+        else if (_greetingBrush.StartPoint.Point.X > -0.75)
+        {
+            _greetingBrush.StartPoint = new RelativePoint(-0.8, 0.5, RelativeUnit.Relative);
+            _greetingBrush.EndPoint = new RelativePoint(-0.1, 0.5, RelativeUnit.Relative);
+            GreetingTitleText.InvalidateVisual();
+        }
+    }
 
     private static string ExtractFirstName(string? fullName)
     {

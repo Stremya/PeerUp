@@ -19,6 +19,23 @@
 					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#1E293B" />
 					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#162033" />
 					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#0B1120" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#D90F172A" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#386366F1" />
+						<GradientStop Offset="0.5" Color="#186366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2B10B981" />
+						<GradientStop Offset="0.5" Color="#1210B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#298B5CF6" />
+						<GradientStop Offset="0.5" Color="#108B5CF6" />
+						<GradientStop Offset="1" Color="#008B5CF6" />
+					</RadialGradientBrush>
 
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
@@ -43,6 +60,23 @@
 					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#1E293B" />
 					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#162033" />
 					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#0B1120" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#D90F172A" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#386366F1" />
+						<GradientStop Offset="0.5" Color="#186366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2B10B981" />
+						<GradientStop Offset="0.5" Color="#1210B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#298B5CF6" />
+						<GradientStop Offset="0.5" Color="#108B5CF6" />
+						<GradientStop Offset="1" Color="#008B5CF6" />
+					</RadialGradientBrush>
 
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
@@ -67,6 +101,23 @@
 					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#F8FAFC" />
 					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#E2E8F0" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#E6F1F5F9" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#306366F1" />
+						<GradientStop Offset="0.5" Color="#146366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2910B981" />
+						<GradientStop Offset="0.5" Color="#1010B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#290EA5E9" />
+						<GradientStop Offset="0.5" Color="#100EA5E9" />
+						<GradientStop Offset="1" Color="#000EA5E9" />
+					</RadialGradientBrush>
 
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#CBD5E1" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#E2E8F0" />
