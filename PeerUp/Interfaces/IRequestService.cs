@@ -10,7 +10,7 @@ namespace PeerUp.Interfaces
     public interface IRequestService
     {
         // Отправить заявку напарнику
-        Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId);
+        Task<BuddyRequest?> SendRequestAsync(int senderId, int receiverId, int matchScore);
 
         // Получить все ВХОДЯЩИЕ заявки пользователя (те, которые ждут его ответа)
         Task<List<BuddyRequest>> GetIncomingRequestsAsync(int userId);
