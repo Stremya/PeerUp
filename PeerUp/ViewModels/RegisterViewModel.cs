@@ -247,12 +247,6 @@ public partial class RegisterViewModel : ViewModelBase
             return;
         }
 
-        if (_emailService != null && !IsEmailVerified)
-        {
-            ErrorMessage = "Подтвердите email кодом из письма.";
-            return;
-        }
-
         try
         {
             IsBusy = true;
