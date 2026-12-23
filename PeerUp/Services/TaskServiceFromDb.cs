@@ -7,6 +7,8 @@ using PeerUp.Data;
 using PeerUp.Interfaces;
 using PeerUp.Models;
 
+using TaskStatus = PeerUp.Models.TaskStatus;
+
 namespace PeerUp.Services
 {
     // Реализация сервиса для управления закрепленными задачами в чатах
@@ -52,7 +54,7 @@ namespace PeerUp.Services
                     RequestId = requestId,
                     CreatorUserId = creatorUserId,
                     Title = title.Trim(),
-                    Status = Models.TaskStatus.Active,
+                    Status = TaskStatus.Active,
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -110,10 +112,10 @@ namespace PeerUp.Services
                 }
 
                 // Если уже выполнена — ничего не делаем, возвращаем true (идемпотентность)
-                if (task.Status == Models.TaskStatus.Completed)
+                if (task.Status == TaskStatus.Completed)
                     return true;
 
-                task.Status = Models.TaskStatus.Completed;
+                task.Status = TaskStatus.Completed;
                 task.CompletedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync();
