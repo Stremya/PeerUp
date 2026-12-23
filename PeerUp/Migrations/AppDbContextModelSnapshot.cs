@@ -103,9 +103,6 @@ namespace PeerUp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("BuddyRequestId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -125,8 +122,6 @@ namespace PeerUp.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BuddyRequestId");
 
                     b.HasIndex("RequestId");
 
@@ -318,6 +313,42 @@ namespace PeerUp.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PeerUp.Models.TaskItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorUserId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("Tasks");
+                });
+
             modelBuilder.Entity("PeerUp.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -386,13 +417,13 @@ namespace PeerUp.Migrations
                     b.HasOne("PeerUp.Models.User", "Receiver")
                         .WithMany()
                         .HasForeignKey("ReceiverId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PeerUp.Models.User", "Sender")
                         .WithMany()
                         .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Receiver");
@@ -402,10 +433,6 @@ namespace PeerUp.Migrations
 
             modelBuilder.Entity("PeerUp.Models.ChatMessage", b =>
                 {
-                    b.HasOne("PeerUp.Models.BuddyRequest", null)
-                        .WithMany("Messages")
-                        .HasForeignKey("BuddyRequestId");
-
                     b.HasOne("PeerUp.Models.BuddyRequest", "Request")
                         .WithMany("ChatMessages")
                         .HasForeignKey("RequestId")
@@ -479,11 +506,28 @@ namespace PeerUp.Migrations
                     b.Navigation("Subject");
                 });
 
+            modelBuilder.Entity("PeerUp.Models.TaskItem", b =>
+                {
+                    b.HasOne("PeerUp.Models.User", "CreatorUser")
+                        .WithMany()
+                        .HasForeignKey("CreatorUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PeerUp.Models.BuddyRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatorUser");
+
+                    b.Navigation("Request");
+                });
+
             modelBuilder.Entity("PeerUp.Models.BuddyRequest", b =>
                 {
                     b.Navigation("ChatMessages");
-
-                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("PeerUp.Models.Profile", b =>
