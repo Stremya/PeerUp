@@ -128,6 +128,18 @@ namespace PeerUp.Data
             // Настройка таблицы BuddyRequests
             modelBuilder.Entity<BuddyRequest>(entity =>
             {
+                // Явная связь с Sender (Отправитель)
+                entity.HasOne(br => br.Sender)
+                      .WithMany() // Если у User нет навигационного свойства SentRequests, оставь ManyWith()
+                      .HasForeignKey(br => br.SenderId)
+                      .OnDelete(DeleteBehavior.Restrict); // При удалении отправителя удаляем заявку
+
+                // Явная связь с Receiver (Получатель)
+                entity.HasOne(br => br.Receiver)
+                      .WithMany() // Аналогично, если нет ReceivedRequests
+                      .HasForeignKey(br => br.ReceiverId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasIndex(r => r.SenderId);
                 entity.HasIndex(r => r.ReceiverId);
 
