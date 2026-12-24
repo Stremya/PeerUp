@@ -63,6 +63,33 @@
 			<Setter Property="Background" Value="#1F6366F1" />
 			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
 		</Style>
+
+		<Style Selector="Button.reason-card">
+			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Padding" Value="14,13" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Left" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="Medium" />
+		</Style>
+		<Style Selector="Button.reason-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+		</Style>
+		<Style Selector="Button.reason-card.selected">
+			<Setter Property="Background" Value="#1FEF4444" />
+			<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
+		<Style Selector="Button.reason-card.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#29EF4444" />
+			<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+		</Style>
 	</UserControl.Styles>
 
 	<Grid>
@@ -274,6 +301,28 @@
                                                        VerticalAlignment="Center" />
 										</StackPanel>
 									</Border>
+
+									<Button x:Name="ChatReportBtn"
+                                            Click="OnOpenChatReportModalClick"
+                                            Width="36"
+                                            Height="36"
+                                            Padding="0"
+                                            CornerRadius="9"
+                                            ToolTip.Tip="Пожаловаться на собеседника"
+                                            Background="#14EF4444"
+                                            BorderBrush="#55EF4444"
+                                            BorderThickness="1"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path Data="M4,21 V4 M4,4 H18 L15.5,9 L18,14 H4"
+                                              Stroke="{DynamicResource DangerRedBrush}"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"
+                                              Width="14"
+                                              Height="14"
+                                              Stretch="Uniform" />
+									</Button>
 
 									<Button x:Name="ChatSettingsBtn"
                                             Width="36"
@@ -1398,6 +1447,241 @@
                             FontWeight="Bold" />
 				</Grid>
 			</StackPanel>
+		</Border>
+
+		<!-- МОДАЛЬНОЕ ОКНО ЖАЛОБЫ В ЧАТЕ -->
+		<Border x:Name="ChatReportModalOverlay"
+                IsVisible="False"
+                Background="#CC050814">
+			<Border Width="490"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    ClipToBounds="True">
+				<Grid RowDefinitions="3,*">
+					<Border Grid.Row="0" Background="{DynamicResource DangerRedBrush}" />
+
+					<StackPanel Grid.Row="1" Margin="28,24,28,26" Spacing="18">
+
+						<Grid ColumnDefinitions="*,Auto">
+							<StackPanel Grid.Column="0" Spacing="5" Margin="0,0,12,0">
+								<TextBlock Text="Отправить жалобу"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+								<TextBlock FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="18">
+									<Run Text="Собеседник: " />
+									<Run x:Name="ChatReportTargetNameRun"
+                                         Text="Студент"
+                                         FontWeight="SemiBold"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+									<Run Text=" • Обращение попадёт модератору" />
+								</TextBlock>
+							</StackPanel>
+
+							<Border Grid.Column="1"
+                                    VerticalAlignment="Top"
+                                    Background="#1FEF4444"
+                                    BorderBrush="#55EF4444"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,6">
+								<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+									<Path Data="M4,21 V4 M4,4 H18 L15.5,9 L18,14 H4"
+                                          Stroke="{DynamicResource DangerRedBrush}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round"
+                                          StrokeJoin="Round"
+                                          Width="12"
+                                          Height="12"
+                                          Stretch="Uniform"
+                                          VerticalAlignment="Center" />
+									<TextBlock Text="Репорт"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource DangerRedBrush}"
+                                               VerticalAlignment="Center" />
+								</StackPanel>
+							</Border>
+						</Grid>
+
+						<StackPanel Spacing="10">
+							<TextBlock Text="Выберите причину жалобы"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+
+							<Button x:Name="ChatReasonBtn0"
+                                    Classes="reason-card selected"
+                                    Tag="0"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing0"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource DangerRedBrush}"
+                                            BorderThickness="2"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot0"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="True" />
+									</Border>
+									<TextBlock Text="Спам или рекламные ссылки" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn1"
+                                    Classes="reason-card"
+                                    Tag="1"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing1"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot1"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Оскорбления или токсичное поведение" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn2"
+                                    Classes="reason-card"
+                                    Tag="2"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing2"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot2"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Неподобающий контент или изображения" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn3"
+                                    Classes="reason-card"
+                                    Tag="3"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing3"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot3"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Другое нарушение правил" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+						</StackPanel>
+
+						<StackPanel Spacing="8">
+							<TextBlock Text="Комментарий для модератора (необязательно)"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+							<TextBox x:Name="ChatReportCommentBox"
+                                     PlaceholderText="Опишите кратко, что произошло в переписке..."
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="86"
+                                     Padding="14,12"
+                                     CornerRadius="10"
+                                     Background="{DynamicResource BgPrimaryBrush}"
+                                     BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                     BorderThickness="1"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     FontSize="13" />
+						</StackPanel>
+
+						<Border x:Name="ChatReportStatusBorder"
+                                Background="#1FEF4444"
+                                BorderBrush="#66EF4444"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                IsVisible="False">
+							<TextBlock x:Name="ChatReportStatusText"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource DangerRedBrush}"
+                                       TextWrapping="Wrap" />
+						</Border>
+
+						<Grid ColumnDefinitions="*,14,1.35*" Margin="0,4,0,0">
+							<Button Grid.Column="0"
+                                    x:Name="ChatReportCancelBtn"
+                                    Content="Отмена"
+                                    Click="OnCloseChatReportModalClick"
+                                    Height="44"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold" />
+
+							<Button Grid.Column="2"
+                                    x:Name="ChatReportSubmitBtn"
+                                    Content="Отправить жалобу"
+                                    Click="OnSubmitChatReportClick"
+                                    Height="44"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource DangerRedBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    FontWeight="Bold" />
+						</Grid>
+
+					</StackPanel>
+				</Grid>
+			</Border>
 		</Border>
 
 	</Grid>

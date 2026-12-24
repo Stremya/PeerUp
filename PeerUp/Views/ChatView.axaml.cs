@@ -17,6 +17,9 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using PeerUp.Interfaces;
+using PeerUp.Models;
 using PeerUp.ViewModels;
 using TaskStatus = PeerUp.Models.TaskStatus;
 
@@ -55,6 +58,14 @@ public partial class ChatView : UserControl
         new SolidColorBrush(Color.Parse("#8B5CF6")),
         new SolidColorBrush(Color.Parse("#F59E0B")),
         new SolidColorBrush(Color.Parse("#EC4899"))
+    ];
+
+    private static readonly string[] ChatReportReasons =
+    [
+        "Спам или рекламные ссылки",
+        "Оскорбления или токсичное поведение",
+        "Неподобающий контент или изображения",
+        "Другое нарушение правил"
     ];
 
     private static readonly IBrush OwnBubbleBgBrush = new SolidColorBrush(Color.Parse("#6366F1"));
@@ -261,6 +272,10 @@ public partial class ChatView : UserControl
         });
 
     private ChatViewModel? _vm;
+    private MainViewModel? _mainVm;
+    private int _selectedChatReportReasonIndex;
+    private bool _isSubmittingChatReport;
+
     private Bitmap? _customBackgroundBitmap;
     private string? _backgroundImagePath;
     private string? _backgroundDisplayName;
@@ -302,7 +317,165 @@ public partial class ChatView : UserControl
         LoadUiSettings();
 
         DataContextChanged += OnDataContextChanged;
-        DetachedFromVisualTree += (_, _) => UnsubscribeVm();
+        AttachedToVisualTree += OnAttachedToVisualTree;
+        DetachedFromVisualTree += OnDetachedFromVisualTree;
+    }
+
+    private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (_mainVm != null)
+            _mainVm.PropertyChanged -= OnMainVmPropertyChanged;
+
+        _mainVm = TopLevel.GetTopLevel(this)?.DataContext as MainViewModel;
+        if (_mainVm != null)
+            _mainVm.PropertyChanged += OnMainVmPropertyChanged;
+
+        UpdateReportButtonVisibility();
+    }
+
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        UnsubscribeVm();
+
+        if (_mainVm != null)
+        {
+            _mainVm.PropertyChanged -= OnMainVmPropertyChanged;
+            _mainVm = null;
+        }
+    }
+
+    private void OnMainVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.CurrentUserRole))
+            UpdateReportButtonVisibility();
+    }
+
+    private void UpdateReportButtonVisibility()
+    {
+        bool isModer = _mainVm?.CurrentUserRole == UserRole.Moder;
+        ChatReportBtn.IsVisible = !isModer;
+        if (isModer)
+            ChatReportModalOverlay.IsVisible = false;
+    }
+
+    private void OnOpenChatReportModalClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.SelectedConversation == null || _mainVm?.CurrentUserRole == UserRole.Moder)
+            return;
+
+        ChatReportTargetNameRun.Text = string.IsNullOrWhiteSpace(_vm.SelectedCompanionName)
+            ? "Собеседник"
+            : _vm.SelectedCompanionName;
+        ChatReportCommentBox.Text = string.Empty;
+        ChatReportStatusBorder.IsVisible = false;
+        ChatReportStatusText.Text = string.Empty;
+        SelectChatReportReason(0);
+        ChatReportModalOverlay.IsVisible = true;
+    }
+
+    private void OnCloseChatReportModalClick(object? sender, RoutedEventArgs e)
+    {
+        if (_isSubmittingChatReport)
+            return;
+
+        ChatReportModalOverlay.IsVisible = false;
+    }
+
+    private void OnSelectChatReportReasonClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag } && int.TryParse(tag, out int index))
+            SelectChatReportReason(index);
+    }
+
+    private void SelectChatReportReason(int index)
+    {
+        _selectedChatReportReasonIndex = Math.Clamp(index, 0, ChatReportReasons.Length - 1);
+
+        Button[] buttons = [ChatReasonBtn0, ChatReasonBtn1, ChatReasonBtn2, ChatReasonBtn3];
+        Border[] rings = [ChatReasonRing0, ChatReasonRing1, ChatReasonRing2, ChatReasonRing3];
+        Border[] dots = [ChatReasonDot0, ChatReasonDot1, ChatReasonDot2, ChatReasonDot3];
+
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            bool isSelected = i == _selectedChatReportReasonIndex;
+            buttons[i].Classes.Set("selected", isSelected);
+            dots[i].IsVisible = isSelected;
+            rings[i].Bind(Border.BorderBrushProperty,
+                this.GetResourceObservable(isSelected ? "DangerRedBrush" : "TextMutedBrush"));
+        }
+    }
+
+    private async void OnSubmitChatReportClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.SelectedConversation == null || _isSubmittingChatReport || _mainVm?.CurrentUserRole == UserRole.Moder)
+            return;
+
+        int reportedUserId = GetReportedUserId();
+        if (reportedUserId <= 0 || _vm.CurrentUserId <= 0)
+        {
+            ShowChatReportError("Не удалось определить собеседника для жалобы.");
+            return;
+        }
+
+        string baseReason = ChatReportReasons[_selectedChatReportReasonIndex];
+        string comment = ChatReportCommentBox.Text?.Trim() ?? string.Empty;
+        string fullReason = string.IsNullOrEmpty(comment) ? baseReason : $"{baseReason}. {comment}";
+
+        SetChatReportBusy(true);
+        ChatReportStatusBorder.IsVisible = false;
+
+        try
+        {
+            using var scope = App.Provider?.CreateScope();
+            var moderationService = scope?.ServiceProvider.GetService<IModerationService>();
+            if (moderationService == null)
+            {
+                ShowChatReportError("Сервис модерации недоступен.");
+                return;
+            }
+
+            var complaint = await moderationService.SubmitComplaintAsync(_vm.CurrentUserId, reportedUserId, fullReason);
+            if (complaint == null)
+            {
+                ShowChatReportError("Не удалось отправить жалобу. Попробуйте позже.");
+                return;
+            }
+
+            ChatReportCommentBox.Text = string.Empty;
+            ChatReportModalOverlay.IsVisible = false;
+            _vm.CallStatusMessage = "Жалоба отправлена модератору.";
+        }
+        catch (Exception)
+        {
+            ShowChatReportError("Ошибка при отправке жалобы.");
+        }
+        finally
+        {
+            SetChatReportBusy(false);
+        }
+    }
+
+    private int GetReportedUserId()
+    {
+        var req = _vm?.SelectedConversation?.Request;
+        if (req == null || _vm == null)
+            return 0;
+
+        return req.SenderId == _vm.CurrentUserId ? req.ReceiverId : req.SenderId;
+    }
+
+    private void ShowChatReportError(string message)
+    {
+        ChatReportStatusText.Text = message;
+        ChatReportStatusBorder.IsVisible = true;
+    }
+
+    private void SetChatReportBusy(bool busy)
+    {
+        _isSubmittingChatReport = busy;
+        ChatReportCommentBox.IsEnabled = !busy;
+        ChatReportCancelBtn.IsEnabled = !busy;
+        ChatReportSubmitBtn.IsEnabled = !busy;
     }
 
     private static Bitmap? LoadMessageImage(string? imagePath)
@@ -404,6 +577,7 @@ public partial class ChatView : UserControl
         {
             AddTaskPanel.IsVisible = false;
             BackgroundEditOverlay.IsVisible = false;
+            ChatReportModalOverlay.IsVisible = false;
             UpdateStarterTemplates();
             ScrollMessagesToEnd();
             Dispatcher.UIThread.Post(UpdateBackgroundLayout, DispatcherPriority.Render);

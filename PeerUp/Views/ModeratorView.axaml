@@ -504,8 +504,8 @@
 			        BorderThickness="1"
 			        CornerRadius="16"
 			        Padding="24"
-			        Width="520"
-			        MaxHeight="620"
+			        Width="540"
+			        MaxHeight="640"
 			        HorizontalAlignment="Center"
 			        VerticalAlignment="Center">
 				<Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
@@ -520,16 +520,20 @@
 							           Foreground="{DynamicResource TextMutedBrush}" />
 						</StackPanel>
 
-						<Button Grid.Column="1"
-						        Content="Закрыть"
-						        Command="{Binding CloseReportedProfileCommand}"
-						        Height="32"
-						        Padding="12,0"
-						        CornerRadius="8"
-						        Background="Transparent"
-						        BorderBrush="{DynamicResource BorderDefaultBrush}"
+						<Border Grid.Column="1"
+						        x:Name="ProfileBlockedBadge"
+						        IsVisible="False"
+						        VerticalAlignment="Center"
+						        Background="#26EF4444"
+						        BorderBrush="#66EF4444"
 						        BorderThickness="1"
-						        Foreground="{DynamicResource TextSecondaryBrush}" />
+						        CornerRadius="999"
+						        Padding="10,4">
+							<TextBlock Text="Заблокирован"
+							           FontSize="11"
+							           FontWeight="SemiBold"
+							           Foreground="{DynamicResource DangerRedBrush}" />
+						</Border>
 					</Grid>
 
 					<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -544,21 +548,102 @@
 							        CornerRadius="12"
 							        Padding="16"
 							        IsVisible="{Binding ReportedUserProfile, Converter={x:Static ObjectConverters.IsNotNull}}">
-								<StackPanel Spacing="8">
-									<TextBlock Text="{Binding ReportedUserProfile.FullName, FallbackValue='Имя не указано'}"
-									           FontSize="16"
-									           FontWeight="Bold"
-									           Foreground="{DynamicResource TextPrimaryBrush}" />
-									<TextBlock Text="{Binding ReportedUserProfile.University, StringFormat='Вуз: {0}', FallbackValue=''}"
-									           FontSize="13"
-									           Foreground="{DynamicResource TextSecondaryBrush}" />
-									<TextBlock Text="{Binding ReportedUserProfile.TimeZoneOffset, StringFormat='Часовой пояс: UTC{0:+0;-0;0}', FallbackValue=''}"
-									           FontSize="12"
-									           Foreground="{DynamicResource TextMutedBrush}" />
-									<TextBlock Text="{Binding ReportedUserProfile.Bio, FallbackValue='О себе не заполнено'}"
-									           FontSize="13"
-									           TextWrapping="Wrap"
-									           Foreground="{DynamicResource TextSecondaryBrush}" />
+								<StackPanel Spacing="14">
+									<Grid ColumnDefinitions="Auto,*">
+										<Border Grid.Column="0"
+										        Width="56"
+										        Height="56"
+										        Margin="0,0,14,0"
+										        CornerRadius="999"
+										        ClipToBounds="True"
+										        Background="{DynamicResource DangerRedBrush}"
+										        VerticalAlignment="Center">
+											<Grid>
+												<TextBlock Text="{Binding SelectedComplaint.ReportedUser, Converter={x:Static views:ModeratorView.UserInitialsConverter}}"
+												           FontSize="18"
+												           FontWeight="Bold"
+												           Foreground="#FFFFFF"
+												           HorizontalAlignment="Center"
+												           VerticalAlignment="Center"
+												           IsVisible="{Binding ReportedUserProfile.AvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+												<Image Source="{Binding ReportedUserProfile.AvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+												       Stretch="UniformToFill" />
+											</Grid>
+										</Border>
+
+										<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+											<TextBlock Text="{Binding ReportedUserProfile.FullName, FallbackValue='Имя не указано'}"
+											           FontSize="16"
+											           FontWeight="Bold"
+											           Foreground="{DynamicResource TextPrimaryBrush}"
+											           TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{Binding SelectedComplaint.ReportedUser.Email, FallbackValue=''}"
+											           FontSize="12"
+											           Foreground="{DynamicResource TextMutedBrush}"
+											           TextTrimming="CharacterEllipsis"
+											           IsVisible="{Binding SelectedComplaint.ReportedUser.Email, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+											<TextBlock Text="{Binding ReportedUserProfile.University, StringFormat='Вуз: {0}', FallbackValue=''}"
+											           FontSize="12.5"
+											           Foreground="{DynamicResource TextSecondaryBrush}"
+											           TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{Binding ReportedUserProfile.TimeZoneOffset, StringFormat='Часовой пояс: UTC{0:+0;-0;0}', FallbackValue=''}"
+											           FontSize="12"
+											           Foreground="{DynamicResource TextMutedBrush}" />
+										</StackPanel>
+									</Grid>
+
+									<Border Background="{DynamicResource BgSurfaceBrush}"
+									        BorderBrush="{DynamicResource BorderSoftBrush}"
+									        BorderThickness="1"
+									        CornerRadius="10"
+									        Padding="12,10">
+										<StackPanel Spacing="4">
+											<TextBlock Text="О СЕБЕ"
+											           FontSize="10"
+											           FontWeight="Bold"
+											           Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Text="{Binding ReportedUserProfile.Bio, TargetNullValue='О себе не заполнено', FallbackValue='О себе не заполнено'}"
+											           FontSize="13"
+											           LineHeight="19"
+											           TextWrapping="Wrap"
+											           Foreground="{DynamicResource TextSecondaryBrush}" />
+										</StackPanel>
+									</Border>
+
+									<StackPanel Spacing="6"
+									            IsVisible="{Binding ReportedUserProfile.ProfileSubjects.Count, FallbackValue=False}">
+										<TextBlock Text="ИЗУЧАЕМЫЕ ДИСЦИПЛИНЫ"
+										           FontSize="10"
+										           FontWeight="Bold"
+										           Foreground="{DynamicResource TextMutedBrush}" />
+										<ItemsControl ItemsSource="{Binding ReportedUserProfile.ProfileSubjects}">
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<WrapPanel Orientation="Horizontal" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="models:ProfileSubject">
+													<Border Background="#1F6366F1"
+													        BorderBrush="#4D6366F1"
+													        BorderThickness="1"
+													        CornerRadius="7"
+													        Padding="10,4"
+													        Margin="0,0,6,6">
+														<StackPanel Orientation="Horizontal" Spacing="5">
+															<TextBlock Text="{Binding Subject.Name, FallbackValue='Предмет'}"
+															           FontSize="11"
+															           FontWeight="SemiBold"
+															           Foreground="{DynamicResource AccentIndigoBrush}" />
+															<TextBlock Text="{Binding Level, StringFormat='(Ур. {0})'}"
+															           FontSize="11"
+															           Foreground="{DynamicResource TextSecondaryBrush}" />
+														</StackPanel>
+													</Border>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</StackPanel>
 								</StackPanel>
 							</Border>
 
@@ -569,16 +654,40 @@
 						</StackPanel>
 					</ScrollViewer>
 
-					<Button Grid.Row="2"
-					        Content="Готово"
-					        Command="{Binding CloseReportedProfileCommand}"
-					        HorizontalAlignment="Right"
-					        Height="36"
-					        Padding="18,0"
-					        CornerRadius="8"
-					        Background="{DynamicResource AccentIndigoBrush}"
-					        Foreground="#FFFFFF"
-					        FontWeight="SemiBold" />
+					<Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+						<Button Grid.Column="0"
+						        x:Name="UnblockUserBtn"
+						        Content="Разблокировать"
+						        Click="OnUnblockUserClick"
+						        IsVisible="False"
+						        Height="36"
+						        Padding="16,0"
+						        CornerRadius="8"
+						        Background="#1F10B981"
+						        BorderBrush="#5510B981"
+						        BorderThickness="1"
+						        Foreground="{DynamicResource SuccessGreenBrush}"
+						        FontWeight="SemiBold" />
+
+						<TextBlock Grid.Column="1"
+						           x:Name="ProfileActionStatusText"
+						           Margin="12,0"
+						           FontSize="12"
+						           FontWeight="Medium"
+						           Foreground="{DynamicResource SuccessGreenBrush}"
+						           VerticalAlignment="Center"
+						           TextTrimming="CharacterEllipsis" />
+
+						<Button Grid.Column="2"
+						        Content="Готово"
+						        Command="{Binding CloseReportedProfileCommand}"
+						        Height="36"
+						        Padding="20,0"
+						        CornerRadius="8"
+						        Background="{DynamicResource AccentIndigoBrush}"
+						        Foreground="#FFFFFF"
+						        FontWeight="SemiBold" />
+					</Grid>
 				</Grid>
 			</Border>
 		</Border>
