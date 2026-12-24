@@ -397,7 +397,6 @@ public partial class SearchView : UserControl
             : "Обсуждайте задачи и запускайте видеозвонки прямо внутри подтверждённых диалогов";
     }
 
-
     private void OnOpenReportModalClick(object? sender, RoutedEventArgs e)
     {
         if (_searchVm?.SelectedCandidate == null) return;

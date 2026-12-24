@@ -25,7 +25,6 @@
 			<Setter Property="Padding" Value="8" />
 		</Style>
 
-		<!-- Цвет текста ролевых вкладок в неактивном состоянии -->
 		<Style Selector="Button.nav-item.mod-tab">
 			<Setter Property="Foreground" Value="{DynamicResource WarningAmberBrush}" />
 		</Style>
@@ -42,13 +41,88 @@
 			<Setter Property="Foreground" Value="#FFFFFF" />
 			<Setter Property="FontWeight" Value="Bold" />
 		</Style>
+
+		<Style Selector="Grid#WelcomeOverlay.closing">
+			<Style.Animations>
+				<Animation Duration="0:0:0.35" FillMode="Forward">
+					<KeyFrame Cue="0%">
+						<Setter Property="Opacity" Value="1" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="1" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="1" />
+					</KeyFrame>
+					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
+						<Setter Property="Opacity" Value="0" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="1.03" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="1.03" />
+					</KeyFrame>
+				</Animation>
+			</Style.Animations>
+		</Style>
+
+		<Style Selector="Grid#WelcomeOverlay.play Border#WelcomeCard">
+			<Style.Animations>
+				<Animation Duration="0:0:0.65" FillMode="Forward">
+					<KeyFrame Cue="0%">
+						<Setter Property="Opacity" Value="0" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="0.72" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="0.72" />
+						<Setter Property="(TranslateTransform.Y)" Value="14" />
+					</KeyFrame>
+					<KeyFrame Cue="65%" KeySpline="0.16, 1, 0.3, 1">
+						<Setter Property="Opacity" Value="1" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="1.05" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="1.05" />
+						<Setter Property="(TranslateTransform.Y)" Value="-2" />
+					</KeyFrame>
+					<KeyFrame Cue="100%" KeySpline="0.25, 1, 0.5, 1">
+						<Setter Property="Opacity" Value="1" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="1" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="1" />
+						<Setter Property="(TranslateTransform.Y)" Value="0" />
+					</KeyFrame>
+				</Animation>
+			</Style.Animations>
+		</Style>
+
+		<Style Selector="Grid#WelcomeOverlay.play Border#WelcomeRing">
+			<Style.Animations>
+				<Animation Duration="0:0:1.05" Delay="0:0:0.1" FillMode="Forward">
+					<KeyFrame Cue="0%">
+						<Setter Property="Opacity" Value="0.75" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="0.88" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="0.88" />
+					</KeyFrame>
+					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
+						<Setter Property="Opacity" Value="0" />
+						<Setter Property="(ScaleTransform.ScaleX)" Value="1.85" />
+						<Setter Property="(ScaleTransform.ScaleY)" Value="1.85" />
+					</KeyFrame>
+				</Animation>
+			</Style.Animations>
+		</Style>
+
+		<Style Selector="Grid#WelcomeOverlay.play StackPanel#WelcomeText">
+			<Style.Animations>
+				<Animation Duration="0:0:0.55" Delay="0:0:0.22" FillMode="Forward">
+					<KeyFrame Cue="0%">
+						<Setter Property="Opacity" Value="0" />
+						<Setter Property="(TranslateTransform.Y)" Value="12" />
+					</KeyFrame>
+					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
+						<Setter Property="Opacity" Value="1" />
+						<Setter Property="(TranslateTransform.Y)" Value="0" />
+					</KeyFrame>
+				</Animation>
+			</Style.Animations>
+		</Style>
 	</Window.Styles>
 
 	<Grid>
 		<Grid RowDefinitions="Auto,*,Auto">
 
-			<!-- Верхняя шапка -->
+			<!-- Шапка -->
 			<Border Grid.Row="0"
+                    x:Name="AppHeader"
                     IsVisible="{Binding IsHeaderVisible}"
                     Background="{DynamicResource BgPrimaryBrush}"
                     BorderBrush="{DynamicResource BorderSoftBrush}"
@@ -56,7 +130,6 @@
                     Padding="36,14">
 				<Grid ColumnDefinitions="*,Auto,*">
 
-					<!-- Логотип -->
 					<StackPanel Grid.Column="0"
                                 Orientation="Horizontal"
                                 Spacing="12"
@@ -72,7 +145,6 @@
                                    VerticalAlignment="Center" />
 					</StackPanel>
 
-					<!-- Центральный Floating Dock -->
 					<Border Grid.Column="1"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
@@ -151,7 +223,6 @@
 								</StackPanel>
 							</Button>
 
-							<!-- Разделитель перед ролевыми вкладками -->
 							<Border Width="1"
                                     Height="20"
                                     Margin="4,0"
@@ -159,7 +230,6 @@
                                     Background="{DynamicResource BorderDefaultBrush}"
                                     IsVisible="{Binding IsModeratorOrAdmin}" />
 
-							<!-- Модерация видна для Moder -->
 							<Button Classes="nav-item mod-tab"
                                     Classes.active-mod="{Binding IsModerationTab}"
                                     IsVisible="{Binding CurrentUserRole, Converter={x:Static views:MainWindow.IsOnlyModeratorConverter}}"
@@ -173,7 +243,6 @@
 								</StackPanel>
 							</Button>
 
-							<!-- Админка (видна только для Admin) -->
 							<Button Classes="nav-item adm-tab"
                                     Classes.active-adm="{Binding IsAdminTab}"
                                     IsVisible="{Binding IsAdmin}"
@@ -190,7 +259,6 @@
 						</StackPanel>
 					</Border>
 
-					<!-- Плашка профиля справа + выпадающее меню -->
 					<Button Grid.Column="2"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
@@ -326,10 +394,9 @@
 				</Grid>
 			</Border>
 
-			<!-- Рабочая область экранов -->
 			<ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
 
-			<!-- Нижний статус-бар -->
+			<!-- Статус-бар -->
 			<Border Grid.Row="2"
                     IsVisible="{Binding IsStatusBarVisible}"
                     Height="36"
@@ -376,6 +443,102 @@
 					</StackPanel>
 				</Grid>
 			</Border>
+		</Grid>
+
+		<!-- Заставка при входе -->
+		<Grid x:Name="WelcomeOverlay"
+              IsVisible="False"
+              IsHitTestVisible="False"
+              PointerPressed="OnWelcomeOverlayPointerPressed"
+              RenderTransformOrigin="50%,50%">
+			<Grid.RenderTransform>
+				<ScaleTransform ScaleX="1" ScaleY="1" />
+			</Grid.RenderTransform>
+
+			<Border Background="#0B0F19" />
+
+			<Ellipse Width="540"
+                     Height="540"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     Opacity="0.24">
+				<Ellipse.Fill>
+					<RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+						<GradientStop Offset="0" Color="#6366F1" />
+						<GradientStop Offset="0.6" Color="#312E81" />
+						<GradientStop Offset="1" Color="#000B0F19" />
+					</RadialGradientBrush>
+				</Ellipse.Fill>
+			</Ellipse>
+
+			<StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="26">
+
+				<Grid Width="132"
+                      Height="132"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+
+					<Border x:Name="WelcomeRing"
+                            Width="112"
+                            Height="112"
+                            CornerRadius="32"
+                            BorderThickness="2"
+                            BorderBrush="#818CF8"
+                            Opacity="0"
+                            RenderTransformOrigin="50%,50%">
+						<Border.RenderTransform>
+							<ScaleTransform ScaleX="0.85" ScaleY="0.85" />
+						</Border.RenderTransform>
+					</Border>
+
+					<Border x:Name="WelcomeCard"
+                            Width="112"
+                            Height="112"
+                            CornerRadius="28"
+                            Background="#141B2D"
+                            BorderBrush="#336366F1"
+                            BorderThickness="1.5"
+                            Padding="18"
+                            Opacity="0"
+                            BoxShadow="0 20 50 0 #666366F1"
+                            RenderTransformOrigin="50%,50%">
+						<Border.RenderTransform>
+							<TransformGroup>
+								<ScaleTransform ScaleX="0.6" ScaleY="0.6" />
+								<TranslateTransform X="0" Y="18" />
+							</TransformGroup>
+						</Border.RenderTransform>
+
+						<Border CornerRadius="16" ClipToBounds="True">
+							<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
+						</Border>
+					</Border>
+
+				</Grid>
+
+				<StackPanel x:Name="WelcomeText"
+                            Spacing="8"
+                            HorizontalAlignment="Center"
+                            Opacity="0">
+					<StackPanel.RenderTransform>
+						<TranslateTransform X="0" Y="16" />
+					</StackPanel.RenderTransform>
+
+					<TextBlock Text="Добро пожаловать в PeerUP"
+                               FontSize="28"
+                               FontWeight="ExtraBold"
+                               Foreground="#F8FAFC"
+                               HorizontalAlignment="Center" />
+
+					<TextBlock Text="Подготавливаем рабочее пространство..."
+                               FontSize="14"
+                               FontWeight="Medium"
+                               Foreground="#94A3B8"
+                               HorizontalAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
 		</Grid>
 	</Grid>
 </Window>
