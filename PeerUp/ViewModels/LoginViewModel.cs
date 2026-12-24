@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
+using PeerUp.Services;
 
 namespace PeerUp.ViewModels;
 
@@ -185,11 +186,15 @@ public partial class LoginViewModel : ViewModelBase
             {
                 HasEmailError = true;
                 HasPasswordError = true;
-                ErrorMessage = "Неверный email или пароль.";
+                ErrorMessage = "Неверный логин, email или пароль.";
                 return;
             }
 
             LoginSucceeded?.Invoke(user);
+        }
+        catch (UserBlockedException ex)
+        {
+            ErrorMessage = ex.Message;
         }
         catch (Exception)
         {

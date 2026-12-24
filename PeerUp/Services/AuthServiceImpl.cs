@@ -3,7 +3,6 @@ using PeerUp.Data;
 using PeerUp.Interfaces;
 using PeerUp.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,6 +10,14 @@ using System.Threading.Tasks;
 
 namespace PeerUp.Services
 {
+    public sealed class UserBlockedException : Exception
+    {
+        public UserBlockedException(string message = "Аккаунт заблокирован.")
+            : base(message)
+        {
+        }
+    }
+
     // реализация авторизации через бд
     public class AuthServiceImpl : IAuthService
     {
@@ -29,8 +36,10 @@ namespace PeerUp.Services
         {
             try
             {
+                string normalizedEmail = email.Trim().ToLower();
+
                 // проверка не занят ли email
-                bool exists = await _dbContext.Users.AnyAsync(u => u.Email == email);
+                bool exists = await _dbContext.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail);
                 if (exists)
                 {
                     _logger.Log($"[Auth] Попытка регистрации существующего email: {email}");
@@ -46,8 +55,8 @@ namespace PeerUp.Services
                 // создания объекта пользователя
                 var newUser = new User
                 {
-                    Email = email.Trim().ToLower(),
-                    Username = await GenerateUsernameAsync(email),
+                    Email = normalizedEmail,
+                    Username = await GenerateUsernameAsync(normalizedEmail),
                     PasswordHash = Convert.ToBase64String(hashBytes),
                     Salt = Convert.ToBase64String(salt),
                     CreatedAt = DateTime.Now,
@@ -62,24 +71,28 @@ namespace PeerUp.Services
                 _logger.Log($"[Auth] Пользователь успешно зарегистрирован: {email}");
                 return newUser;
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 _logger.Log($"[Auth] Ошибка при регистрации ({email}): {ex}");
                 throw;
             }
         }
 
-        // вход 
+        // вход
         public async Task<User?> LoginAsync(string identifier, string password)
         {
             try
-            {   
-                // поиск пользователя по email
-                var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == identifier || u.Email == identifier.Trim().ToLower());
+            {
+                string normalized = identifier.Trim().ToLower();
+
+                var user = await _dbContext.Users.FirstOrDefaultAsync(u =>
+                    u.Email.ToLower() == normalized ||
+                    (u.Username != null && u.Username.ToLower() == normalized));
+
                 if (user == null)
                 {
                     _logger.Log($"[Auth] Неудачный вход: пользователь не найден ({identifier})");
-                    return null; // такого пользователя нет
+                    return null;
                 }
 
                 // получение соли из базы данных
@@ -93,12 +106,23 @@ namespace PeerUp.Services
                 if (!storedHashBytes.SequenceEqual(inputHashBytes))
                 {
                     _logger.Log($"[Auth] Неудачный вход: неверный пароль ({identifier})");
-                    return null; // пароли не совпадают 
+                    return null;
+                }
+
+                if (user.IsBlocked)
+                {
+                    _logger.Log($"[Auth] Отказ во входе: аккаунт заблокирован ({identifier}, Id={user.Id})");
+                    throw new UserBlockedException("Ваш аккаунт заблокирован. Обратитесь к администратору.");
                 }
 
                 _logger.Log($"[Auth] Успешный вход: {identifier}");
                 return user;
-            } catch (Exception ex)
+            }
+            catch (UserBlockedException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 _logger.Log($"[Auth] Ошибка при входе ({identifier}): {ex.Message}");
                 throw;
@@ -117,14 +141,12 @@ namespace PeerUp.Services
         // хеширование пароля с солью
         private static byte[] HashPassword(string password, byte[] salt)
         {
-            // объединение пароля и соли в один массив байтов
             byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
             byte[] combined = new byte[salt.Length + passwordBytes.Length];
 
             Buffer.BlockCopy(salt, 0, combined, 0, salt.Length);
             Buffer.BlockCopy(passwordBytes, 0, combined, salt.Length, passwordBytes.Length);
 
-            // шифрование через SHA256
             using var sha256 = SHA256.Create();
             return sha256.ComputeHash(combined);
         }

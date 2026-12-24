@@ -18,7 +18,7 @@ namespace PeerUp.ViewModels;
 
 public partial class MainViewModel : ViewModelBase, IDisposable
 {
-    private readonly IServiceProvider _serviceProvider;
+    private readonly IServiceProvider _serviceProvider; 
     private readonly BackgroundSyncWorker _syncWorker;
     private IServiceScope? _pageScope;
     private User? _currentUser;
@@ -155,6 +155,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private async void OnLoginSucceeded(User user)
     {
+        if (user.IsBlocked)
+        {
+            DatabaseStatusText = "Вход запрещён: аккаунт заблокирован";
+            ShowLogin();
+            return;
+        }
+
         try
         {
             SetCurrentUser(user);
