@@ -98,10 +98,12 @@ public partial class MainWindow : Window
         {
             WelcomeOverlay.Classes.Remove("closing");
             WelcomeOverlay.Classes.Remove("play");
+            ResetWelcomeVisualState();
+
             WelcomeOverlay.IsVisible = true;
             WelcomeOverlay.IsHitTestVisible = true;
 
-            await Task.Delay(16, token);
+            await Task.Delay(30, token);
             WelcomeOverlay.Classes.Add("play");
 
             await Task.Delay(MinWelcomeMs, token);
@@ -144,6 +146,29 @@ public partial class MainWindow : Window
         WelcomeOverlay.IsVisible = false;
         WelcomeOverlay.Classes.Remove("closing");
         WelcomeOverlay.Classes.Remove("play");
+        ResetWelcomeVisualState();
+    }
+
+    private void ResetWelcomeVisualState()
+    {
+        WelcomeOverlay.Opacity = 1;
+        WelcomeOverlay.RenderTransform = new ScaleTransform(1, 1);
+
+        WelcomeRing.Opacity = 0;
+        WelcomeRing.RenderTransform = new ScaleTransform(0.85, 0.85);
+
+        WelcomeCard.Opacity = 0;
+        WelcomeCard.RenderTransform = new TransformGroup
+        {
+            Children =
+            {
+                new ScaleTransform(0.6, 0.6),
+                new TranslateTransform(0, 18)
+            }
+        };
+
+        WelcomeText.Opacity = 0;
+        WelcomeText.RenderTransform = new TranslateTransform(0, 16);
     }
 
     private void CancelWelcome()
