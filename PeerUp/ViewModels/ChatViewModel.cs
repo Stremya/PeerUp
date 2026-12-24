@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -28,7 +29,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private readonly DispatcherTimer _videoTimer;
 
     private int _currentUserId;
-    private CancellationTokenSource? _loadMessagesCts;
+    private CancellationTokenSource? _loadConversationCts;
     private bool _disposed;
     private bool _isPollingFrames;
 
@@ -174,8 +175,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         CreateTaskCommand.NotifyCanExecuteChanged();
         CallStatusMessage = null;
         NewTaskTitle = string.Empty;
-        _ = LoadMessagesAsync();
-        _ = LoadTasksAsync();
+        _ = LoadConversationDataAsync();
     }
 
     partial void OnDraftMessageChanged(string value)
@@ -264,8 +264,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
 
             if (ReferenceEquals(SelectedConversation, target))
             {
-                await LoadMessagesAsync();
-                await LoadTasksAsync();
+                await LoadConversationDataAsync();
             }
             else
             {
@@ -278,27 +277,36 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
-    public async Task LoadMessagesAsync()
+    private async Task LoadConversationDataAsync()
     {
-        var previousCts = _loadMessagesCts;
+        var previousCts = _loadConversationCts;
         var cts = new CancellationTokenSource();
-        _loadMessagesCts = cts;
+        _loadConversationCts = cts;
 
         previousCts?.Cancel();
         previousCts?.Dispose();
 
+        await LoadMessagesCoreAsync(cts.Token);
+        if (cts.IsCancellationRequested || _disposed)
+            return;
+
+        await LoadTasksCoreAsync(cts.Token);
+    }
+
+    [RelayCommand]
+    public Task LoadMessagesAsync() => LoadMessagesCoreAsync(CancellationToken.None);
+
+    private async Task LoadMessagesCoreAsync(CancellationToken ct)
+    {
         Messages.Clear();
         ErrorMessage = null;
-
         var conversation = SelectedConversation;
         if (conversation == null)
             return;
-
         try
         {
             var history = await _chatService.GetMessagesAsync(conversation.Id);
-            if (cts.IsCancellationRequested)
+            if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                 return;
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
@@ -312,7 +320,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 try
                 {
                     await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
-                    if (cts.IsCancellationRequested)
+                    if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                         return;
                     foreach (var msg in Messages)
                     {
@@ -330,28 +338,24 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         }
         catch (Exception)
         {
-            ErrorMessage = "Не удалось загрузить историю сообщений.";
+            if (!ct.IsCancellationRequested)
+                ErrorMessage = "Не удалось загрузить историю сообщений.";
         }
     }
-
     public async Task SyncActiveConversationAsync()
     {
         var conversation = SelectedConversation;
         if (conversation == null || CurrentUserId == 0 || IsSending)
             return;
-
         try
         {
             var latest = await _chatService.GetMessagesAsync(conversation.Id);
             if (SelectedConversation?.Id != conversation.Id)
                 return;
-
-            var indexById = new System.Collections.Generic.Dictionary<int, int>(Messages.Count);
+            var indexById = new Dictionary<int, int>(Messages.Count);
             for (int i = 0; i < Messages.Count; i++)
                 indexById[Messages[i].Id] = i;
-
             bool hasUnreadIncoming = false;
-
             foreach (var msg in latest)
             {
                 if (indexById.TryGetValue(msg.Id, out int idx))
@@ -363,11 +367,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 {
                     if (msg.SenderId != CurrentUserId && !msg.IsRead)
                         hasUnreadIncoming = true;
-
                     Messages.Add(msg);
                 }
             }
-
             if (hasUnreadIncoming)
             {
                 await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
@@ -386,9 +388,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         {
         }
     }
-
     [RelayCommand]
-    public async Task LoadTasksAsync()
+    public Task LoadTasksAsync() => LoadTasksCoreAsync(CancellationToken.None);
+    private async Task LoadTasksCoreAsync(CancellationToken ct)
     {
         Tasks.Clear();
         NotifyTasksChanged();
@@ -398,16 +400,20 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         try
         {
             var items = await _taskService.GetTasksForDialogAsync(conversation.Id);
-            if (SelectedConversation?.Id != conversation.Id)
+            if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                 return;
             Tasks.Clear();
             foreach (var item in items)
                 Tasks.Add(item);
             NotifyTasksChanged();
         }
+        catch (OperationCanceledException)
+        {
+        }
         catch (Exception)
         {
-            ErrorMessage = "Не удалось загрузить закреплённые задачи.";
+            if (!ct.IsCancellationRequested)
+                ErrorMessage = "Не удалось загрузить закреплённые задачи.";
         }
     }
     [RelayCommand(CanExecute = nameof(CanCreateTask))]
@@ -720,8 +726,8 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             _callService.CallEnded -= OnCallEnded;
             _callService.MicrophoneToggled -= OnMicrophoneToggled;
         }
-        _loadMessagesCts?.Cancel();
-        _loadMessagesCts?.Dispose();
-        _loadMessagesCts = null;
+        _loadConversationCts?.Cancel();
+        _loadConversationCts?.Dispose();
+        _loadConversationCts = null;
     }
 }
