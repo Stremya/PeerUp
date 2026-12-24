@@ -27,9 +27,10 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
-        var connectionString = File.Exists("connection.local.txt")
-            ? File.ReadAllText("connection.local.txt").Trim()
-            : "Server=.\\SQLEXPRESS;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
+        var localFile = Path.Combine(AppContext.BaseDirectory, "connection.local.txt");
+        var connectionString = File.Exists(localFile)
+            ? File.ReadAllText(localFile).Trim()
+            : "Server=localhost;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True";
 
         services.AddDbContextFactory<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
