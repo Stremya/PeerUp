@@ -23,6 +23,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private IServiceScope? _pageScope;
     private User? _currentUser;
     private bool _isSyncSubscribed;
+    private string? _lastProfilesFingerprint;
 
     [ObservableProperty]
     private ViewModelBase? _currentPage;
@@ -233,9 +234,22 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             IsDatabaseConnected = true;
             DatabaseStatusText = "SQL Server: Подключено";
 
+            bool profilesChanged = !string.Equals(
+                _lastProfilesFingerprint,
+                payload.ProfilesFingerprint,
+                StringComparison.Ordinal);
+            _lastProfilesFingerprint = payload.ProfilesFingerprint;
+
             if (CurrentPage is ChatViewModel chatVm)
             {
                 _ = chatVm.SyncActiveConversationAsync();
+            }
+            else if (CurrentPage is SearchViewModel searchVm
+                && !searchVm.IsLoading
+                && !searchVm.IsCandidateModalOpen
+                && profilesChanged)
+            {
+                _ = searchVm.LoadCandidatesAsync(_currentUser.Id, _currentUser.Profile);
             }
         });
     }
@@ -422,6 +436,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         await StopBackgroundSyncAsync();
         _currentUser = null;
+        _lastProfilesFingerprint = null;
         IsAuthenticated = false;
         CurrentUserFullName = string.Empty;
         CurrentUserEmail = string.Empty;
