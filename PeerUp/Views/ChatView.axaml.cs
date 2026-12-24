@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -73,6 +74,16 @@ public partial class ChatView : UserControl
         "PeerUp");
 
     private static readonly string SettingsFilePath = Path.Combine(AppDataDir, "chat_ui_settings.json");
+
+    private static readonly string UploadsFolder = Path.Combine(
+        AppDomain.CurrentDomain.BaseDirectory,
+        "Uploads");
+
+    private static readonly ConcurrentDictionary<string, Bitmap?> MessageImageCache =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    public static readonly FuncValueConverter<string?, Bitmap?> MessageImageConverter =
+        new(LoadMessageImage);
 
     public static readonly FuncValueConverter<int, IBrush> AvatarBrushConverter =
         new(id => AvatarPalette[Math.Abs(id) % AvatarPalette.Length]);
@@ -292,6 +303,73 @@ public partial class ChatView : UserControl
 
         DataContextChanged += OnDataContextChanged;
         DetachedFromVisualTree += (_, _) => UnsubscribeVm();
+    }
+
+    private static Bitmap? LoadMessageImage(string? imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath))
+            return null;
+
+        string trimmed = imagePath.Trim();
+        if (MessageImageCache.TryGetValue(trimmed, out var cached) && cached != null)
+            return cached;
+
+        string fullPath = Path.IsPathRooted(trimmed)
+            ? trimmed
+            : Path.Combine(UploadsFolder, trimmed);
+
+        if (!File.Exists(fullPath))
+            return null;
+
+        try
+        {
+            byte[] bytes = File.ReadAllBytes(fullPath);
+            using var ms = new MemoryStream(bytes);
+            var bitmap = new Bitmap(ms);
+            MessageImageCache[trimmed] = bitmap;
+            return bitmap;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private async void OnAttachImageClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ChatViewModel vm)
+            return;
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.StorageProvider == null)
+            return;
+
+        try
+        {
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Выберите изображение для отправки",
+                AllowMultiple = false,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Изображения")
+                    {
+                        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+                    }
+                ]
+            });
+
+            var file = files.FirstOrDefault();
+            if (file == null)
+                return;
+
+            await using var stream = await file.OpenReadAsync();
+            await vm.AttachImageAsync(stream, file.Name, file.TryGetLocalPath());
+        }
+        catch (Exception)
+        {
+            vm.ErrorMessage = "Не удалось открыть выбранное изображение.";
+        }
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
