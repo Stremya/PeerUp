@@ -26,12 +26,14 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private readonly IRequestService _requestService;
     private readonly ICallService? _callService;
     private readonly ITaskService? _taskService;
+    private readonly IFileStorageService? _fileStorageService;
     private readonly DispatcherTimer _videoTimer;
 
     private int _currentUserId;
     private CancellationTokenSource? _loadConversationCts;
     private bool _disposed;
     private bool _isPollingFrames;
+    private MemoryStream? _pendingImageStream;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
@@ -45,6 +47,15 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
     private bool _isSending;
+
+    [ObservableProperty]
+    private string? _pendingImageFileName;
+
+    [ObservableProperty]
+    private string? _pendingImageLocalPath;
+
+    [ObservableProperty]
+    private Bitmap? _pendingImagePreview;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateTaskCommand))]
@@ -85,7 +96,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     private Bitmap? _remoteVideoFrame;
 
     public ChatViewModel(IChatService chatService, IRequestService requestService)
-        : this(chatService, requestService, null, null)
+        : this(chatService, requestService, null, null, null)
     {
     }
 
@@ -93,12 +104,14 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         IChatService chatService,
         IRequestService requestService,
         ICallService? callService,
-        ITaskService? taskService = null)
+        ITaskService? taskService = null,
+        IFileStorageService? fileStorageService = null)
     {
         _chatService = chatService;
         _requestService = requestService;
         _callService = callService;
         _taskService = taskService;
+        _fileStorageService = fileStorageService;
 
         _videoTimer = new DispatcherTimer(VideoFrameInterval, DispatcherPriority.Background, OnVideoTimerTick);
 
@@ -132,7 +145,6 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
     public ObservableCollection<TaskItem> Tasks { get; } = [];
 
     public bool HasTasks => Tasks.Count > 0;
-
     public int ActiveTasksCount => Tasks.Count(t => t.Status == TaskStatus.Active);
 
     public bool CanCreateTask =>
@@ -143,25 +155,24 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         && NewTaskTitle.Trim().Length <= MaxTaskTitleLength;
 
     public string SelectedCompanionName => SelectedConversation?.CompanionName ?? string.Empty;
-
     public string SelectedCompanionUniversity => SelectedConversation?.CompanionUniversity ?? string.Empty;
-
     public string SelectedCompanionInitials => SelectedConversation?.CompanionInitials ?? string.Empty;
 
     public int RemainingChars => MaxMessageLength - (DraftMessage?.Length ?? 0);
 
+    public bool HasPendingImage => _pendingImageStream != null && !string.IsNullOrWhiteSpace(PendingImageFileName);
+
     public bool CanSendMessage =>
         SelectedConversation?.Request is { Status: RequestStatus.Accepted }
         && !IsSending
-        && !string.IsNullOrWhiteSpace(DraftMessage)
-        && DraftMessage.Length <= MaxMessageLength;
+        && (
+            (!string.IsNullOrWhiteSpace(DraftMessage) && DraftMessage.Length <= MaxMessageLength)
+            || HasPendingImage
+        );
 
     public bool HasRemoteVideo => RemoteVideoFrame != null;
-
     public bool HasIncomingCall => !string.IsNullOrWhiteSpace(IncomingCallSource);
-
     public string MicrophoneButtonText => IsMicrophoneEnabled ? "Микрофон: Вкл" : "Микрофон: Выкл";
-
     public string CameraButtonText => IsCameraEnabled ? "Камера: Вкл" : "Камера: Выкл";
 
     partial void OnSelectedConversationChanged(BuddyRequestItemViewModel? value)
@@ -175,6 +186,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         CreateTaskCommand.NotifyCanExecuteChanged();
         CallStatusMessage = null;
         NewTaskTitle = string.Empty;
+        ClearPendingImage();
         _ = LoadConversationDataAsync();
     }
 
@@ -191,6 +203,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         SendMessageCommand.NotifyCanExecuteChanged();
     }
 
+    partial void OnPendingImageFileNameChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasPendingImage));
+        OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnNewTaskTitleChanged(string value)
     {
         OnPropertyChanged(nameof(CanCreateTask));
@@ -203,17 +222,10 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         CreateTaskCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnIsMicrophoneEnabledChanged(bool value) =>
-        OnPropertyChanged(nameof(MicrophoneButtonText));
-
-    partial void OnIsCameraEnabledChanged(bool value) =>
-        OnPropertyChanged(nameof(CameraButtonText));
-
-    partial void OnIncomingCallSourceChanged(string? value) =>
-        OnPropertyChanged(nameof(HasIncomingCall));
-
-    partial void OnRemoteVideoFrameChanged(Bitmap? value) =>
-        OnPropertyChanged(nameof(HasRemoteVideo));
+    partial void OnIsMicrophoneEnabledChanged(bool value) => OnPropertyChanged(nameof(MicrophoneButtonText));
+    partial void OnIsCameraEnabledChanged(bool value) => OnPropertyChanged(nameof(CameraButtonText));
+    partial void OnIncomingCallSourceChanged(string? value) => OnPropertyChanged(nameof(HasIncomingCall));
+    partial void OnRemoteVideoFrameChanged(Bitmap? value) => OnPropertyChanged(nameof(HasRemoteVideo));
 
     partial void OnIsInCallChanged(bool value)
     {
@@ -221,13 +233,58 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             return;
 
         if (value && _callService != null)
-        {
             _videoTimer.Start();
-        }
         else
-        {
             StopVideoPollingAndClearFrames();
+    }
+
+    [RelayCommand]
+    public void ClearPendingImage()
+    {
+        _pendingImageStream?.Dispose();
+        _pendingImageStream = null;
+
+        var prev = PendingImagePreview;
+        PendingImagePreview = null;
+        PendingImageFileName = null;
+        PendingImageLocalPath = null;
+        prev?.Dispose();
+
+        OnPropertyChanged(nameof(HasPendingImage));
+        OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
+    }
+
+    public async Task AttachImageAsync(Stream stream, string fileName, string? localPath = null)
+    {
+        ClearPendingImage();
+
+        var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        memory.Position = 0;
+
+        Bitmap? preview = null;
+        try
+        {
+            preview = new Bitmap(memory);
+            memory.Position = 0;
         }
+        catch
+        {
+            preview?.Dispose();
+            memory.Dispose();
+            ErrorMessage = "Выбранный файл не является корректным изображением.";
+            return;
+        }
+
+        _pendingImageStream = memory;
+        PendingImageFileName = fileName;
+        PendingImageLocalPath = localPath;
+        PendingImagePreview = preview;
+
+        OnPropertyChanged(nameof(HasPendingImage));
+        OnPropertyChanged(nameof(CanSendMessage));
+        SendMessageCommand.NotifyCanExecuteChanged();
     }
 
     public async Task LoadConversationsAsync(int currentUserId, int? preselectRequestId = null)
@@ -263,13 +320,9 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     : Conversations.FirstOrDefault();
 
             if (ReferenceEquals(SelectedConversation, target))
-            {
                 await LoadConversationDataAsync();
-            }
             else
-            {
                 SelectedConversation = target;
-            }
         }
         catch (Exception)
         {
@@ -303,11 +356,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         var conversation = SelectedConversation;
         if (conversation == null)
             return;
+
         try
         {
             var history = await _chatService.GetMessagesAsync(conversation.Id);
             if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                 return;
+
             bool hasUnreadIncoming = false;
             foreach (var msg in history)
             {
@@ -315,6 +370,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     hasUnreadIncoming = true;
                 Messages.Add(msg);
             }
+
             if (hasUnreadIncoming && CurrentUserId != 0)
             {
                 try
@@ -322,6 +378,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
                     if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                         return;
+
                     foreach (var msg in Messages)
                     {
                         if (msg.SenderId != CurrentUserId)
@@ -342,25 +399,29 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 ErrorMessage = "Не удалось загрузить историю сообщений.";
         }
     }
+
     public async Task SyncActiveConversationAsync()
     {
         var conversation = SelectedConversation;
         if (conversation == null || CurrentUserId == 0 || IsSending)
             return;
+
         try
         {
             var latest = await _chatService.GetMessagesAsync(conversation.Id);
             if (SelectedConversation?.Id != conversation.Id)
                 return;
+
             var indexById = new Dictionary<int, int>(Messages.Count);
             for (int i = 0; i < Messages.Count; i++)
                 indexById[Messages[i].Id] = i;
+
             bool hasUnreadIncoming = false;
             foreach (var msg in latest)
             {
                 if (indexById.TryGetValue(msg.Id, out int idx))
                 {
-                    if (Messages[idx].IsRead != msg.IsRead)
+                    if (Messages[idx].IsRead != msg.IsRead || Messages[idx].ImagePath != msg.ImagePath)
                         Messages[idx] = msg;
                 }
                 else
@@ -370,6 +431,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                     Messages.Add(msg);
                 }
             }
+
             if (hasUnreadIncoming)
             {
                 await _chatService.MarkAsReadAsync(conversation.Id, CurrentUserId);
@@ -388,8 +450,10 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         {
         }
     }
+
     [RelayCommand]
     public Task LoadTasksAsync() => LoadTasksCoreAsync(CancellationToken.None);
+
     private async Task LoadTasksCoreAsync(CancellationToken ct)
     {
         Tasks.Clear();
@@ -397,11 +461,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
         var conversation = SelectedConversation;
         if (conversation == null || _taskService == null)
             return;
+
         try
         {
             var items = await _taskService.GetTasksForDialogAsync(conversation.Id);
             if (ct.IsCancellationRequested || SelectedConversation?.Id != conversation.Id)
                 return;
+
             Tasks.Clear();
             foreach (var item in items)
                 Tasks.Add(item);
@@ -416,14 +482,17 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
                 ErrorMessage = "Не удалось загрузить закреплённые задачи.";
         }
     }
+
     [RelayCommand(CanExecute = nameof(CanCreateTask))]
     public async Task CreateTaskAsync()
     {
         if (!CanCreateTask || _taskService == null || SelectedConversation == null || CurrentUserId == 0)
             return;
+
         string title = NewTaskTitle.Trim();
         IsTaskBusy = true;
         ErrorMessage = null;
+
         try
         {
             var created = await _taskService.CreateTaskAsync(SelectedConversation.Id, CurrentUserId, title);
@@ -446,13 +515,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IsTaskBusy = false;
         }
     }
+
     [RelayCommand]
     public async Task CompleteTaskAsync(TaskItem? task)
     {
         if (task == null || _taskService == null || CurrentUserId == 0 || IsTaskBusy)
             return;
+
         IsTaskBusy = true;
         ErrorMessage = null;
+
         try
         {
             bool ok = await _taskService.CompleteTaskAsync(task.Id, CurrentUserId);
@@ -470,13 +542,16 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IsTaskBusy = false;
         }
     }
+
     [RelayCommand]
     public async Task DeleteTaskAsync(TaskItem? task)
     {
         if (task == null || _taskService == null || CurrentUserId == 0 || IsTaskBusy)
             return;
+
         IsTaskBusy = true;
         ErrorMessage = null;
+
         try
         {
             bool ok = await _taskService.DeleteTaskAsync(task.Id, CurrentUserId);
@@ -499,34 +574,61 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IsTaskBusy = false;
         }
     }
+
     private void NotifyTasksChanged()
     {
         OnPropertyChanged(nameof(HasTasks));
         OnPropertyChanged(nameof(ActiveTasksCount));
     }
+
     [RelayCommand(CanExecute = nameof(CanSendMessage))]
     public async Task SendMessageAsync()
     {
         if (!CanSendMessage || SelectedConversation == null || CurrentUserId == 0)
             return;
+
         string content = DraftMessage.Trim();
+        bool hasImage = HasPendingImage;
+
         IsSending = true;
         ErrorMessage = null;
+
         try
         {
-            await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);
+            if (hasImage)
+            {
+                _pendingImageStream!.Position = 0;
+                await _chatService.SendImageAsync(
+                    SelectedConversation.Id,
+                    CurrentUserId,
+                    _pendingImageStream,
+                    PendingImageFileName!);
+
+                if (!string.IsNullOrWhiteSpace(content))
+                    await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);
+
+                ClearPendingImage();
+            }
+            else
+            {
+                await _chatService.SendMessageAsync(SelectedConversation.Id, CurrentUserId, content);
+            }
+
             DraftMessage = string.Empty;
             await LoadMessagesAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            ErrorMessage = "Не удалось отправить сообщение.";
+            ErrorMessage = hasImage
+                ? $"Не удалось отправить изображение: {ex.Message}"
+                : "Не удалось отправить сообщение.";
         }
         finally
         {
             IsSending = false;
         }
     }
+
     [RelayCommand]
     public async Task StartCallAsync()
     {
@@ -545,14 +647,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Не указан адрес или порт собеседника для звонка.";
             return;
         }
+
         try
         {
             CallStatusMessage = $"Вызов {CallTargetHost}:{CallTargetPort}...";
             await _callService.StartOutgoingCallAsync(CallTargetHost.Trim(), CallTargetPort);
             IsInCall = _callService.IsInCall;
-            CallStatusMessage = IsInCall
-            ? "Созвон активен."
-            : "Собеседник не принял вызов.";
+            CallStatusMessage = IsInCall ? "Созвон активен." : "Собеседник не принял вызов.";
         }
         catch (Exception)
         {
@@ -560,11 +661,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Не удалось начать созвон.";
         }
     }
+
     [RelayCommand]
     public async Task AcceptIncomingCallAsync()
     {
         if (_callService == null)
             return;
+
         try
         {
             await _callService.AcceptIncomingCallAsync();
@@ -577,11 +680,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Не удалось принять звонок.";
         }
     }
+
     [RelayCommand]
     public async Task HangUpAsync()
     {
         if (_callService == null)
             return;
+
         try
         {
             await _callService.HangUpAsync();
@@ -596,51 +701,51 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IncomingCallSource = null;
         }
     }
+
     [RelayCommand]
     public void ToggleMicrophone()
     {
         if (_callService == null)
             return;
+
         bool next = !IsMicrophoneEnabled;
         _callService.ToggleMicrophone(next);
         IsMicrophoneEnabled = next;
     }
+
     [RelayCommand]
     public void ToggleCamera()
     {
         if (_callService == null)
             return;
+
         bool next = !IsCameraEnabled;
         _callService.ToggleCamera(next);
         IsCameraEnabled = next;
     }
+
     private async void OnVideoTimerTick(object? sender, EventArgs e)
     {
         if (_disposed || !IsInCall || _callService == null || _isPollingFrames)
             return;
+
         _isPollingFrames = true;
         try
         {
             byte[]? localBytes = null;
-            try
-            {
-                localBytes = await _callService.GetLocalVideoFrameBytesAsync();
-            }
-            catch (Exception)
-            {
-            }
+            try { localBytes = await _callService.GetLocalVideoFrameBytesAsync(); }
+            catch (Exception) { }
+
             if (_disposed || !IsInCall)
                 return;
+
             byte[]? remoteBytes = null;
-            try
-            {
-                remoteBytes = await _callService.GetRemoteVideoFrameBytesAsync();
-            }
-            catch (Exception)
-            {
-            }
+            try { remoteBytes = await _callService.GetRemoteVideoFrameBytesAsync(); }
+            catch (Exception) { }
+
             if (_disposed || !IsInCall)
                 return;
+
             ReplaceFrame(ref _localVideoFrame, nameof(LocalVideoFrame), localBytes);
             ReplaceFrame(ref _remoteVideoFrame, nameof(RemoteVideoFrame), remoteBytes);
         }
@@ -649,10 +754,12 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             _isPollingFrames = false;
         }
     }
+
     private void ReplaceFrame(ref Bitmap? targetField, string propertyName, byte[]? jpegBytes)
     {
         if (jpegBytes is null || jpegBytes.Length == 0)
             return;
+
         Bitmap? nextBitmap = null;
         try
         {
@@ -664,11 +771,13 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             nextBitmap?.Dispose();
             return;
         }
+
         var previous = targetField;
         targetField = nextBitmap;
         OnPropertyChanged(propertyName);
         previous?.Dispose();
     }
+
     private void StopVideoPollingAndClearFrames()
     {
         _videoTimer.Stop();
@@ -684,6 +793,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             remote?.Dispose();
         }
     }
+
     private void OnIncomingCallReceived(string callerId)
     {
         Dispatcher.UIThread.Post(() =>
@@ -694,6 +804,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = $"Входящий звонок: {callerId}";
         });
     }
+
     private void OnCallEnded()
     {
         Dispatcher.UIThread.Post(() =>
@@ -705,6 +816,7 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             CallStatusMessage = "Звонок завершён.";
         });
     }
+
     private void OnMicrophoneToggled(bool enabled)
     {
         Dispatcher.UIThread.Post(() =>
@@ -714,18 +826,23 @@ public partial class ChatViewModel : ViewModelBase, IDisposable
             IsMicrophoneEnabled = enabled;
         });
     }
+
     public void Dispose()
     {
         if (_disposed)
             return;
+
         _disposed = true;
+        ClearPendingImage();
         StopVideoPollingAndClearFrames();
+
         if (_callService != null)
         {
             _callService.IncomingCallReceived -= OnIncomingCallReceived;
             _callService.CallEnded -= OnCallEnded;
             _callService.MicrophoneToggled -= OnMicrophoneToggled;
         }
+
         _loadConversationCts?.Cancel();
         _loadConversationCts?.Dispose();
         _loadConversationCts = null;
