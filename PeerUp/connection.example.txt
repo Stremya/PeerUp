@@ -1,0 +1,1 @@
+Server=здесь название сервера бд;Database=PeerUpDb;Trusted_Connection=True;TrustServerCertificate=True
