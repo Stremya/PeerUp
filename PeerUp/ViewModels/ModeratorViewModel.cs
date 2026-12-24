@@ -13,6 +13,7 @@ namespace PeerUp.ViewModels;
 public partial class ModeratorViewModel : ViewModelBase
 {
     private readonly IModerationService? _moderationService;
+    private readonly IProfileService? _profileService;
     private readonly List<Complaint> _allComplaints = [];
     private int _moderatorId;
 
@@ -37,22 +38,44 @@ public partial class ModeratorViewModel : ViewModelBase
     [ObservableProperty]
     private string? _statusMessage;
 
+    [ObservableProperty]
+    private bool _isProfileModalOpen;
+
+    [ObservableProperty]
+    private bool _isLoadingProfile;
+
+    [ObservableProperty]
+    private Profile? _reportedUserProfile;
+
     public ModeratorViewModel()
-        : this(null)
+        : this(null, null)
     {
     }
 
     public ModeratorViewModel(IModerationService? moderationService)
+        : this(moderationService, null)
+    {
+    }
+
+    public ModeratorViewModel(
+        IModerationService? moderationService,
+        IProfileService? profileService)
     {
         _moderationService = moderationService;
+        _profileService = profileService;
     }
 
     public ObservableCollection<Complaint> Complaints { get; } = [];
 
     public bool HasSelectedComplaint => SelectedComplaint != null;
 
+    public bool IsSelfReport =>
+        SelectedComplaint != null &&
+        _moderatorId > 0 &&
+        SelectedComplaint.ReportedUserId == _moderatorId;
+
     public bool CanModerateSelected =>
-        SelectedComplaint is { Status: ComplaintStatus.Pending } && !IsBusy;
+        SelectedComplaint is { Status: ComplaintStatus.Pending } && !IsBusy && !IsSelfReport;
 
     public string PendingCountText =>
         $"{_allComplaints.Count(c => c.Status == ComplaintStatus.Pending)} новых";
@@ -60,10 +83,13 @@ public partial class ModeratorViewModel : ViewModelBase
     partial void OnSelectedComplaintChanged(Complaint? value)
     {
         OnPropertyChanged(nameof(HasSelectedComplaint));
+        OnPropertyChanged(nameof(IsSelfReport));
         OnPropertyChanged(nameof(CanModerateSelected));
         ModeratorComment = string.Empty;
         ErrorMessage = null;
         StatusMessage = null;
+        IsProfileModalOpen = false;
+        ReportedUserProfile = null;
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -105,6 +131,8 @@ public partial class ModeratorViewModel : ViewModelBase
 
             ApplyFilter();
             OnPropertyChanged(nameof(PendingCountText));
+            OnPropertyChanged(nameof(IsSelfReport));
+            OnPropertyChanged(nameof(CanModerateSelected));
         }
         catch (Exception ex)
         {
@@ -133,19 +161,49 @@ public partial class ModeratorViewModel : ViewModelBase
         UpdateComplaintAsync(ComplaintStatus.Resolved, banUser: true);
 
     [RelayCommand]
-    private void OpenReportedProfile()
+    private async Task OpenReportedProfileAsync()
     {
         if (SelectedComplaint == null)
             return;
 
-        StatusMessage = $"Запрошен профиль пользователя #{SelectedComplaint.ReportedUserId}.";
+        ErrorMessage = null;
+        ReportedUserProfile = SelectedComplaint.ReportedUser?.Profile;
+        IsProfileModalOpen = true;
+
+        if (_profileService == null)
+            return;
+
+        IsLoadingProfile = true;
+        try
+        {
+            var loaded = await _profileService.GetProfileAsync(SelectedComplaint.ReportedUserId);
+            if (loaded != null)
+                ReportedUserProfile = loaded;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Не удалось загрузить профиль пользователя.";
+        }
+        finally
+        {
+            IsLoadingProfile = false;
+        }
     }
+
+    [RelayCommand]
+    private void CloseReportedProfile() => IsProfileModalOpen = false;
 
     private async Task UpdateComplaintAsync(ComplaintStatus targetStatus, bool banUser)
     {
         if (SelectedComplaint == null)
         {
             ErrorMessage = "Выберите жалобу.";
+            return;
+        }
+
+        if (SelectedComplaint.ReportedUserId == _moderatorId)
+        {
+            ErrorMessage = "Нельзя рассматривать жалобу или применять санкции к самому себе.";
             return;
         }
 
@@ -177,6 +235,9 @@ public partial class ModeratorViewModel : ViewModelBase
             }
 
             SelectedComplaint.Status = targetStatus;
+            SelectedComplaint.ModeratorComment = string.IsNullOrWhiteSpace(comment) ? null : comment;
+            SelectedComplaint.ModeratorId = _moderatorId;
+            OnPropertyChanged(nameof(SelectedComplaint));
             OnPropertyChanged(nameof(PendingCountText));
             OnPropertyChanged(nameof(CanModerateSelected));
             ApplyFilter();

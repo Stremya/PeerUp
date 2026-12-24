@@ -29,14 +29,16 @@ namespace PeerUp.Services
             try
             {
                 var currentUser = await _dbContext.Users
-                    .Include(u => u.Profile!) // 1. Грузим профиль
-                        .ThenInclude(p => p.ProfileSubjects) // 2. Внутри профиля грузим связи с предметами
-                            .ThenInclude(ps => ps.Subject)   // 3. Внутри связи грузим сам предмет (название)
+                    .AsNoTracking()
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.ProfileSubjects)
+                            .ThenInclude(ps => ps.Subject)
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
-                    .Include(u => u.Profile!) // 4. Снова указываем на профиль
-                        .ThenInclude(p => p.AvailabilitySlots) // 5. И грузим слоты времени напрямую из него
+                    .Include(u => u.Profile!)
+                        .ThenInclude(p => p.AvailabilitySlots)
+                    .AsSplitQuery()
                     .FirstOrDefaultAsync(u => u.Id == currentUserId);
 
                 if (currentUser?.Profile == null)
@@ -45,8 +47,8 @@ namespace PeerUp.Services
                     return new List<MatchResult>();
                 }
 
-                // нахождение ВСЕХ остальных пользователей (кроме самого себя и заблокированных)
                 var candidates = await _dbContext.Users
+                    .AsNoTracking()
                     .Where(u => u.Id != currentUserId && !u.IsBlocked)
                     .Include(u => u.Profile)
                         .ThenInclude(p => p!.ProfileSubjects)
@@ -56,15 +58,12 @@ namespace PeerUp.Services
                             .ThenInclude(ps => ps.StudyGoal)
                     .Include(u => u.Profile)
                         .ThenInclude(p => p!.AvailabilitySlots)
+                    .AsSplitQuery()
                     .ToListAsync();
 
                 if (candidates.Count == 0)
-                {
                     return new List<MatchResult>();
-                }
 
-                // Передача данных в чистый движок матчинга 
-                // Движок считает баллы и возвращает отсортированный список
                 var matches = await _matchingEngine.CalculateMatchesAsync(currentUser, candidates);
 
                 _logger.Log($"[Search] Найдено {matches.Count} подходящих кандидатов для User {currentUserId}.");
@@ -73,20 +72,20 @@ namespace PeerUp.Services
             catch (Exception ex)
             {
                 _logger.Log($"[Search] Ошибка при поиске кандидатов: {ex.Message}");
-                throw; 
+                throw;
             }
         }
 
-        // Поиск по фильтрам 
+        // Поиск по фильтрам
         public async Task<List<MatchResult>> SearchByFiltersAsync(int currentUserId, string query, int? subjectId, int? goalId)
         {
             try
             {
                 var currentUser = await _dbContext.Users
+                    .AsNoTracking()
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject!)
-                                
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
@@ -98,13 +97,12 @@ namespace PeerUp.Services
                 if (currentUser?.Profile == null)
                     return new List<MatchResult>();
 
-                // Базовый запрос кандидатов
                 var candidatesQuery = _dbContext.Users
+                    .AsNoTracking()
                     .Where(u => u.Id != currentUserId && !u.IsBlocked && u.Profile != null)
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.Subject!)
-                                
                     .Include(u => u.Profile!)
                         .ThenInclude(p => p.ProfileSubjects)
                             .ThenInclude(ps => ps.StudyGoal)
@@ -113,7 +111,6 @@ namespace PeerUp.Services
                     .AsSplitQuery()
                     .AsQueryable();
 
-                // Текстовый поиск: имя, вуз, email
                 if (!string.IsNullOrWhiteSpace(query))
                 {
                     var q = query.Trim().ToLowerInvariant();
@@ -123,14 +120,12 @@ namespace PeerUp.Services
                         (u.Email.ToLower().Contains(q)));
                 }
 
-                // Фильтр по предмету
                 if (subjectId.HasValue)
                 {
                     candidatesQuery = candidatesQuery.Where(u =>
                         u.Profile!.ProfileSubjects.Any(ps => ps.SubjectId == subjectId.Value));
                 }
 
-                // Фильтр по цели обучения
                 if (goalId.HasValue)
                 {
                     candidatesQuery = candidatesQuery.Where(u =>

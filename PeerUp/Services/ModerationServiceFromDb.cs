@@ -26,11 +26,6 @@ namespace PeerUp.Services
             try
             {
                 if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return null;
-                if (string.IsNullOrWhiteSpace(reason))
-                {
-                    _logger.Log($"[Mod] Пустая причина жалобы от Id={reporterId}");
-                    return null;
-                }
 
                 if (reporterId == reportedUserId)
                 {
@@ -78,17 +73,17 @@ namespace PeerUp.Services
             // ПРОВЕРКА ПРАВ ДОСТУПА
             await EnsureModeratorRightsAsync(moderatorId);
 
-            var query = _dbContext.Complaints.AsQueryable();
+            var query = _dbContext.Complaints.AsNoTracking().AsQueryable();
 
             if (statusFilter.HasValue)
                 query = query.Where(c => c.Status == statusFilter.Value);
 
             return await query
                 .Include(c => c.Reporter)
-                    .ThenInclude(u => u.Profile) // Имя репортера
+                    .ThenInclude(u => u!.Profile) // Имя репортера
                 .Include(c => c.ReportedUser)
-                    .ThenInclude(u => u.Profile) // Имя нарушителя
-                .Include(c => c.Moderator)       // ← НОВОЕ: данные модератора
+                    .ThenInclude(u => u!.Profile) // Имя нарушителя
+                .Include(c => c.Moderator)       // Данные модератора
                 .OrderByDescending(c => c.CreatedAt)
                 .ToListAsync();
         }
@@ -100,6 +95,9 @@ namespace PeerUp.Services
             var complaint = await _dbContext.Complaints.FindAsync(complaintId);
             if (complaint == null || complaint.Status != ComplaintStatus.Pending)
                 throw new InvalidOperationException("Жалоба не найдена или уже обработана.");
+
+            if (complaint.ReportedUserId == moderatorId)
+                throw new InvalidOperationException("Нельзя рассматривать жалобу или блокировать самого себя.");
 
             complaint.Status = ComplaintStatus.Resolved;
             complaint.ModeratorComment = comment;
@@ -128,6 +126,9 @@ namespace PeerUp.Services
             if (complaint == null || complaint.Status != ComplaintStatus.Pending)
                 throw new InvalidOperationException("Жалоба не найдена или уже обработана.");
 
+            if (complaint.ReportedUserId == moderatorId)
+                throw new InvalidOperationException("Нельзя рассматривать жалобу или блокировать самого себя.");
+
             complaint.Status = ComplaintStatus.Rejected;
             complaint.ModeratorComment = comment;
             complaint.ModeratorId = moderatorId;
@@ -139,7 +140,7 @@ namespace PeerUp.Services
         // --- ВСПОМОГАТЕЛЬНЫЙ МЕТОД ПРОВЕРКИ РОЛИ ---
         private async Task EnsureModeratorRightsAsync(int userId)
         {
-            var user = await _dbContext.Users.FindAsync(userId);
+            var user = await _dbContext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
                 throw new UnauthorizedAccessException("Пользователь не найден.");
 

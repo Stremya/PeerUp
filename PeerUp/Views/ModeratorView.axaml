@@ -69,15 +69,13 @@
                             BorderBrush="#66F59E0B"
                             BorderThickness="1"
                             CornerRadius="999"
-                            Padding="10,3"                         
+                            Padding="10,3"
                             VerticalAlignment="Center">
 						<TextBlock Text="{Binding PendingCountText}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource WarningAmberBrush}" />
 					</Border>
-
-				
 				</Grid>
 
 				<!-- Поиск -->
@@ -204,9 +202,21 @@
 				</StackPanel>
 			</Border>
 
-			<!-- Прогресс / Ошибка / Статус -->
+			<!-- Прогресс / Саможалоба / Ошибка / Статус -->
 			<StackPanel Grid.Row="1">
 				<ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
+
+				<Border Background="#26F59E0B"
+                        BorderBrush="#66F59E0B"
+                        BorderThickness="0,0,0,1"
+                        Padding="28,10"
+                        IsVisible="{Binding IsSelfReport}">
+					<TextBlock Text="Это жалоба на ваш собственный аккаунт — рассматривать и блокировать её нельзя."
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WarningAmberBrush}"
+                               TextWrapping="Wrap" />
+				</Border>
 
 				<Border Background="#1FEF4444"
                         BorderBrush="#66EF4444"
@@ -483,5 +493,95 @@
 			</Border>
 
 		</Grid>
+
+		<!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ НАРУШИТЕЛЯ -->
+		<Border Grid.Column="0"
+		        Grid.ColumnSpan="2"
+		        Background="#AA0F172A"
+		        IsVisible="{Binding IsProfileModalOpen}">
+			<Border Background="{DynamicResource BgSurfaceBrush}"
+			        BorderBrush="{DynamicResource BorderDefaultBrush}"
+			        BorderThickness="1"
+			        CornerRadius="16"
+			        Padding="24"
+			        Width="520"
+			        MaxHeight="620"
+			        HorizontalAlignment="Center"
+			        VerticalAlignment="Center">
+				<Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+					<Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+						<StackPanel Grid.Column="0" Spacing="2">
+							<TextBlock Text="Профиль пользователя"
+							           FontSize="18"
+							           FontWeight="Bold"
+							           Foreground="{DynamicResource TextPrimaryBrush}" />
+							<TextBlock Text="{Binding SelectedComplaint.ReportedUserId, StringFormat='User ID: #{0}', FallbackValue=''}"
+							           FontSize="12"
+							           Foreground="{DynamicResource TextMutedBrush}" />
+						</StackPanel>
+
+						<Button Grid.Column="1"
+						        Content="Закрыть"
+						        Command="{Binding CloseReportedProfileCommand}"
+						        Height="32"
+						        Padding="12,0"
+						        CornerRadius="8"
+						        Background="Transparent"
+						        BorderBrush="{DynamicResource BorderDefaultBrush}"
+						        BorderThickness="1"
+						        Foreground="{DynamicResource TextSecondaryBrush}" />
+					</Grid>
+
+					<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+						<StackPanel Spacing="14">
+							<ProgressBar IsIndeterminate="True"
+							             Height="3"
+							             IsVisible="{Binding IsLoadingProfile}" />
+
+							<Border Background="{DynamicResource BgPrimaryBrush}"
+							        BorderBrush="{DynamicResource BorderSoftBrush}"
+							        BorderThickness="1"
+							        CornerRadius="12"
+							        Padding="16"
+							        IsVisible="{Binding ReportedUserProfile, Converter={x:Static ObjectConverters.IsNotNull}}">
+								<StackPanel Spacing="8">
+									<TextBlock Text="{Binding ReportedUserProfile.FullName, FallbackValue='Имя не указано'}"
+									           FontSize="16"
+									           FontWeight="Bold"
+									           Foreground="{DynamicResource TextPrimaryBrush}" />
+									<TextBlock Text="{Binding ReportedUserProfile.University, StringFormat='Вуз: {0}', FallbackValue=''}"
+									           FontSize="13"
+									           Foreground="{DynamicResource TextSecondaryBrush}" />
+									<TextBlock Text="{Binding ReportedUserProfile.TimeZoneOffset, StringFormat='Часовой пояс: UTC{0:+0;-0;0}', FallbackValue=''}"
+									           FontSize="12"
+									           Foreground="{DynamicResource TextMutedBrush}" />
+									<TextBlock Text="{Binding ReportedUserProfile.Bio, FallbackValue='О себе не заполнено'}"
+									           FontSize="13"
+									           TextWrapping="Wrap"
+									           Foreground="{DynamicResource TextSecondaryBrush}" />
+								</StackPanel>
+							</Border>
+
+							<TextBlock Text="Профиль не найден или ещё не заполнен."
+							           FontSize="13"
+							           Foreground="{DynamicResource TextMutedBrush}"
+							           IsVisible="{Binding ReportedUserProfile, Converter={x:Static ObjectConverters.IsNull}}" />
+						</StackPanel>
+					</ScrollViewer>
+
+					<Button Grid.Row="2"
+					        Content="Готово"
+					        Command="{Binding CloseReportedProfileCommand}"
+					        HorizontalAlignment="Right"
+					        Height="36"
+					        Padding="18,0"
+					        CornerRadius="8"
+					        Background="{DynamicResource AccentIndigoBrush}"
+					        Foreground="#FFFFFF"
+					        FontWeight="SemiBold" />
+				</Grid>
+			</Border>
+		</Border>
+
 	</Grid>
 </UserControl>

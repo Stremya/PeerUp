@@ -158,7 +158,8 @@ public partial class SearchViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenCandidateModalAsync(MatchResult? candidate)
     {
-        if (!TryGetTargetUserId(candidate, out int targetUserId)) return;
+        if (!TryGetTargetUserId(candidate, out int targetUserId)) 
+            return;
 
         SelectedCandidate = candidate;
         ReportReason = string.Empty;
@@ -212,7 +213,8 @@ public partial class SearchViewModel : ViewModelBase
     private async Task ReportCandidateAsync(MatchResult? candidate = null)
     {
         var target = candidate ?? SelectedCandidate;
-        if (!TryGetTargetUserId(target, out int targetUserId)) return;
+        if (!TryGetTargetUserId(target, out int targetUserId)) 
+            return;
 
         if (_moderationService == null)
         {
@@ -266,7 +268,8 @@ public partial class SearchViewModel : ViewModelBase
 
     private void QueueFilterRefresh()
     {
-        if (_currentUserId == 0) return;
+        if (_currentUserId == 0)
+            return;
 
         _filterCts?.Cancel();
         _filterCts?.Dispose();
@@ -277,7 +280,8 @@ public partial class SearchViewModel : ViewModelBase
 
     private async Task ApplyFiltersCoreAsync(CancellationToken ct)
     {
-        if (_currentUserId == 0) return;
+        if (_currentUserId == 0)
+            return;
 
         int version = ++_filterVersion;
         IsLoading = true;
@@ -301,7 +305,6 @@ public partial class SearchViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            // Устаревший запрос отменён при новой смене фильтров
         }
         catch (Exception)
         {
