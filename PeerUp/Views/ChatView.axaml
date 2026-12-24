@@ -808,7 +808,18 @@
 												</Border.BorderBrush>
 
 												<StackPanel Spacing="6">
+													<Border CornerRadius="10"
+                                                            ClipToBounds="True"
+                                                            HorizontalAlignment="Left"
+                                                            IsVisible="{Binding ImagePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+														<Image Source="{Binding ImagePath, Converter={x:Static views:ChatView.MessageImageConverter}}"
+                                                               MaxWidth="360"
+                                                               MaxHeight="280"
+                                                               Stretch="Uniform" />
+													</Border>
+
 													<TextBlock Text="{Binding Content}"
+                                                               IsVisible="{Binding Content, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                                FontSize="{Binding #Root.BubbleFontSize}"
                                                                LineHeight="{Binding #Root.BubbleLineHeight}"
                                                                TextWrapping="Wrap">
@@ -1056,9 +1067,86 @@
                                 BorderBrush="{DynamicResource BorderDefaultBrush}"
                                 BorderThickness="0,1,0,0"
                                 Padding="20,12,20,12">
-							<StackPanel Spacing="6">
-								<Grid ColumnDefinitions="*,12,Auto">
-									<TextBox Grid.Column="0"
+							<StackPanel Spacing="8">
+
+								<Border IsVisible="{Binding HasPendingImage}"
+                                        Background="{DynamicResource BgPrimaryBrush}"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="10,8">
+									<Grid ColumnDefinitions="Auto,12,*,12,Auto">
+										<Border Grid.Column="0"
+                                                Width="52"
+                                                Height="52"
+                                                CornerRadius="8"
+                                                ClipToBounds="True"
+                                                Background="{DynamicResource BgSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderSoftBrush}"
+                                                BorderThickness="1">
+											<Image Source="{Binding PendingImagePreview}"
+                                                   Stretch="UniformToFill" />
+										</Border>
+
+										<StackPanel Grid.Column="2"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="2">
+											<TextBlock Text="{Binding PendingImageFileName}"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="Изображение готово к отправке"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource TextMutedBrush}" />
+										</StackPanel>
+
+										<Button Grid.Column="4"
+                                                Command="{Binding ClearPendingImageCommand}"
+                                                ToolTip.Tip="Убрать изображение"
+                                                Width="32"
+                                                Height="32"
+                                                Padding="0"
+                                                CornerRadius="8"
+                                                VerticalAlignment="Center"
+                                                Background="#14EF4444"
+                                                BorderBrush="#55EF4444"
+                                                BorderThickness="1"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center">
+											<Path Data="M4,4 L12,12 M12,4 L4,12"
+                                                  Stroke="{DynamicResource DangerRedBrush}"
+                                                  StrokeThickness="1.8"
+                                                  StrokeLineCap="Round"
+                                                  Width="11"
+                                                  Height="11"
+                                                  Stretch="Uniform" />
+										</Button>
+									</Grid>
+								</Border>
+
+								<Grid ColumnDefinitions="Auto,10,*,12,Auto">
+									<Button Grid.Column="0"
+                                            Click="OnAttachImageClick"
+                                            IsEnabled="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            ToolTip.Tip="Прикрепить изображение"
+                                            Width="42"
+                                            Height="42"
+                                            Padding="0"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource BgPrimaryBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path Data="M16.5,6 V17.5 C16.5,19.71 14.71,21.5 12.5,21.5 C10.29,21.5 8.5,19.71 8.5,17.5 V5 C8.5,3.62 9.62,2.5 11,2.5 C12.38,2.5 13.5,3.62 13.5,5 V15.5 C13.5,16.05 13.05,16.5 12.5,16.5 C11.95,16.5 11.5,16.05 11.5,15.5 V6 H10 V15.5 C10,16.88 11.12,18 12.5,18 C13.88,18 15,16.88 15,15.5 V5 C15,2.79 13.21,1 11,1 C8.79,1 7,2.79 7,5 V17.5 C7,20.54 9.46,23 12.5,23 C15.54,23 18,20.54 18,17.5 V6 H16.5 Z"
+                                              Fill="{DynamicResource TextSecondaryBrush}"
+                                              Width="18"
+                                              Height="18"
+                                              Stretch="Uniform" />
+									</Button>
+
+									<TextBox Grid.Column="2"
                                              Classes="input"
                                              Text="{Binding DraftMessage, Mode=TwoWay}"
                                              IsEnabled="{Binding !IsSending}"
@@ -1072,7 +1160,7 @@
 										</TextBox.KeyBindings>
 									</TextBox>
 
-									<Button Grid.Column="2"
+									<Button Grid.Column="4"
                                             Command="{Binding SendMessageCommand}"
                                             Height="42"
                                             Padding="20,0"

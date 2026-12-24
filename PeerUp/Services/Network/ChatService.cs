@@ -113,7 +113,7 @@ namespace PeerUp.Services.Network
                 SenderId = senderId,
                 Content = "", // Текст пустой
                 ImagePath = savedPath, // Сюда кладем имя файла
-                SendAt = DateTime.UtcNow
+                SendAt = DateTime.Now
             };
 
             await _dbContext.ChatMessages.AddAsync(message);
