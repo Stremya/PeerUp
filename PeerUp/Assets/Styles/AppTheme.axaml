@@ -1,0 +1,258 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<Styles.Resources>
+		<FontFamily x:Key="AppFont">Inter, Segoe UI, Arial</FontFamily>
+	</Styles.Resources>
+
+	<!-- Базовые настройки окна -->
+	<Style Selector="Window">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		<Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+	</Style>
+
+	<!-- ТИПОГРАФИКА -->
+	<Style Selector="TextBlock.h1">
+		<Setter Property="FontSize" Value="26" />
+		<Setter Property="FontWeight" Value="ExtraBold" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+
+	<Style Selector="TextBlock.h2">
+		<Setter Property="FontSize" Value="17" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+
+	<Style Selector="TextBlock.h3">
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+
+	<Style Selector="TextBlock.sub">
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+
+	<Style Selector="TextBlock.cap">
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{DynamicResource TextSubtleBrush}" />
+		<Setter Property="LetterSpacing" Value="0.8" />
+	</Style>
+
+	<!-- КАРТОЧКИ И ТЕГИ -->
+	<Style Selector="Border.card">
+		<Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="12" />
+	</Style>
+
+	<Style Selector="Border.card-soft">
+		<Setter Property="Background" Value="{DynamicResource BgCardSoftBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="12" />
+	</Style>
+
+	<Style Selector="Border.card-dark">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="10" />
+	</Style>
+
+	<Style Selector="Border.tag">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<Style Selector="Border.tag-indigo">
+		<Setter Property="Background" Value="#246366F1" />
+		<Setter Property="BorderBrush" Value="#616366F1" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<Style Selector="Border.tag-green">
+		<Setter Property="Background" Value="#2410B981" />
+		<Setter Property="BorderBrush" Value="#6110B981" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<Style Selector="Border.tag-amber">
+		<Setter Property="Background" Value="#24F59E0B" />
+		<Setter Property="BorderBrush" Value="#61F59E0B" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<Style Selector="Border.tag-red">
+		<Setter Property="Background" Value="#24EF4444" />
+		<Setter Property="BorderBrush" Value="#61EF4444" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<!-- КНОПКИ -->
+	<Style Selector="Button">
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="Padding" Value="18,0" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Cursor" Value="Hand" />
+	</Style>
+
+	<Style Selector="Button.lg">
+		<Setter Property="Height" Value="44" />
+		<Setter Property="FontSize" Value="14" />
+	</Style>
+
+	<Style Selector="Button.sm">
+		<Setter Property="Height" Value="34" />
+		<Setter Property="Padding" Value="14,0" />
+		<Setter Property="FontSize" Value="12" />
+	</Style>
+
+	<!-- Основная индиго-кнопка -->
+	<Style Selector="Button.primary">
+		<Setter Property="Background" Value="{DynamicResource AccentIndigoBrush}" />
+		<Setter Property="Foreground" Value="#FFFFFF" />
+	</Style>
+	<Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AccentIndigoHoverBrush}" />
+		<Setter Property="Foreground" Value="#FFFFFF" />
+	</Style>
+
+	<!-- Контурная кнопка -->
+	<Style Selector="Button.outline">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+	<Style Selector="Button.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+	</Style>
+
+	<!-- Приглушённая кнопка -->
+	<Style Selector="Button.subtle">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+	</Style>
+	<Style Selector="Button.subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+	</Style>
+
+	<!-- Статусные кнопки -->
+	<Style Selector="Button.green">
+		<Setter Property="Background" Value="#2410B981" />
+		<Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Foreground" Value="{DynamicResource SuccessGreenBrush}" />
+	</Style>
+
+	<Style Selector="Button.amber-outline">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderBrush" Value="{DynamicResource WarningAmberBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+
+	<Style Selector="Button.amber-solid">
+		<Setter Property="Background" Value="{DynamicResource WarningAmberBrush}" />
+		<Setter Property="Foreground" Value="#0F172A" />
+		<Setter Property="FontWeight" Value="Bold" />
+	</Style>
+
+	<Style Selector="Button.red">
+		<Setter Property="Background" Value="#24EF4444" />
+		<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Foreground" Value="{DynamicResource DangerRedBrush}" />
+	</Style>
+
+	<Style Selector="Button.red-solid">
+		<Setter Property="Background" Value="{DynamicResource DangerRedBrush}" />
+		<Setter Property="Foreground" Value="#FFFFFF" />
+		<Setter Property="FontWeight" Value="Bold" />
+	</Style>
+
+	<!-- Пункты верхнего меню (Floating Pill Dock) -->
+	<Style Selector="Button.nav-item">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+		<Setter Property="CornerRadius" Value="999" />
+		<Setter Property="Height" Value="34" />
+		<Setter Property="Padding" Value="16,0" />
+		<Setter Property="FontWeight" Value="Medium" />
+	</Style>
+	<Style Selector="Button.nav-item:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+	</Style>
+	<Style Selector="Button.nav-item.active">
+		<Setter Property="Background" Value="{DynamicResource AccentIndigoBrush}" />
+		<Setter Property="Foreground" Value="#FFFFFF" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="Button.nav-item.active-mod">
+		<Setter Property="Background" Value="{DynamicResource WarningAmberBrush}" />
+		<Setter Property="Foreground" Value="#0F172A" />
+		<Setter Property="FontWeight" Value="Bold" />
+	</Style>
+	<Style Selector="Button.nav-item.active-adm">
+		<Setter Property="Background" Value="{DynamicResource DangerRedBrush}" />
+		<Setter Property="Foreground" Value="#FFFFFF" />
+		<Setter Property="FontWeight" Value="Bold" />
+	</Style>
+
+	<!-- ПОЛЯ ВВОДА И ВЫПАДАЮЩИЕ СПИСКИ -->
+	<Style Selector="TextBox.input">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="Padding" Value="14,0" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		<Setter Property="FontSize" Value="13" />
+	</Style>
+	<Style Selector="TextBox.input:focus /template/ Border#PART_BorderElement">
+		<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+		<Setter Property="BorderThickness" Value="1.5" />
+	</Style>
+	<Style Selector="TextBox.input.error /template/ Border#PART_BorderElement">
+		<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+		<Setter Property="Background" Value="#14EF4444" />
+	</Style>
+
+	<Style Selector="ComboBox.input">
+		<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Height" Value="38" />
+		<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		<Setter Property="FontSize" Value="13" />
+	</Style>
+</Styles>

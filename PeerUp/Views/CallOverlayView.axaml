@@ -1,0 +1,362 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PeerUp.Views.CallOverlayView"
+             Background="Transparent">
+
+	<!-- TODO: добавить xmlns:vm="using:PeerUp.ViewModels" и x:DataType="vm:CallViewModel" после появления VM -->
+	<!-- TODO: подключить этот UserControl верхним слоем в MainWindow.axaml -->
+
+	<Grid>
+
+		
+		<!-- СЛОЙ 1: ОВЕРЛЕЙ АКТИВНОГО / ИСХОДЯЩЕГО СОЗВОНА -->
+		<!-- TODO: IsVisible="{Binding IsInCall}" -->
+		
+		<Border Background="#CC090D16"
+                Padding="32">
+			<Border MaxWidth="980"
+                    MaxHeight="680"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BgSurfaceBrush}"
+                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    BoxShadow="0 24 60 0 #AA000000"
+                    ClipToBounds="True">
+				<Grid RowDefinitions="Auto,Auto,*,Auto">
+
+					<!-- Шапка звонка -->
+					<Border Grid.Row="0"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="22,14">
+						<Grid ColumnDefinitions="Auto,*,Auto">
+							<Border Grid.Column="0"
+                                    Width="40"
+                                    Height="40"
+                                    Margin="0,0,12,0"
+                                    Background="{StaticResource AccentIndigoBrush}"
+                                    CornerRadius="999">
+								<!-- TODO: Text="{Binding PeerInitials}" -->
+								<TextBlock Text="МВ"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+							</Border>
+
+							<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+								<!-- TODO: Text="{Binding PeerName}" -->
+								<TextBlock Text="Мария Волкова"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+								<!-- TODO: Text="{Binding CallStatusText}" -->
+								<TextBlock Text="Видеозвонок • 192.168.1.24:5000"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+							</StackPanel>
+
+							<!-- Индикатор соединения и таймер -->
+							<Border Grid.Column="2"
+                                    Background="#2410B981"
+                                    BorderBrush="#5510B981"
+                                    BorderThickness="1"
+                                    CornerRadius="999"
+                                    Padding="12,5"
+                                    VerticalAlignment="Center">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<Border Width="8"
+                                            Height="8"
+                                            CornerRadius="999"
+                                            Background="{StaticResource SuccessGreenBrush}"
+                                            VerticalAlignment="Center" />
+									<!-- TODO: Text="{Binding CallDurationText}" -->
+									<TextBlock Text="04:18"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource SuccessGreenBrush}"
+                                               VerticalAlignment="Center" />
+								</StackPanel>
+							</Border>
+						</Grid>
+					</Border>
+
+					<!-- Ошибка соединения -->
+					<!-- TODO: IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" -->
+					<Border Grid.Row="1"
+                            Background="#1FEF4444"
+                            BorderBrush="#66EF4444"
+                            BorderThickness="0,0,0,1"
+                            Padding="22,10"
+                            IsVisible="False">
+						<!-- TODO: Text="{Binding ErrorMessage}" -->
+						<TextBlock Text="Потеряно соединение с собеседником."
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="#F87171"
+                                   TextWrapping="Wrap" />
+					</Border>
+
+					<!-- Основная сцена видео (удалённый кадр + локальное PiP) -->
+					<Grid Grid.Row="2"
+                          Margin="20"
+                          MinWidth="760"
+                          MinHeight="420">
+
+						<!-- Видео собеседника (GetRemoteVideoFrameBytesAsync) -->
+						<Border Background="{StaticResource BgPrimaryBrush}"
+                                BorderBrush="{StaticResource BorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                ClipToBounds="True">
+							<Grid>
+								<!-- Заглушка, когда видеокадр не приходит -->
+								<!-- TODO: IsVisible="{Binding !HasRemoteVideo}" -->
+								<StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Spacing="12">
+									<Border Width="96"
+                                            Height="96"
+                                            Background="{StaticResource AccentIndigoBrush}"
+                                            CornerRadius="999"
+                                            HorizontalAlignment="Center">
+										<!-- TODO: Text="{Binding PeerInitials}" -->
+										<TextBlock Text="МВ"
+                                                   FontSize="30"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+
+									<!-- TODO: Text="{Binding RemoteCameraStatusText}" -->
+									<TextBlock Text="Камера собеседника выключена"
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" />
+								</StackPanel>
+
+								<!-- Видеопоток собеседника (JPEG -> Bitmap) -->
+								<!-- TODO: Source="{Binding RemoteVideoFrame}" IsVisible="{Binding HasRemoteVideo}" -->
+								<Image Stretch="UniformToFill" />
+
+								<!-- Подпись собеседника в левом нижнем углу -->
+								<Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Bottom"
+                                        Margin="14"
+                                        Background="#B3090D16"
+                                        CornerRadius="8"
+                                        Padding="10,5">
+									<!-- TODO: Text="{Binding PeerName}" -->
+									<TextBlock Text="Мария Волкова"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+							</Grid>
+						</Border>
+
+						<!-- Локальная камера PiP (GetLocalVideoFrameBytesAsync) -->
+						<Border Width="220"
+                                Height="138"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="16"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                BorderBrush="{StaticResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                BoxShadow="0 10 28 0 #88000000"
+                                ClipToBounds="True">
+							<Grid>
+								<!-- Заглушка, если своя камера выключена -->
+								<!-- TODO: IsVisible="{Binding !IsCameraEnabled}" -->
+								<StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Spacing="6">
+									<Border Width="42"
+                                            Height="42"
+                                            Background="#334155"
+                                            CornerRadius="999"
+                                            HorizontalAlignment="Center">
+										<TextBlock Text="ВЫ"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+									</Border>
+									<TextBlock Text="Камера выкл."
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" />
+								</StackPanel>
+
+								<!-- Свой видеопоток (JPEG -> Bitmap) -->
+								<!-- TODO: Source="{Binding LocalVideoFrame}" IsVisible="{Binding IsCameraEnabled}" -->
+								<Image Stretch="UniformToFill" />
+
+								<Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Bottom"
+                                        Margin="8"
+                                        Background="#B3090D16"
+                                        CornerRadius="6"
+                                        Padding="8,3">
+									<TextBlock Text="Вы"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+							</Grid>
+						</Border>
+
+					</Grid>
+
+					<!-- Нижняя панель управления звонком -->
+					<Border Grid.Row="3"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderDefaultBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="22,16">
+						<StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Spacing="12">
+
+							<!-- TODO: Command="{Binding ToggleMicrophoneCommand}" Content="{Binding MicrophoneButtonText}" -->
+							<Button Content="Микрофон: Вкл"
+                                    Height="44"
+                                    Padding="20,0"
+                                    CornerRadius="12"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding ToggleCameraCommand}" Content="{Binding CameraButtonText}" -->
+							<Button Content="Камера: Вкл"
+                                    Height="44"
+                                    Padding="20,0"
+                                    CornerRadius="12"
+                                    Background="{StaticResource BgPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    VerticalContentAlignment="Center" />
+
+							<!-- TODO: Command="{Binding HangUpCommand}" -->
+							<Button Content="Завершить"
+                                    Height="44"
+                                    Padding="26,0"
+                                    CornerRadius="12"
+                                    Background="#DC2626"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    FontWeight="Bold"
+                                    VerticalContentAlignment="Center" />
+
+						</StackPanel>
+					</Border>
+
+				</Grid>
+			</Border>
+		</Border>
+
+		
+		<!-- СЛОЙ 2: ПЛАШКА ВХОДЯЩЕГО ЗВОНКА (IncomingCallReceived) -->
+		<!-- TODO: IsVisible="{Binding HasIncomingCall}" -->
+		
+		<Border Width="360"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="24"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource AccentIndigoBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="18"
+                BoxShadow="0 16 40 0 #AA000000"
+                IsVisible="False">
+			<StackPanel Spacing="14">
+				<Grid ColumnDefinitions="Auto,*">
+					<Border Grid.Column="0"
+                            Width="46"
+                            Height="46"
+                            Margin="0,0,14,0"
+                            Background="{StaticResource AccentIndigoBrush}"
+                            CornerRadius="999">
+						<!-- TODO: Text="{Binding IncomingCallerInitials}" -->
+						<TextBlock Text="АК"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+					</Border>
+
+					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+						<Border Background="#2410B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="8,2"
+                                HorizontalAlignment="Left">
+							<TextBlock Text="Входящий звонок"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource SuccessGreenBrush}" />
+						</Border>
+
+						<!-- TODO: Text="{Binding IncomingCallerTitle}" -->
+						<TextBlock Text="Алексей Кузнецов"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+
+						<!-- TODO: Text="{Binding IncomingCallerAddress}" -->
+						<TextBlock Text="192.168.1.45"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+					</StackPanel>
+				</Grid>
+
+				<Grid ColumnDefinitions="*,10,*">
+					<!-- TODO: Command="{Binding HangUpCommand}" -->
+					<Button Grid.Column="0"
+                            Content="Отклонить"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="#1FEF4444"
+                            Foreground="#F87171"
+                            FontSize="12"
+                            FontWeight="SemiBold" />
+
+					<!-- TODO: Command="{Binding AcceptIncomingCallCommand}" -->
+					<Button Grid.Column="2"
+                            Content="Принять"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="{StaticResource SuccessGreenBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="12"
+                            FontWeight="Bold" />
+				</Grid>
+			</StackPanel>
+		</Border>
+
+	</Grid>
+</UserControl>

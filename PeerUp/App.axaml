@@ -1,15 +1,205 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="PerrUp.App"
-             xmlns:local="using:PerrUp"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             x:Class="PeerUp.App"
+             xmlns:local="using:PeerUp"
+             RequestedThemeVariant="Dark">
 
-    <Application.DataTemplates>
-        <local:ViewLocator />
-    </Application.DataTemplates>
+	<Application.DataTemplates>
+		<local:ViewLocator />
+	</Application.DataTemplates>
 
-    <Application.Styles>
-        <FluentTheme />
-    </Application.Styles>
+	<Application.Resources>
+		<ResourceDictionary>
+			<FontFamily x:Key="AppFont">Inter, Segoe UI, Arial</FontFamily>
+
+			<ResourceDictionary.ThemeDictionaries>
+				<!-- Фолбек по умолчанию (Тёмная тема) -->
+				<ResourceDictionary x:Key="Default">
+					<SolidColorBrush x:Key="BgPrimaryBrush" Color="#0F172A" />
+					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#1E293B" />
+					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#162033" />
+					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#0B1120" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#D90F172A" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#386366F1" />
+						<GradientStop Offset="0.5" Color="#186366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2B10B981" />
+						<GradientStop Offset="0.5" Color="#1210B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#298B5CF6" />
+						<GradientStop Offset="0.5" Color="#108B5CF6" />
+						<GradientStop Offset="1" Color="#008B5CF6" />
+					</RadialGradientBrush>
+
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#1E293B" />
+						<GradientStop Offset="1" Color="#141C2E" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#475569" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#1FFFFFFF" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#386366F1" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#4D6366F1" />
+
+					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
+					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
+					<SolidColorBrush x:Key="BorderHoverBrush" Color="#475569" />
+					<SolidColorBrush x:Key="NavHoverBrush" Color="#283548" />
+
+					<SolidColorBrush x:Key="AccentIndigoBrush" Color="#6366F1" />
+					<SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4F46E5" />
+					<SolidColorBrush x:Key="SuccessGreenBrush" Color="#10B981" />
+					<SolidColorBrush x:Key="WarningAmberBrush" Color="#F59E0B" />
+					<SolidColorBrush x:Key="DangerRedBrush" Color="#EF4444" />
+
+					<SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
+					<SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1" />
+					<SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8" />
+					<SolidColorBrush x:Key="TextSubtleBrush" Color="#64748B" />
+				</ResourceDictionary>
+
+				<!-- Тёмная тема -->
+				<ResourceDictionary x:Key="Dark">
+					<SolidColorBrush x:Key="BgPrimaryBrush" Color="#0F172A" />
+					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#1E293B" />
+					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#162033" />
+					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#0B1120" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#D90F172A" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#386366F1" />
+						<GradientStop Offset="0.5" Color="#186366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2B10B981" />
+						<GradientStop Offset="0.5" Color="#1210B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#298B5CF6" />
+						<GradientStop Offset="0.5" Color="#108B5CF6" />
+						<GradientStop Offset="1" Color="#008B5CF6" />
+					</RadialGradientBrush>
+
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#1E293B" />
+						<GradientStop Offset="1" Color="#141C2E" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#475569" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#1FFFFFFF" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#386366F1" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#4D6366F1" />
+
+					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
+					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
+					<SolidColorBrush x:Key="BorderHoverBrush" Color="#475569" />
+					<SolidColorBrush x:Key="NavHoverBrush" Color="#283548" />
+
+					<SolidColorBrush x:Key="AccentIndigoBrush" Color="#6366F1" />
+					<SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4F46E5" />
+					<SolidColorBrush x:Key="SuccessGreenBrush" Color="#10B981" />
+					<SolidColorBrush x:Key="WarningAmberBrush" Color="#F59E0B" />
+					<SolidColorBrush x:Key="DangerRedBrush" Color="#EF4444" />
+
+					<SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
+					<SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1" />
+					<SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8" />
+					<SolidColorBrush x:Key="TextSubtleBrush" Color="#64748B" />
+				</ResourceDictionary>
+
+				<!-- Светлая тема -->
+				<ResourceDictionary x:Key="Light">
+					<SolidColorBrush x:Key="BgPrimaryBrush" Color="#F1F5F9" />
+					<SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFFFFF" />
+					<SolidColorBrush x:Key="BgCardSoftBrush" Color="#F8FAFC" />
+					<SolidColorBrush x:Key="BgStatusBarBrush" Color="#E2E8F0" />
+					<SolidColorBrush x:Key="HeaderBgBrush" Color="#E6F1F5F9" />
+
+					<RadialGradientBrush x:Key="AmbientGlow1Brush">
+						<GradientStop Offset="0" Color="#306366F1" />
+						<GradientStop Offset="0.5" Color="#146366F1" />
+						<GradientStop Offset="1" Color="#006366F1" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow2Brush">
+						<GradientStop Offset="0" Color="#2910B981" />
+						<GradientStop Offset="0.5" Color="#1010B981" />
+						<GradientStop Offset="1" Color="#0010B981" />
+					</RadialGradientBrush>
+					<RadialGradientBrush x:Key="AmbientGlow3Brush">
+						<GradientStop Offset="0" Color="#290EA5E9" />
+						<GradientStop Offset="0.5" Color="#100EA5E9" />
+						<GradientStop Offset="1" Color="#000EA5E9" />
+					</RadialGradientBrush>
+
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#FFFFFF" />
+						<GradientStop Offset="1" Color="#F8FAFC" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#CBD5E1" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#144F46E5" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#244F46E5" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#334F46E5" />
+
+					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#CBD5E1" />
+					<SolidColorBrush x:Key="BorderSoftBrush" Color="#E2E8F0" />
+					<SolidColorBrush x:Key="BorderHoverBrush" Color="#94A3B8" />
+					<SolidColorBrush x:Key="NavHoverBrush" Color="#E2E8F0" />
+
+					<SolidColorBrush x:Key="AccentIndigoBrush" Color="#4F46E5" />
+					<SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4338CA" />
+					<SolidColorBrush x:Key="SuccessGreenBrush" Color="#059669" />
+					<SolidColorBrush x:Key="WarningAmberBrush" Color="#D97706" />
+					<SolidColorBrush x:Key="DangerRedBrush" Color="#DC2626" />
+
+					<SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+					<SolidColorBrush x:Key="TextSecondaryBrush" Color="#334155" />
+					<SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
+					<SolidColorBrush x:Key="TextSubtleBrush" Color="#94A3B8" />
+				</ResourceDictionary>
+			</ResourceDictionary.ThemeDictionaries>
+		</ResourceDictionary>
+	</Application.Resources>
+
+	<Application.Styles>
+		<FluentTheme />
+		<StyleInclude Source="avares://PeerUp/Assets/Styles/AppTheme.axaml" />
+
+		<Style Selector="ComboBox.glass-combo /template/ Border#PopupBorder">
+			<Setter Property="Background" Value="{DynamicResource ComboPopupBgBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ComboPopupBorderBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="6" />
+			<Setter Property="ClipToBounds" Value="True" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem">
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Margin" Value="0,1" />
+			<Setter Property="Padding" Value="12,8" />
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemHoverBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemSelectedBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemSelectedHoverBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
+	</Application.Styles>
 </Application>

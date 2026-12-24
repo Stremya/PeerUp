@@ -1,0 +1,1688 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PeerUp.ViewModels"
+             xmlns:models="using:PeerUp.Models"
+             xmlns:views="using:PeerUp.Views"
+             x:Class="PeerUp.Views.ChatView"
+             x:Name="Root"
+             x:DataType="vm:ChatViewModel"
+             Background="{DynamicResource BgPrimaryBrush}">
+
+	<UserControl.Styles>
+		<Style Selector="ListBox.chat-list">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="12,4,12,12" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem">
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="0,0,0,8" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#126366F1" />
+		</Style>
+		<Style Selector="ListBox.chat-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#246366F1" />
+		</Style>
+
+		<Style Selector="Button.size-preset">
+			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Height" Value="32" />
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+		</Style>
+		<Style Selector="Button.size-preset.active">
+			<Setter Property="Background" Value="#266366F1" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+
+		<Style Selector="Button.starter-tpl">
+			<Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="16,14" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		</Style>
+		<Style Selector="Button.starter-tpl:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#1F6366F1" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AccentIndigoBrush}" />
+		</Style>
+
+		<Style Selector="Button.reason-card">
+			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Padding" Value="14,13" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Left" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="Medium" />
+		</Style>
+		<Style Selector="Button.reason-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+		</Style>
+		<Style Selector="Button.reason-card.selected">
+			<Setter Property="Background" Value="#1FEF4444" />
+			<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
+		<Style Selector="Button.reason-card.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="#29EF4444" />
+			<Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid>
+
+		<Grid ColumnDefinitions="320,16,*" Margin="24,18,24,18">
+
+			<Border Grid.Column="0"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    ClipToBounds="True">
+				<Grid RowDefinitions="Auto,Auto,*">
+
+					<Grid Grid.Row="0"
+                          ColumnDefinitions="*,Auto"
+                          Margin="16,16,16,10">
+						<TextBlock Grid.Column="0"
+                                   Text="{Binding Conversations.Count, StringFormat='ПОДТВЕРЖДЁННЫЕ НАПАРНИКИ ({0})'}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   LetterSpacing="0.6"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center" />
+					</Grid>
+
+					<Grid Grid.Row="1" Margin="14,0,14,10">
+						<TextBox x:Name="DialogSearchBox"
+                                 Classes="input"
+                                 PlaceholderText="Поиск диалога..."
+                                 TextChanged="OnDialogSearchTextChanged"
+                                 Height="38"
+                                 Padding="34,0,12,0"
+                                 VerticalContentAlignment="Center" />
+						<Path Data="M11,11 L15,15 M6.5,11 A4.5,4.5 0 1,0 6.5,2 A4.5,4.5 0 1,0 6.5,11 Z"
+                              Stroke="{DynamicResource TextMutedBrush}"
+                              StrokeThickness="1.6"
+                              StrokeLineCap="Round"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              Margin="12,0,0,0"
+                              IsHitTestVisible="False" />
+					</Grid>
+
+					<ListBox Grid.Row="2"
+                             x:Name="ConversationsList"
+                             Classes="chat-list"
+                             ItemsSource="{Binding Conversations}"
+                             SelectedItem="{Binding SelectedConversation, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:BuddyRequestItemViewModel">
+								<Border CornerRadius="12"
+                                        BorderBrush="{DynamicResource BorderSoftBrush}"
+                                        BorderThickness="1"
+                                        Padding="12">
+									<Grid ColumnDefinitions="Auto,*,Auto">
+										<Grid Grid.Column="0"
+                                              Width="42"
+                                              Height="42"
+                                              Margin="0,0,12,0"
+                                              VerticalAlignment="Center">
+											<Border Background="{Binding Id, Converter={x:Static views:ChatView.AvatarBrushConverter}}"
+                                                    CornerRadius="999"
+                                                    ClipToBounds="True">
+												<Grid>
+													<TextBlock Text="{Binding CompanionInitials}"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               Foreground="#FFFFFF"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               IsVisible="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+													<Image Source="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                           Stretch="UniformToFill" />
+												</Grid>
+											</Border>
+											<Border Width="10"
+                                                    Height="10"
+                                                    CornerRadius="999"
+                                                    Background="{DynamicResource SuccessGreenBrush}"
+                                                    BorderBrush="{DynamicResource BgSurfaceBrush}"
+                                                    BorderThickness="2"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Bottom" />
+										</Grid>
+
+										<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,8,0">
+											<TextBlock Text="{Binding CompanionName}"
+                                                       FontSize="13.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{Binding Converter={x:Static views:ChatView.ConversationSubtitleConverter}}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+										</StackPanel>
+
+										<StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
+											<TextBlock Text="{Binding MatchScore, StringFormat='{}{0}%'}"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{Binding MatchScore, Converter={x:Static views:ChatView.ScoreBrushConverter}}"
+                                                       HorizontalAlignment="Right" />
+											<TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:dd.MM}'}"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource TextSubtleBrush}"
+                                                       HorizontalAlignment="Right" />
+										</StackPanel>
+									</Grid>
+								</Border>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</Grid>
+			</Border>
+
+			<Border Grid.Column="2"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    ClipToBounds="True">
+
+				<Grid>
+
+					<Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+                          IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+						<Border Grid.Row="0"
+                                Background="{DynamicResource BgSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="20,14">
+							<Grid ColumnDefinitions="Auto,*,Auto">
+
+								<Grid Grid.Column="0"
+                                      Width="42"
+                                      Height="42"
+                                      Margin="0,0,14,0"
+                                      VerticalAlignment="Center">
+									<Border Background="{Binding SelectedConversation.Id, Converter={x:Static views:ChatView.AvatarBrushConverter}}"
+                                            CornerRadius="999"
+                                            ClipToBounds="True">
+										<Grid>
+											<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                                       FontSize="13.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsVisible="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+											<Image Source="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                   Stretch="UniformToFill" />
+										</Grid>
+									</Border>
+									<Border Width="10"
+                                            Height="10"
+                                            CornerRadius="999"
+                                            Background="{DynamicResource SuccessGreenBrush}"
+                                            BorderBrush="{DynamicResource BgSurfaceBrush}"
+                                            BorderThickness="2"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom" />
+								</Grid>
+
+								<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+									<TextBlock Text="{Binding SelectedCompanionName}"
+                                               FontSize="15.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+									<TextBlock Text="{Binding SelectedConversation, Converter={x:Static views:ChatView.HeaderMetaConverter}}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SuccessGreenBrush}"
+                                               FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis" />
+								</StackPanel>
+
+								<StackPanel Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+
+									<Border Background="#1F6366F1"
+                                            BorderBrush="#556366F1"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="10,0"
+                                            Height="36"
+                                            IsVisible="{Binding SelectedConversation, Converter={x:Static views:ChatView.HasFirstSlotConverter}}">
+										<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+											<Path Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z M12,6 V12 L16,14"
+                                                  Stroke="{DynamicResource AccentIndigoBrush}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineCap="Round"
+                                                  StrokeJoin="Round"
+                                                  Width="12"
+                                                  Height="12"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+											<TextBlock Text="{Binding SelectedConversation, Converter={x:Static views:ChatView.FirstSlotConverter}}"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentIndigoBrush}"
+                                                       VerticalAlignment="Center" />
+										</StackPanel>
+									</Border>
+
+									<Button x:Name="ChatReportBtn"
+                                            Click="OnOpenChatReportModalClick"
+                                            Width="36"
+                                            Height="36"
+                                            Padding="0"
+                                            CornerRadius="9"
+                                            ToolTip.Tip="Пожаловаться на собеседника"
+                                            Background="#14EF4444"
+                                            BorderBrush="#55EF4444"
+                                            BorderThickness="1"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path Data="M4,21 V4 M4,4 H18 L15.5,9 L18,14 H4"
+                                              Stroke="{DynamicResource DangerRedBrush}"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"
+                                              Width="14"
+                                              Height="14"
+                                              Stretch="Uniform" />
+									</Button>
+
+									<Button x:Name="ChatSettingsBtn"
+                                            Width="36"
+                                            Height="36"
+                                            Padding="0"
+                                            CornerRadius="9"
+                                            ToolTip.Tip="Настройки чата"
+                                            Background="{DynamicResource BgPrimaryBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path Data="M19.14,12.94 C19.18,12.64 19.2,12.33 19.2,12 C19.2,11.68 19.18,11.36 19.13,11.06 L21.16,9.48 C21.34,9.34 21.39,9.07 21.28,8.87 L19.36,5.55 C19.24,5.33 18.99,5.26 18.77,5.33 L16.38,6.29 C15.88,5.91 15.35,5.59 14.76,5.35 L14.4,2.81 C14.36,2.57 14.16,2.4 13.92,2.4 H10.08 C9.84,2.4 9.65,2.57 9.61,2.81 L9.25,5.35 C8.66,5.59 8.12,5.92 7.63,6.29 L5.24,5.33 C5.02,5.25 4.77,5.33 4.65,5.55 L2.74,8.87 C2.62,9.08 2.66,9.34 2.86,9.48 L4.89,11.06 C4.84,11.36 4.8,11.69 4.8,12 C4.8,12.31 4.82,12.64 4.87,12.94 L2.84,14.52 C2.66,14.66 2.61,14.93 2.72,15.13 L4.64,18.45 C4.76,18.67 5.01,18.74 5.23,18.67 L7.62,17.71 C8.12,18.09 8.65,18.41 9.24,18.65 L9.6,21.19 C9.65,21.43 9.84,21.6 10.08,21.6 H13.92 C14.16,21.6 14.36,21.43 14.39,21.19 L14.75,18.65 C15.34,18.41 15.88,18.09 16.37,17.71 L18.76,18.67 C18.98,18.75 19.23,18.67 19.35,18.45 L21.27,15.13 C21.39,14.91 21.34,14.66 21.15,14.52 L19.14,12.94 Z M12,15.6 C10.02,15.6 8.4,13.98 8.4,12 C8.4,10.02 10.02,8.4 12,8.4 C13.98,8.4 15.6,10.02 15.6,12 C15.6,13.98 13.98,15.6 12,15.6 Z"
+                                              Fill="{DynamicResource TextSecondaryBrush}"
+                                              Width="16"
+                                              Height="16"
+                                              Stretch="Uniform" />
+
+										<Button.Flyout>
+											<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+												<StackPanel Width="290" Spacing="14" Margin="6">
+													<TextBlock Text="Настройки чата"
+                                                               FontSize="14"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+													<StackPanel Spacing="8">
+														<Grid ColumnDefinitions="*,Auto">
+															<TextBlock Grid.Column="0"
+                                                                       Text="Размер пузырей чата"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+															<TextBlock Grid.Column="1"
+                                                                       x:Name="BubbleSizeLabel"
+                                                                       Text="13.5 px"
+                                                                       FontSize="11"
+                                                                       Foreground="{DynamicResource AccentIndigoBrush}"
+                                                                       FontWeight="SemiBold" />
+														</Grid>
+
+														<Grid ColumnDefinitions="*,6,*,6,*">
+															<Button Grid.Column="0"
+                                                                    x:Name="SizeCompactBtn"
+                                                                    Classes="size-preset"
+                                                                    Tag="compact"
+                                                                    Content="Компакт"
+                                                                    Click="OnBubblePresetClick" />
+															<Button Grid.Column="2"
+                                                                    x:Name="SizeMediumBtn"
+                                                                    Classes="size-preset active"
+                                                                    Tag="medium"
+                                                                    Content="Средний"
+                                                                    Click="OnBubblePresetClick" />
+															<Button Grid.Column="4"
+                                                                    x:Name="SizeLargeBtn"
+                                                                    Classes="size-preset"
+                                                                    Tag="large"
+                                                                    Content="Крупный"
+                                                                    Click="OnBubblePresetClick" />
+														</Grid>
+
+														<Slider x:Name="BubbleSizeSlider"
+                                                                Minimum="11"
+                                                                Maximum="18"
+                                                                Value="13.5"
+                                                                ValueChanged="OnBubbleSizeSliderChanged" />
+													</StackPanel>
+
+													<Border Height="1" Background="{DynamicResource BorderSoftBrush}" />
+
+													<StackPanel Spacing="8">
+														<TextBlock Text="Фон чата"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+
+														<TextBlock x:Name="BackgroundFileLabel"
+                                                                   Text="Стандартный фон"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+
+														<Grid ColumnDefinitions="*,8,Auto">
+															<Button Grid.Column="0"
+                                                                    Content="Выбрать картинку..."
+                                                                    Click="OnPickBackgroundImageClick"
+                                                                    Height="34"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    CornerRadius="8"
+                                                                    Background="{DynamicResource AccentIndigoBrush}"
+                                                                    Foreground="#FFFFFF"
+                                                                    FontSize="12"
+                                                                    FontWeight="SemiBold" />
+
+															<Button Grid.Column="2"
+                                                                    x:Name="ResetBackgroundBtn"
+                                                                    Content="Сброс"
+                                                                    Click="OnResetBackgroundImageClick"
+                                                                    IsEnabled="False"
+                                                                    Height="34"
+                                                                    Padding="12,0"
+                                                                    CornerRadius="8"
+                                                                    Background="{DynamicResource BgPrimaryBrush}"
+                                                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                                                    BorderThickness="1"
+                                                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                    FontSize="12"
+                                                                    FontWeight="Medium" />
+														</Grid>
+
+														<StackPanel x:Name="BackgroundDimPanel"
+                                                                    IsVisible="False"
+                                                                    Spacing="8">
+															<Button Content="Подвинуть фон и масштаб"
+                                                                    Click="OnStartBackgroundEditClick"
+                                                                    Height="34"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    CornerRadius="8"
+                                                                    Background="#1F6366F1"
+                                                                    BorderBrush="#556366F1"
+                                                                    BorderThickness="1"
+                                                                    Foreground="{DynamicResource AccentIndigoBrush}"
+                                                                    FontSize="12"
+                                                                    FontWeight="SemiBold" />
+
+															<StackPanel Spacing="4">
+																<Grid ColumnDefinitions="*,Auto">
+																	<TextBlock Grid.Column="0"
+                                                                               Text="Затемнение фона"
+                                                                               FontSize="11"
+                                                                               Foreground="{DynamicResource TextMutedBrush}" />
+																	<TextBlock Grid.Column="1"
+                                                                               x:Name="BackgroundDimLabel"
+                                                                               Text="55%"
+                                                                               FontSize="11"
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+																</Grid>
+																<Slider x:Name="BackgroundDimSlider"
+                                                                        Minimum="0"
+                                                                        Maximum="0.85"
+                                                                        Value="0.55"
+                                                                        ValueChanged="OnBackgroundDimSliderChanged" />
+															</StackPanel>
+														</StackPanel>
+													</StackPanel>
+												</StackPanel>
+											</Flyout>
+										</Button.Flyout>
+									</Button>
+
+									<Button Height="36"
+                                            Padding="15,0"
+                                            CornerRadius="9"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            Foreground="#FFFFFF"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center">
+										<StackPanel Orientation="Horizontal" Spacing="7">
+											<Path Data="M6.62,10.79 C8.06,13.62 10.38,15.94 13.21,17.38 L15.41,15.18 C15.68,14.91 16.08,14.82 16.43,14.94 C17.55,15.31 18.76,15.51 20,15.51 C20.55,15.51 21,15.96 21,16.51 V20 C21,20.55 20.55,21 20,21 C10.61,21 3,13.39 3,4 C3,3.45 3.45,3 4,3 H7.5 C8.05,3 8.5,3.45 8.5,4 C8.5,5.25 8.7,6.45 9.07,7.57 C9.18,7.92 9.1,8.31 8.82,8.59 L6.62,10.79 Z"
+                                                  Fill="#FFFFFF"
+                                                  Width="14"
+                                                  Height="14"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+											<TextBlock Text="Созвон" VerticalAlignment="Center" />
+										</StackPanel>
+
+										<Button.Flyout>
+											<Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+												<StackPanel Width="260" Spacing="10" Margin="6">
+													<TextBlock Text="Параметры аудиозвонка"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+													<StackPanel Spacing="4">
+														<TextBlock Text="IP или адрес собеседника"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+														<TextBox Classes="input"
+                                                                 Text="{Binding CallTargetHost, Mode=TwoWay}"
+                                                                 PlaceholderText="127.0.0.1 или 192.168.x.x"
+                                                                 Height="36" />
+													</StackPanel>
+
+													<StackPanel Spacing="4">
+														<TextBlock Text="Порт"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+														<TextBox Classes="input"
+                                                                 Text="{Binding CallTargetPort, Mode=TwoWay}"
+                                                                 PlaceholderText="5050"
+                                                                 Height="36" />
+													</StackPanel>
+
+													<Button Content="Позвонить"
+                                                            Command="{Binding StartCallCommand}"
+                                                            Height="38"
+                                                            HorizontalAlignment="Stretch"
+                                                            CornerRadius="8"
+                                                            Background="{DynamicResource AccentIndigoBrush}"
+                                                            Foreground="#FFFFFF"
+                                                            FontSize="13"
+                                                            FontWeight="SemiBold" />
+												</StackPanel>
+											</Flyout>
+										</Button.Flyout>
+									</Button>
+								</StackPanel>
+							</Grid>
+						</Border>
+
+						<Border Grid.Row="1"
+                                Background="{DynamicResource BgPrimaryBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="20,10">
+							<StackPanel Spacing="10">
+
+								<Grid ColumnDefinitions="Auto,*,Auto"
+                                      IsVisible="{Binding !HasTasks}">
+									<Path Grid.Column="0"
+                                          Data="M16,12 V4 H17 V2 H7 V4 H8 V12 L6,14 V16 H11.2 V22 H12.8 V16 H18 V14 L16,12 Z"
+                                          Fill="{DynamicResource TextMutedBrush}"
+                                          Width="13"
+                                          Height="13"
+                                          Stretch="Uniform"
+                                          Margin="0,0,10,0"
+                                          VerticalAlignment="Center" />
+
+									<TextBlock Grid.Column="1"
+                                               Text="Нет закреплённой учебной задачи — создайте общую цель и отмечайте прогресс галочкой"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,12,0" />
+
+									<Button Grid.Column="2"
+                                            Content="+ Закрепить задачу"
+                                            Click="OnToggleAddTaskClick"
+                                            Height="32"
+                                            Padding="14,0"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource BgSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold" />
+								</Grid>
+
+								<StackPanel Spacing="8"
+                                            IsVisible="{Binding HasTasks}">
+									<Grid ColumnDefinitions="Auto,Auto,*,Auto">
+										<Path Grid.Column="0"
+                                              Data="M16,12 V4 H17 V2 H7 V4 H8 V12 L6,14 V16 H11.2 V22 H12.8 V16 H18 V14 L16,12 Z"
+                                              Fill="{DynamicResource AccentIndigoBrush}"
+                                              Width="13"
+                                              Height="13"
+                                              Stretch="Uniform"
+                                              Margin="0,0,8,0"
+                                              VerticalAlignment="Center" />
+
+										<TextBlock Grid.Column="1"
+                                                   Text="Закреплённые задачи"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0" />
+
+										<Border Grid.Column="2"
+                                                HorizontalAlignment="Left"
+                                                Background="#24F59E0B"
+                                                BorderBrush="#66F59E0B"
+                                                BorderThickness="1"
+                                                CornerRadius="7"
+                                                Padding="9,2"
+                                                VerticalAlignment="Center">
+											<TextBlock Text="{Binding ActiveTasksCount, StringFormat='В работе: {0}'}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WarningAmberBrush}" />
+										</Border>
+
+										<Button Grid.Column="3"
+                                                Content="+ Задача"
+                                                Click="OnToggleAddTaskClick"
+                                                Height="30"
+                                                Padding="12,0"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource BgSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                                BorderThickness="1"
+                                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                                FontSize="11.5"
+                                                FontWeight="SemiBold" />
+									</Grid>
+
+									<ScrollViewer MaxHeight="142" VerticalScrollBarVisibility="Auto">
+										<ItemsControl ItemsSource="{Binding Tasks}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="models:TaskItem">
+													<Border Background="{DynamicResource BgSurfaceBrush}"
+                                                            BorderBrush="{DynamicResource BorderSoftBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="10"
+                                                            Padding="12,8"
+                                                            Margin="0,0,0,6">
+														<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+															<Button Grid.Column="0"
+                                                                    Command="{Binding #Root.((vm:ChatViewModel)DataContext).CompleteTaskCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    IsEnabled="{Binding Status, Converter={x:Static views:ChatView.IsTaskActiveConverter}}"
+                                                                    ToolTip.Tip="Отметить выполненной"
+                                                                    Width="22"
+                                                                    Height="22"
+                                                                    Padding="0"
+                                                                    Margin="0,0,12,0"
+                                                                    CornerRadius="6"
+                                                                    VerticalAlignment="Center"
+                                                                    Background="{Binding Status, Converter={x:Static views:ChatView.TaskCheckBgConverter}}"
+                                                                    BorderBrush="{Binding Status, Converter={x:Static views:ChatView.TaskCheckBorderConverter}}"
+                                                                    BorderThickness="1.5"
+                                                                    HorizontalContentAlignment="Center"
+                                                                    VerticalContentAlignment="Center">
+																<Path Data="M4,12 L9,17 L20,6"
+                                                                      Stroke="#FFFFFF"
+                                                                      StrokeThickness="2.2"
+                                                                      StrokeLineCap="Round"
+                                                                      StrokeJoin="Round"
+                                                                      Width="11"
+                                                                      Height="11"
+                                                                      Stretch="Uniform"
+                                                                      IsVisible="{Binding Status, Converter={x:Static views:ChatView.IsTaskCompletedConverter}}" />
+															</Button>
+
+															<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+																<TextBlock Text="{Binding Title}"
+                                                                           FontSize="13"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{Binding Status, Converter={x:Static views:ChatView.TaskTitleBrushConverter}}"
+                                                                           TextDecorations="{Binding Status, Converter={x:Static views:ChatView.TaskTitleDecorationConverter}}"
+                                                                           TextTrimming="CharacterEllipsis" />
+																<TextBlock Text="{Binding CreatedAt, StringFormat='Закреплено • {0:dd.MM HH:mm}'}"
+                                                                           FontSize="11"
+                                                                           Foreground="{DynamicResource TextMutedBrush}" />
+															</StackPanel>
+
+															<Border Grid.Column="2"
+                                                                    VerticalAlignment="Center"
+                                                                    Margin="0,0,8,0"
+                                                                    CornerRadius="7"
+                                                                    Padding="9,3"
+                                                                    Background="{Binding Status, Converter={x:Static views:ChatView.TaskStatusBgConverter}}"
+                                                                    BorderBrush="{Binding Status, Converter={x:Static views:ChatView.TaskStatusBorderConverter}}"
+                                                                    BorderThickness="1">
+																<TextBlock Text="{Binding Status, Converter={x:Static views:ChatView.TaskStatusLabelConverter}}"
+                                                                           FontSize="11"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{Binding Status, Converter={x:Static views:ChatView.TaskStatusFgConverter}}" />
+															</Border>
+
+															<Button Grid.Column="3"
+                                                                    Content="Выполнено"
+                                                                    Command="{Binding #Root.((vm:ChatViewModel)DataContext).CompleteTaskCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    IsVisible="{Binding Status, Converter={x:Static views:ChatView.IsTaskActiveConverter}}"
+                                                                    Height="28"
+                                                                    Padding="10,0"
+                                                                    Margin="0,0,6,0"
+                                                                    CornerRadius="7"
+                                                                    Background="#1F10B981"
+                                                                    BorderBrush="#5510B981"
+                                                                    BorderThickness="1"
+                                                                    Foreground="{DynamicResource SuccessGreenBrush}"
+                                                                    FontSize="11"
+                                                                    FontWeight="SemiBold" />
+
+															<Button Grid.Column="4"
+                                                                    Content="Удалить"
+                                                                    Command="{Binding #Root.((vm:ChatViewModel)DataContext).DeleteTaskCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Height="28"
+                                                                    Padding="10,0"
+                                                                    CornerRadius="7"
+                                                                    Background="#14EF4444"
+                                                                    BorderBrush="#55EF4444"
+                                                                    BorderThickness="1"
+                                                                    Foreground="{DynamicResource DangerRedBrush}"
+                                                                    FontSize="11"
+                                                                    FontWeight="SemiBold" />
+														</Grid>
+													</Border>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</ScrollViewer>
+								</StackPanel>
+
+								<Grid x:Name="AddTaskPanel"
+                                      IsVisible="False"
+                                      ColumnDefinitions="*,8,Auto,6,Auto">
+									<TextBox Grid.Column="0"
+                                             x:Name="NewTaskTitleBox"
+                                             Classes="input"
+                                             Text="{Binding NewTaskTitle, Mode=TwoWay}"
+                                             MaxLength="200"
+                                             PlaceholderText="Текст учебной задачи (например: Разобрать миграции EF Core)..."
+                                             Height="36"
+                                             VerticalContentAlignment="Center">
+										<TextBox.KeyBindings>
+											<KeyBinding Gesture="Enter"
+                                                        Command="{Binding CreateTaskCommand}" />
+										</TextBox.KeyBindings>
+									</TextBox>
+
+									<Button Grid.Column="2"
+                                            Content="Закрепить"
+                                            Command="{Binding CreateTaskCommand}"
+                                            Click="OnCreateTaskClicked"
+                                            Height="36"
+                                            Padding="14,0"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            Foreground="#FFFFFF"
+                                            FontSize="12"
+                                            FontWeight="SemiBold" />
+
+									<Button Grid.Column="4"
+                                            Content="Отмена"
+                                            Click="OnCloseAddTaskClick"
+                                            Height="36"
+                                            Padding="12,0"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource BgSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                            FontSize="12" />
+								</Grid>
+							</StackPanel>
+						</Border>
+
+						<StackPanel Grid.Row="2">
+							<ProgressBar IsIndeterminate="True" Height="3">
+								<ProgressBar.IsVisible>
+									<MultiBinding Converter="{x:Static views:ChatView.AnyTrueConverter}">
+										<Binding Path="IsSending" />
+										<Binding Path="IsTaskBusy" />
+									</MultiBinding>
+								</ProgressBar.IsVisible>
+							</ProgressBar>
+
+							<Border Background="#1FEF4444"
+                                    BorderBrush="#66EF4444"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="20,9"
+                                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+								<TextBlock Text="{Binding ErrorMessage}"
+                                           FontSize="12"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource DangerRedBrush}"
+                                           TextWrapping="Wrap" />
+							</Border>
+
+							<Border Background="#1A6366F1"
+                                    BorderBrush="#4D6366F1"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="20,9"
+                                    IsVisible="{Binding CallStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+								<TextBlock Text="{Binding CallStatusMessage}"
+                                           FontSize="12"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap" />
+							</Border>
+						</StackPanel>
+
+						<Grid Grid.Row="3"
+                              Background="{DynamicResource BgPrimaryBrush}"
+                              ClipToBounds="True">
+
+							<Canvas x:Name="ChatBackgroundCanvas"
+                                    ClipToBounds="True"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False">
+								<Image x:Name="ChatBackgroundImage"
+                                       Stretch="Fill" />
+							</Canvas>
+
+							<Border x:Name="ChatBackgroundOverlay"
+                                    Background="#0B1020"
+                                    Opacity="0.55"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False" />
+
+							<ScrollViewer x:Name="MessagesScrollViewer"
+                                          VerticalScrollBarVisibility="Auto"
+                                          IsVisible="{Binding Messages.Count, Converter={x:Static views:ChatView.IsNotZeroConverter}}">
+								<ItemsControl ItemsSource="{Binding Messages}"
+                                              Margin="24,18,24,18">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="models:ChatMessage">
+											<Border Margin="0,0,0,12"
+                                                    MaxWidth="{Binding #Root.BubbleMaxWidth}"
+                                                    Padding="{Binding #Root.BubblePadding}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="14">
+												<Border.HorizontalAlignment>
+													<MultiBinding Converter="{x:Static views:ChatView.MessageAlignmentConverter}">
+														<Binding Path="SenderId" />
+														<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+													</MultiBinding>
+												</Border.HorizontalAlignment>
+
+												<Border.Background>
+													<MultiBinding Converter="{x:Static views:ChatView.MessageBubbleBackgroundConverter}">
+														<Binding Path="SenderId" />
+														<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+													</MultiBinding>
+												</Border.Background>
+
+												<Border.BorderBrush>
+													<MultiBinding Converter="{x:Static views:ChatView.MessageBubbleBorderConverter}">
+														<Binding Path="SenderId" />
+														<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+													</MultiBinding>
+												</Border.BorderBrush>
+
+												<StackPanel Spacing="6">
+													<Border CornerRadius="10"
+                                                            ClipToBounds="True"
+                                                            HorizontalAlignment="Left"
+                                                            IsVisible="{Binding ImagePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+														<Image Source="{Binding ImagePath, Converter={x:Static views:ChatView.MessageImageConverter}}"
+                                                               MaxWidth="360"
+                                                               MaxHeight="280"
+                                                               Stretch="Uniform" />
+													</Border>
+
+													<TextBlock Text="{Binding Content}"
+                                                               IsVisible="{Binding Content, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                               FontSize="{Binding #Root.BubbleFontSize}"
+                                                               LineHeight="{Binding #Root.BubbleLineHeight}"
+                                                               TextWrapping="Wrap">
+														<TextBlock.Foreground>
+															<MultiBinding Converter="{x:Static views:ChatView.MessageTextBrushConverter}">
+																<Binding Path="SenderId" />
+																<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+															</MultiBinding>
+														</TextBlock.Foreground>
+													</TextBlock>
+
+													<TextBlock FontSize="11">
+														<TextBlock.HorizontalAlignment>
+															<MultiBinding Converter="{x:Static views:ChatView.MessageAlignmentConverter}">
+																<Binding Path="SenderId" />
+																<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+															</MultiBinding>
+														</TextBlock.HorizontalAlignment>
+														<TextBlock.Foreground>
+															<MultiBinding Converter="{x:Static views:ChatView.MessageMetaBrushConverter}">
+																<Binding Path="SenderId" />
+																<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+															</MultiBinding>
+														</TextBlock.Foreground>
+														<TextBlock.Text>
+															<MultiBinding Converter="{x:Static views:ChatView.MessageFooterConverter}">
+																<Binding Path="SenderId" />
+																<Binding Path="#Root.((vm:ChatViewModel)DataContext).CurrentUserId" />
+																<Binding Path="SendAt" />
+																<Binding Path="IsRead" />
+																<Binding Path="#Root.((vm:ChatViewModel)DataContext).SelectedCompanionName" />
+															</MultiBinding>
+														</TextBlock.Text>
+													</TextBlock>
+												</StackPanel>
+											</Border>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</ScrollViewer>
+
+							<ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          IsVisible="{Binding Messages.Count, Converter={x:Static views:ChatView.IsZeroConverter}}">
+								<StackPanel MaxWidth="540"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Margin="24,32"
+                                            Spacing="16">
+
+									<StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                Spacing="8">
+										<Border Background="#1F10B981"
+                                                BorderBrush="#5510B981"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,5">
+											<TextBlock Text="{Binding SelectedConversation.MatchScore, StringFormat='Совпадение {0}%'}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+										</Border>
+
+										<Border Background="#1F6366F1"
+                                                BorderBrush="#556366F1"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,5"
+                                                IsVisible="{Binding SelectedConversation, Converter={x:Static views:ChatView.HasFirstSlotConverter}}">
+											<TextBlock Text="{Binding SelectedConversation.SlotsSummary, StringFormat='Слоты: {0}'}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       MaxWidth="260"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource AccentIndigoBrush}" />
+										</Border>
+									</StackPanel>
+
+									<StackPanel Spacing="6">
+										<TextBlock Text="Заявка подтверждена — начните диалог"
+                                                   FontSize="19"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   TextAlignment="Center" />
+										<TextBlock Text="Выберите готовый шаблон первого сообщения, чтобы быстро договориться о занятии:"
+                                                   FontSize="12.5"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap" />
+									</StackPanel>
+
+									<StackPanel Spacing="10" Margin="0,4,0,0">
+										<Button Classes="starter-tpl"
+                                                Tag="0"
+                                                Click="OnStarterTemplateClick">
+											<Grid ColumnDefinitions="*,14,Auto">
+												<TextBlock Grid.Column="0"
+                                                           x:Name="StarterTemplateText0"
+                                                           Text="Привет! Давай созвонимся и обсудим план занятий?"
+                                                           FontSize="12.5"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" />
+												<TextBlock Grid.Column="2"
+                                                           Text="Отправить →"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentIndigoBrush}"
+                                                           VerticalAlignment="Center" />
+											</Grid>
+										</Button>
+
+										<Button Classes="starter-tpl"
+                                                Tag="1"
+                                                Click="OnStarterTemplateClick">
+											<Grid ColumnDefinitions="*,14,Auto">
+												<TextBlock Grid.Column="0"
+                                                           x:Name="StarterTemplateText1"
+                                                           Text="Привет! Подскажи, какие темы сейчас для тебя в приоритете?"
+                                                           FontSize="12.5"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" />
+												<TextBlock Grid.Column="2"
+                                                           Text="Отправить →"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" />
+											</Grid>
+										</Button>
+
+										<Button Classes="starter-tpl"
+                                                Tag="2"
+                                                Click="OnStarterTemplateClick">
+											<Grid ColumnDefinitions="*,14,Auto">
+												<TextBlock Grid.Column="0"
+                                                           x:Name="StarterTemplateText2"
+                                                           Text="Привет! Давай сразу закрепим первую учебную задачу вверху чата?"
+                                                           FontSize="12.5"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" />
+												<TextBlock Grid.Column="2"
+                                                           Text="Отправить →"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" />
+											</Grid>
+										</Button>
+									</StackPanel>
+								</StackPanel>
+							</ScrollViewer>
+
+							<Grid x:Name="BackgroundEditOverlay"
+                                  IsVisible="False">
+								<Border x:Name="ChatBackgroundDragLayer"
+                                        Background="#01000000"
+                                        Cursor="SizeAll"
+                                        PointerPressed="OnBgDragPointerPressed"
+                                        PointerMoved="OnBgDragPointerMoved"
+                                        PointerReleased="OnBgDragPointerReleased"
+                                        PointerWheelChanged="OnBgDragPointerWheelChanged" />
+
+								<Border HorizontalAlignment="Center"
+                                        VerticalAlignment="Top"
+                                        Margin="0,16,0,0"
+                                        Background="#E6101626"
+                                        BorderBrush="{DynamicResource AccentIndigoBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="999"
+                                        Padding="16,7"
+                                        IsHitTestVisible="False">
+									<TextBlock Text="Зажмите ЛКМ и перетащите фон • Колёсико меняет масштаб"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" />
+								</Border>
+
+								<Border HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,18"
+                                        Background="#F2101626"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Padding="16,10"
+                                        BoxShadow="0 12 32 0 #99000000">
+									<StackPanel Orientation="Horizontal"
+                                                Spacing="12"
+                                                VerticalAlignment="Center">
+										<TextBlock Text="Масштаб"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+
+										<Slider x:Name="BackgroundZoomSlider"
+                                                Width="140"
+                                                Minimum="1.0"
+                                                Maximum="2.5"
+                                                Value="1.0"
+                                                VerticalAlignment="Center"
+                                                ValueChanged="OnBackgroundZoomSliderChanged" />
+
+										<TextBlock x:Name="BackgroundZoomLabel"
+                                                   Text="100%"
+                                                   Width="38"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentIndigoBrush}"
+                                                   VerticalAlignment="Center" />
+
+										<Button Content="По центру"
+                                                Click="OnCenterBackgroundClick"
+                                                Height="32"
+                                                Padding="12,0"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource BgSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                                BorderThickness="1"
+                                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                                FontSize="12"
+                                                FontWeight="SemiBold" />
+
+										<Button Content="Готово"
+                                                Click="OnFinishBackgroundEditClick"
+                                                Height="32"
+                                                Padding="16,0"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource AccentIndigoBrush}"
+                                                Foreground="#FFFFFF"
+                                                FontSize="12"
+                                                FontWeight="Bold" />
+									</StackPanel>
+								</Border>
+							</Grid>
+						</Grid>
+
+						<Border Grid.Row="4"
+                                Background="{DynamicResource BgSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="20,12,20,12">
+							<StackPanel Spacing="8">
+
+								<Border IsVisible="{Binding HasPendingImage}"
+                                        Background="{DynamicResource BgPrimaryBrush}"
+                                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="10,8">
+									<Grid ColumnDefinitions="Auto,12,*,12,Auto">
+										<Border Grid.Column="0"
+                                                Width="52"
+                                                Height="52"
+                                                CornerRadius="8"
+                                                ClipToBounds="True"
+                                                Background="{DynamicResource BgSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderSoftBrush}"
+                                                BorderThickness="1">
+											<Image Source="{Binding PendingImagePreview}"
+                                                   Stretch="UniformToFill" />
+										</Border>
+
+										<StackPanel Grid.Column="2"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="2">
+											<TextBlock Text="{Binding PendingImageFileName}"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="Изображение готово к отправке"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource TextMutedBrush}" />
+										</StackPanel>
+
+										<Button Grid.Column="4"
+                                                Command="{Binding ClearPendingImageCommand}"
+                                                ToolTip.Tip="Убрать изображение"
+                                                Width="32"
+                                                Height="32"
+                                                Padding="0"
+                                                CornerRadius="8"
+                                                VerticalAlignment="Center"
+                                                Background="#14EF4444"
+                                                BorderBrush="#55EF4444"
+                                                BorderThickness="1"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center">
+											<Path Data="M4,4 L12,12 M12,4 L4,12"
+                                                  Stroke="{DynamicResource DangerRedBrush}"
+                                                  StrokeThickness="1.8"
+                                                  StrokeLineCap="Round"
+                                                  Width="11"
+                                                  Height="11"
+                                                  Stretch="Uniform" />
+										</Button>
+									</Grid>
+								</Border>
+
+								<Grid ColumnDefinitions="Auto,10,*,12,Auto">
+									<Button Grid.Column="0"
+                                            Click="OnAttachImageClick"
+                                            IsEnabled="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            ToolTip.Tip="Прикрепить изображение"
+                                            Width="42"
+                                            Height="42"
+                                            Padding="0"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource BgPrimaryBrush}"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center">
+										<Path Data="M16.5,6 V17.5 C16.5,19.71 14.71,21.5 12.5,21.5 C10.29,21.5 8.5,19.71 8.5,17.5 V5 C8.5,3.62 9.62,2.5 11,2.5 C12.38,2.5 13.5,3.62 13.5,5 V15.5 C13.5,16.05 13.05,16.5 12.5,16.5 C11.95,16.5 11.5,16.05 11.5,15.5 V6 H10 V15.5 C10,16.88 11.12,18 12.5,18 C13.88,18 15,16.88 15,15.5 V5 C15,2.79 13.21,1 11,1 C8.79,1 7,2.79 7,5 V17.5 C7,20.54 9.46,23 12.5,23 C15.54,23 18,20.54 18,17.5 V6 H16.5 Z"
+                                              Fill="{DynamicResource TextSecondaryBrush}"
+                                              Width="18"
+                                              Height="18"
+                                              Stretch="Uniform" />
+									</Button>
+
+									<TextBox Grid.Column="2"
+                                             Classes="input"
+                                             Text="{Binding DraftMessage, Mode=TwoWay}"
+                                             IsEnabled="{Binding !IsSending}"
+                                             MaxLength="1000"
+                                             PlaceholderText="Напишите сообщение..."
+                                             Height="42"
+                                             VerticalContentAlignment="Center">
+										<TextBox.KeyBindings>
+											<KeyBinding Gesture="Enter"
+                                                        Command="{Binding SendMessageCommand}" />
+										</TextBox.KeyBindings>
+									</TextBox>
+
+									<Button Grid.Column="4"
+                                            Command="{Binding SendMessageCommand}"
+                                            Height="42"
+                                            Padding="20,0"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            Foreground="#FFFFFF"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            VerticalContentAlignment="Center">
+										<StackPanel Orientation="Horizontal" Spacing="8">
+											<Path Data="M2,21 L23,12 L2,3 L2,10 L17,12 L2,14 Z"
+                                                  Fill="#FFFFFF"
+                                                  Width="14"
+                                                  Height="14"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+											<TextBlock Text="Отправить" VerticalAlignment="Center" />
+										</StackPanel>
+									</Button>
+								</Grid>
+
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0"
+                                               Text="Enter — отправить сообщение"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSubtleBrush}" />
+									<TextBlock Grid.Column="1"
+                                               Text="{Binding RemainingChars, StringFormat='Осталось символов: {0}'}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+								</Grid>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<Border Background="{DynamicResource BgPrimaryBrush}"
+                            IsVisible="{Binding SelectedConversation, Converter={x:Static ObjectConverters.IsNull}}">
+						<StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="8"
+                                    Margin="24">
+							<TextBlock Text="Выберите диалог"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       HorizontalAlignment="Center" />
+							<TextBlock Text="Нажмите на подтверждённого напарника слева, чтобы открыть переписку, задачи и созвон."
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+						</StackPanel>
+					</Border>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<Border Background="#CC090D16"
+                Padding="32"
+                IsVisible="{Binding IsInCall}">
+			<Border Width="440"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource AccentIndigoBrush}"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    BoxShadow="0 24 60 0 #AA000000"
+                    Padding="28">
+				<StackPanel Spacing="22" HorizontalAlignment="Center">
+
+					<Border HorizontalAlignment="Center"
+                            Background="#2410B981"
+                            BorderBrush="#5510B981"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Padding="12,5">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Border Width="8"
+                                    Height="8"
+                                    CornerRadius="999"
+                                    Background="{DynamicResource SuccessGreenBrush}"
+                                    VerticalAlignment="Center" />
+							<TextBlock Text="Аудиозвонок активен"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SuccessGreenBrush}"
+                                       VerticalAlignment="Center" />
+						</StackPanel>
+					</Border>
+
+					<StackPanel Spacing="12" HorizontalAlignment="Center">
+						<Border Width="92"
+                                Height="92"
+                                Background="{DynamicResource AccentIndigoBrush}"
+                                BorderBrush="#66818CF8"
+                                BorderThickness="4"
+                                CornerRadius="999"
+                                ClipToBounds="True"
+                                HorizontalAlignment="Center">
+							<Grid>
+								<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                           FontSize="28"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+								<Image Source="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                       Stretch="UniformToFill" />
+							</Grid>
+						</Border>
+
+						<TextBlock Text="{Binding SelectedCompanionName, FallbackValue='Собеседник'}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+
+						<TextBlock Text="{Binding CallStatusMessage, TargetNullValue='Соединение установлено'}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center" />
+					</StackPanel>
+
+					<StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Spacing="12">
+						<Button Command="{Binding ToggleMicrophoneCommand}"
+                                Content="{Binding MicrophoneButtonText}"
+                                Height="44"
+                                Padding="20,0"
+                                CornerRadius="12"
+                                Background="{DynamicResource BgPrimaryBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                VerticalContentAlignment="Center" />
+
+						<Button Command="{Binding HangUpCommand}"
+                                Content="Завершить"
+                                Height="44"
+                                Padding="26,0"
+                                CornerRadius="12"
+                                Background="#DC2626"
+                                Foreground="#FFFFFF"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                VerticalContentAlignment="Center" />
+					</StackPanel>
+				</StackPanel>
+			</Border>
+		</Border>
+
+		<Border Width="360"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="24"
+                Background="{DynamicResource BgSurfaceBrush}"
+                BorderBrush="{DynamicResource AccentIndigoBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="18"
+                BoxShadow="0 16 40 0 #AA000000"
+                IsVisible="{Binding HasIncomingCall}">
+			<StackPanel Spacing="14">
+				<Grid ColumnDefinitions="Auto,*">
+					<Border Grid.Column="0"
+                            Width="46"
+                            Height="46"
+                            Margin="0,0,14,0"
+                            Background="{DynamicResource AccentIndigoBrush}"
+                            CornerRadius="999">
+						<Path Data="M6.62,10.79 C8.06,13.62 10.38,15.94 13.21,17.38 L15.41,15.18 C15.68,14.91 16.08,14.82 16.43,14.94 C17.55,15.31 18.76,15.51 20,15.51 C20.55,15.51 21,15.96 21,16.51 V20 C21,20.55 20.55,21 20,21 C10.61,21 3,13.39 3,4 C3,3.45 3.45,3 4,3 H7.5 C8.05,3 8.5,3.45 8.5,4 C8.5,5.25 8.7,6.45 9.07,7.57 C9.18,7.92 9.1,8.31 8.82,8.59 L6.62,10.79 Z"
+                              Fill="#FFFFFF"
+                              Width="18"
+                              Height="18"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+					</Border>
+
+					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+						<Border Background="#2410B981"
+                                BorderBrush="#5510B981"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="8,2"
+                                HorizontalAlignment="Left">
+							<TextBlock Text="Входящий аудиозвонок"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SuccessGreenBrush}" />
+						</Border>
+
+						<TextBlock Text="Вызов от напарника"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+
+						<TextBlock Text="{Binding IncomingCallSource}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+					</StackPanel>
+				</Grid>
+
+				<Grid ColumnDefinitions="*,10,*">
+					<Button Grid.Column="0"
+                            Content="Отклонить"
+                            Command="{Binding HangUpCommand}"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="#1FEF4444"
+                            Foreground="{DynamicResource DangerRedBrush}"
+                            FontSize="12"
+                            FontWeight="SemiBold" />
+
+					<Button Grid.Column="2"
+                            Content="Принять"
+                            Command="{Binding AcceptIncomingCallCommand}"
+                            Height="38"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="10"
+                            Background="{DynamicResource SuccessGreenBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="12"
+                            FontWeight="Bold" />
+				</Grid>
+			</StackPanel>
+		</Border>
+
+		<!-- МОДАЛЬНОЕ ОКНО ЖАЛОБЫ В ЧАТЕ -->
+		<Border x:Name="ChatReportModalOverlay"
+                IsVisible="False"
+                Background="#CC050814">
+			<Border Width="490"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    ClipToBounds="True">
+				<Grid RowDefinitions="3,*">
+					<Border Grid.Row="0" Background="{DynamicResource DangerRedBrush}" />
+
+					<StackPanel Grid.Row="1" Margin="28,24,28,26" Spacing="18">
+
+						<Grid ColumnDefinitions="*,Auto">
+							<StackPanel Grid.Column="0" Spacing="5" Margin="0,0,12,0">
+								<TextBlock Text="Отправить жалобу"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+								<TextBlock FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="18">
+									<Run Text="Собеседник: " />
+									<Run x:Name="ChatReportTargetNameRun"
+                                         Text="Студент"
+                                         FontWeight="SemiBold"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+									<Run Text=" • Обращение попадёт модератору" />
+								</TextBlock>
+							</StackPanel>
+
+							<Border Grid.Column="1"
+                                    VerticalAlignment="Top"
+                                    Background="#1FEF4444"
+                                    BorderBrush="#55EF4444"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,6">
+								<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+									<Path Data="M4,21 V4 M4,4 H18 L15.5,9 L18,14 H4"
+                                          Stroke="{DynamicResource DangerRedBrush}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round"
+                                          StrokeJoin="Round"
+                                          Width="12"
+                                          Height="12"
+                                          Stretch="Uniform"
+                                          VerticalAlignment="Center" />
+									<TextBlock Text="Репорт"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource DangerRedBrush}"
+                                               VerticalAlignment="Center" />
+								</StackPanel>
+							</Border>
+						</Grid>
+
+						<StackPanel Spacing="10">
+							<TextBlock Text="Выберите причину жалобы"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+
+							<Button x:Name="ChatReasonBtn0"
+                                    Classes="reason-card selected"
+                                    Tag="0"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing0"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource DangerRedBrush}"
+                                            BorderThickness="2"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot0"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="True" />
+									</Border>
+									<TextBlock Text="Спам или рекламные ссылки" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn1"
+                                    Classes="reason-card"
+                                    Tag="1"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing1"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot1"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Оскорбления или токсичное поведение" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn2"
+                                    Classes="reason-card"
+                                    Tag="2"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing2"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot2"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Неподобающий контент или изображения" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+
+							<Button x:Name="ChatReasonBtn3"
+                                    Classes="reason-card"
+                                    Tag="3"
+                                    Click="OnSelectChatReportReasonClick">
+								<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+									<Border x:Name="ChatReasonRing3"
+                                            Width="18"
+                                            Height="18"
+                                            CornerRadius="999"
+                                            BorderBrush="{DynamicResource TextMutedBrush}"
+                                            BorderThickness="1.8"
+                                            VerticalAlignment="Center">
+										<Border x:Name="ChatReasonDot3"
+                                                Width="8"
+                                                Height="8"
+                                                CornerRadius="999"
+                                                Background="{DynamicResource DangerRedBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False" />
+									</Border>
+									<TextBlock Text="Другое нарушение правил" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
+						</StackPanel>
+
+						<StackPanel Spacing="8">
+							<TextBlock Text="Комментарий для модератора (необязательно)"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+							<TextBox x:Name="ChatReportCommentBox"
+                                     PlaceholderText="Опишите кратко, что произошло в переписке..."
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="86"
+                                     Padding="14,12"
+                                     CornerRadius="10"
+                                     Background="{DynamicResource BgPrimaryBrush}"
+                                     BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                     BorderThickness="1"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     FontSize="13" />
+						</StackPanel>
+
+						<Border x:Name="ChatReportStatusBorder"
+                                Background="#1FEF4444"
+                                BorderBrush="#66EF4444"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                IsVisible="False">
+							<TextBlock x:Name="ChatReportStatusText"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource DangerRedBrush}"
+                                       TextWrapping="Wrap" />
+						</Border>
+
+						<Grid ColumnDefinitions="*,14,1.35*" Margin="0,4,0,0">
+							<Button Grid.Column="0"
+                                    x:Name="ChatReportCancelBtn"
+                                    Content="Отмена"
+                                    Click="OnCloseChatReportModalClick"
+                                    Height="44"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold" />
+
+							<Button Grid.Column="2"
+                                    x:Name="ChatReportSubmitBtn"
+                                    Content="Отправить жалобу"
+                                    Click="OnSubmitChatReportClick"
+                                    Height="44"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource DangerRedBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    FontWeight="Bold" />
+						</Grid>
+
+					</StackPanel>
+				</Grid>
+			</Border>
+		</Border>
+
+	</Grid>
+</UserControl>

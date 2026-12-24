@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace PerrUp;
+namespace PeerUp;
 
 sealed class Program
 {

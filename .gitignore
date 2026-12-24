@@ -4,13 +4,14 @@
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
 # User-specific files
+connection.local.txt
 *.rsuser
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
 *.env
-
+!db/*.bak
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
@@ -424,3 +425,5 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+emailsettings.json
