@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using PeerUp.Models;
 using PeerUp.ViewModels;
 using System;
@@ -13,11 +14,13 @@ namespace PeerUp.Views;
 
 public partial class MainWindow : Window
 {
+    private const int SkipGuardMs = 300;
     private const int MinWelcomeMs = 1150;
     private const int MaxWaitForPageMs = 6000;
-    private const int ClosingMs = 360;
+    private const int ClosingMs = 380;
 
     private bool _wasHeaderVisible;
+    private bool _canSkipWelcome;
     private CancellationTokenSource? _welcomeCts;
 
     public static readonly FuncValueConverter<UserRole, IBrush> RoleAvatarBrushConverter =
@@ -63,6 +66,9 @@ public partial class MainWindow : Window
 
     private void OnWelcomeOverlayPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (!_canSkipWelcome)
+            return;
+
         CancelWelcome();
         HideWelcomeOverlay();
     }
@@ -96,17 +102,25 @@ public partial class MainWindow : Window
 
         try
         {
+            _canSkipWelcome = false;
             WelcomeOverlay.Classes.Remove("closing");
             WelcomeOverlay.Classes.Remove("play");
-            ResetWelcomeVisualState();
+            WelcomeOverlay.Classes.Remove("animated");
 
             WelcomeOverlay.IsVisible = true;
             WelcomeOverlay.IsHitTestVisible = true;
 
-            await Task.Delay(30, token);
+            // Ждём рендер начального кадра, потом включаем Transitions, потом запускаем .play
+            await WaitFrameAsync(token);
+            WelcomeOverlay.Classes.Add("animated");
+
+            await WaitFrameAsync(token);
             WelcomeOverlay.Classes.Add("play");
 
-            await Task.Delay(MinWelcomeMs, token);
+            await Task.Delay(SkipGuardMs, token);
+            _canSkipWelcome = true;
+
+            await Task.Delay(MinWelcomeMs - SkipGuardMs, token);
 
             int waited = 0;
             while (IsStillOnAuthPage() && waited < MaxWaitForPageMs)
@@ -132,6 +146,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private static async Task WaitFrameAsync(CancellationToken token)
+    {
+        await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
+        token.ThrowIfCancellationRequested();
+    }
+
     private bool IsStillOnAuthPage()
     {
         if (DataContext is not MainViewModel vm)
@@ -142,33 +162,12 @@ public partial class MainWindow : Window
 
     private void HideWelcomeOverlay()
     {
+        _canSkipWelcome = false;
         WelcomeOverlay.IsHitTestVisible = false;
         WelcomeOverlay.IsVisible = false;
         WelcomeOverlay.Classes.Remove("closing");
         WelcomeOverlay.Classes.Remove("play");
-        ResetWelcomeVisualState();
-    }
-
-    private void ResetWelcomeVisualState()
-    {
-        WelcomeOverlay.Opacity = 1;
-        WelcomeOverlay.RenderTransform = new ScaleTransform(1, 1);
-
-        WelcomeRing.Opacity = 0;
-        WelcomeRing.RenderTransform = new ScaleTransform(0.85, 0.85);
-
-        WelcomeCard.Opacity = 0;
-        WelcomeCard.RenderTransform = new TransformGroup
-        {
-            Children =
-            {
-                new ScaleTransform(0.6, 0.6),
-                new TranslateTransform(0, 18)
-            }
-        };
-
-        WelcomeText.Opacity = 0;
-        WelcomeText.RenderTransform = new TranslateTransform(0, 16);
+        WelcomeOverlay.Classes.Remove("animated");
     }
 
     private void CancelWelcome()

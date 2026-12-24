@@ -42,78 +42,76 @@
 			<Setter Property="FontWeight" Value="Bold" />
 		</Style>
 
-		<Style Selector="Grid#WelcomeOverlay.closing">
-			<Style.Animations>
-				<Animation Duration="0:0:0.35" FillMode="Forward">
-					<KeyFrame Cue="0%">
-						<Setter Property="Opacity" Value="1" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="1" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="1" />
-					</KeyFrame>
-					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
-						<Setter Property="Opacity" Value="0" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="1.03" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="1.03" />
-					</KeyFrame>
-				</Animation>
-			</Style.Animations>
+		<!-- Заставка при входе: исходное состояние -->
+		<Style Selector="Grid#WelcomeOverlay">
+			<Setter Property="Opacity" Value="1" />
+			<Setter Property="RenderTransform" Value="scale(1)" />
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay Border#WelcomeCard">
+			<Setter Property="Opacity" Value="0" />
+			<Setter Property="RenderTransform" Value="scale(0.72) translateY(14px)" />
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay Border#WelcomeRing">
+			<Setter Property="Opacity" Value="0.75" />
+			<Setter Property="RenderTransform" Value="scale(0.88)" />
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay StackPanel#WelcomeText">
+			<Setter Property="Opacity" Value="0" />
+			<Setter Property="RenderTransform" Value="translateY(12px)" />
 		</Style>
 
+		<!-- Включение плавных переходов -->
+		<Style Selector="Grid#WelcomeOverlay.animated">
+			<Setter Property="Transitions">
+				<Transitions>
+					<DoubleTransition Property="Opacity" Duration="0:0:0.35" Easing="CubicEaseOut" />
+					<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="CubicEaseOut" />
+				</Transitions>
+			</Setter>
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay.animated Border#WelcomeCard">
+			<Setter Property="Transitions">
+				<Transitions>
+					<DoubleTransition Property="Opacity" Duration="0:0:0.55" Easing="CubicEaseOut" />
+					<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.55" Easing="CubicEaseOut" />
+				</Transitions>
+			</Setter>
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay.animated Border#WelcomeRing">
+			<Setter Property="Transitions">
+				<Transitions>
+					<DoubleTransition Property="Opacity" Duration="0:0:0.95" Delay="0:0:0.08" Easing="CubicEaseOut" />
+					<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.95" Delay="0:0:0.08" Easing="CubicEaseOut" />
+				</Transitions>
+			</Setter>
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay.animated StackPanel#WelcomeText">
+			<Setter Property="Transitions">
+				<Transitions>
+					<DoubleTransition Property="Opacity" Duration="0:0:0.5" Delay="0:0:0.18" Easing="CubicEaseOut" />
+					<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Delay="0:0:0.18" Easing="CubicEaseOut" />
+				</Transitions>
+			</Setter>
+		</Style>
+
+		<!-- Конечное состояние появления -->
 		<Style Selector="Grid#WelcomeOverlay.play Border#WelcomeCard">
-			<Style.Animations>
-				<Animation Duration="0:0:0.65" FillMode="Forward">
-					<KeyFrame Cue="0%">
-						<Setter Property="Opacity" Value="0" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="0.72" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="0.72" />
-						<Setter Property="(TranslateTransform.Y)" Value="14" />
-					</KeyFrame>
-					<KeyFrame Cue="65%" KeySpline="0.16, 1, 0.3, 1">
-						<Setter Property="Opacity" Value="1" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="1.05" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="1.05" />
-						<Setter Property="(TranslateTransform.Y)" Value="-2" />
-					</KeyFrame>
-					<KeyFrame Cue="100%" KeySpline="0.25, 1, 0.5, 1">
-						<Setter Property="Opacity" Value="1" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="1" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="1" />
-						<Setter Property="(TranslateTransform.Y)" Value="0" />
-					</KeyFrame>
-				</Animation>
-			</Style.Animations>
+			<Setter Property="Opacity" Value="1" />
+			<Setter Property="RenderTransform" Value="scale(1) translateY(0px)" />
 		</Style>
-
 		<Style Selector="Grid#WelcomeOverlay.play Border#WelcomeRing">
-			<Style.Animations>
-				<Animation Duration="0:0:1.05" Delay="0:0:0.1" FillMode="Forward">
-					<KeyFrame Cue="0%">
-						<Setter Property="Opacity" Value="0.75" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="0.88" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="0.88" />
-					</KeyFrame>
-					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
-						<Setter Property="Opacity" Value="0" />
-						<Setter Property="(ScaleTransform.ScaleX)" Value="1.85" />
-						<Setter Property="(ScaleTransform.ScaleY)" Value="1.85" />
-					</KeyFrame>
-				</Animation>
-			</Style.Animations>
+			<Setter Property="Opacity" Value="0" />
+			<Setter Property="RenderTransform" Value="scale(1.85)" />
+		</Style>
+		<Style Selector="Grid#WelcomeOverlay.play StackPanel#WelcomeText">
+			<Setter Property="Opacity" Value="1" />
+			<Setter Property="RenderTransform" Value="translateY(0px)" />
 		</Style>
 
-		<Style Selector="Grid#WelcomeOverlay.play StackPanel#WelcomeText">
-			<Style.Animations>
-				<Animation Duration="0:0:0.55" Delay="0:0:0.22" FillMode="Forward">
-					<KeyFrame Cue="0%">
-						<Setter Property="Opacity" Value="0" />
-						<Setter Property="(TranslateTransform.Y)" Value="12" />
-					</KeyFrame>
-					<KeyFrame Cue="100%" KeySpline="0.16, 1, 0.3, 1">
-						<Setter Property="Opacity" Value="1" />
-						<Setter Property="(TranslateTransform.Y)" Value="0" />
-					</KeyFrame>
-				</Animation>
-			</Style.Animations>
+		<!-- Плавное скрытие -->
+		<Style Selector="Grid#WelcomeOverlay.closing">
+			<Setter Property="Opacity" Value="0" />
+			<Setter Property="RenderTransform" Value="scale(1.03)" />
 		</Style>
 	</Window.Styles>
 
@@ -451,25 +449,14 @@
               IsHitTestVisible="False"
               PointerPressed="OnWelcomeOverlayPointerPressed"
               RenderTransformOrigin="50%,50%">
-			<Grid.RenderTransform>
-				<ScaleTransform ScaleX="1" ScaleY="1" />
-			</Grid.RenderTransform>
 
-			<Border Background="#0B0F19" />
+			<Border Background="{DynamicResource BgPrimaryBrush}" />
 
 			<Ellipse Width="540"
                      Height="540"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center"
-                     Opacity="0.24">
-				<Ellipse.Fill>
-					<RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
-						<GradientStop Offset="0" Color="#6366F1" />
-						<GradientStop Offset="0.6" Color="#312E81" />
-						<GradientStop Offset="1" Color="#000B0F19" />
-					</RadialGradientBrush>
-				</Ellipse.Fill>
-			</Ellipse>
+                     Fill="{DynamicResource AmbientGlow1Brush}" />
 
 			<StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -485,32 +472,19 @@
                             Height="112"
                             CornerRadius="32"
                             BorderThickness="2"
-                            BorderBrush="#818CF8"
-                            Opacity="0"
-                            RenderTransformOrigin="50%,50%">
-						<Border.RenderTransform>
-							<ScaleTransform ScaleX="0.85" ScaleY="0.85" />
-						</Border.RenderTransform>
-					</Border>
+                            BorderBrush="{DynamicResource AccentIndigoBrush}"
+                            RenderTransformOrigin="50%,50%" />
 
 					<Border x:Name="WelcomeCard"
                             Width="112"
                             Height="112"
                             CornerRadius="28"
-                            Background="#141B2D"
-                            BorderBrush="#336366F1"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="#446366F1"
                             BorderThickness="1.5"
                             Padding="18"
-                            Opacity="0"
-                            BoxShadow="0 20 50 0 #666366F1"
+                            BoxShadow="0 20 50 0 #386366F1"
                             RenderTransformOrigin="50%,50%">
-						<Border.RenderTransform>
-							<TransformGroup>
-								<ScaleTransform ScaleX="0.6" ScaleY="0.6" />
-								<TranslateTransform X="0" Y="18" />
-							</TransformGroup>
-						</Border.RenderTransform>
-
 						<Border CornerRadius="16" ClipToBounds="True">
 							<Image Source="avares://PeerUp/Assets/logo.png" Stretch="UniformToFill" />
 						</Border>
@@ -521,21 +495,18 @@
 				<StackPanel x:Name="WelcomeText"
                             Spacing="8"
                             HorizontalAlignment="Center"
-                            Opacity="0">
-					<StackPanel.RenderTransform>
-						<TranslateTransform X="0" Y="16" />
-					</StackPanel.RenderTransform>
+                            RenderTransformOrigin="50%,50%">
 
 					<TextBlock Text="Добро пожаловать в PeerUP"
                                FontSize="28"
                                FontWeight="ExtraBold"
-                               Foreground="#F8FAFC"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" />
 
 					<TextBlock Text="Подготавливаем рабочее пространство..."
                                FontSize="14"
                                FontWeight="Medium"
-                               Foreground="#94A3B8"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                HorizontalAlignment="Center" />
 				</StackPanel>
 			</StackPanel>
