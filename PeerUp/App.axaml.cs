@@ -40,6 +40,7 @@ public partial class App : Application
         services.AddSingleton<FileLogger>();
         services.AddSingleton<IMatchingEngine, MatchingEngine>();
         services.AddSingleton<BackgroundSyncWorker>();
+        services.AddSingleton<IFileStorageService, FileStorageServiceFromDisk>();
 
         services.AddSingleton<ICallService>(sp =>
         {

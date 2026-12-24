@@ -1,12 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using PeerUp.Data;
 using PeerUp.Interfaces;
 using PeerUp.Models;
 using PeerUp.Services;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Tmds.DBus.Protocol;
 
 namespace PeerUp.Services.Network
 {
@@ -14,12 +16,14 @@ namespace PeerUp.Services.Network
     public class ChatService : IChatService
     {
         private readonly AppDbContext _dbContext;
+        private readonly IFileStorageService _storage;
         private readonly FileLogger _logger;
 
         // конструктор принимает контекст базы данных и файловый логгер
-        public ChatService(AppDbContext dbContext, FileLogger logger)
+        public ChatService(AppDbContext dbContext, IFileStorageService storage, FileLogger logger)
         {
             _dbContext = dbContext;
+            _storage = storage;
             _logger = logger;
         }
 
@@ -95,6 +99,27 @@ namespace PeerUp.Services.Network
                 _logger.Log($"[ChatService] Ошибка при пометке прочитанными (RequestId={requestId}, ReaderId={readerId}): {ex.Message}");
                 throw;
             }
+        }
+
+        public async Task SendImageAsync(int requestId, int senderId, Stream imageStream, string fileName)
+        {
+            // сохранение файлф на диск
+            string savedPath = await _storage.SaveImageAsync(imageStream, fileName);
+
+            // создание записи в БД
+            var message = new ChatMessage
+            {
+                RequestId = requestId,
+                SenderId = senderId,
+                Content = "", // Текст пустой
+                ImagePath = savedPath, // Сюда кладем имя файла
+                SendAt = DateTime.UtcNow
+            };
+
+            await _dbContext.ChatMessages.AddAsync(message);
+            await _dbContext.SaveChangesAsync();
+
+            _logger.Log($"[Chat] Изображение {savedPath} отправлено в диалог {requestId}");
         }
     }
 }
