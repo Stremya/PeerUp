@@ -128,13 +128,19 @@
                                               Margin="0,0,12,0"
                                               VerticalAlignment="Center">
 											<Border Background="{Binding Id, Converter={x:Static views:ChatView.AvatarBrushConverter}}"
-                                                    CornerRadius="999">
-												<TextBlock Text="{Binding CompanionInitials}"
-                                                           FontSize="13"
-                                                           FontWeight="Bold"
-                                                           Foreground="#FFFFFF"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center" />
+                                                    CornerRadius="999"
+                                                    ClipToBounds="True">
+												<Grid>
+													<TextBlock Text="{Binding CompanionInitials}"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               Foreground="#FFFFFF"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               IsVisible="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+													<Image Source="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                           Stretch="UniformToFill" />
+												</Grid>
 											</Border>
 											<Border Width="10"
                                                     Height="10"
@@ -202,13 +208,19 @@
                                       Margin="0,0,14,0"
                                       VerticalAlignment="Center">
 									<Border Background="{Binding SelectedConversation.Id, Converter={x:Static views:ChatView.AvatarBrushConverter}}"
-                                            CornerRadius="999">
-										<TextBlock Text="{Binding SelectedCompanionInitials}"
-                                                   FontSize="13.5"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
+                                            CornerRadius="999"
+                                            ClipToBounds="True">
+										<Grid>
+											<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                                       FontSize="13.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsVisible="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+											<Image Source="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                   Stretch="UniformToFill" />
+										</Grid>
 									</Border>
 									<Border Width="10"
                                             Height="10"
@@ -1159,13 +1171,19 @@
                                 BorderBrush="#66818CF8"
                                 BorderThickness="4"
                                 CornerRadius="999"
+                                ClipToBounds="True"
                                 HorizontalAlignment="Center">
-							<TextBlock Text="{Binding SelectedCompanionInitials}"
-                                       FontSize="28"
-                                       FontWeight="Bold"
-                                       Foreground="#FFFFFF"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
+							<Grid>
+								<TextBlock Text="{Binding SelectedCompanionInitials}"
+                                           FontSize="28"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+								<Image Source="{Binding SelectedConversation.CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                       Stretch="UniformToFill" />
+							</Grid>
 						</Border>
 
 						<TextBlock Text="{Binding SelectedCompanionName, FallbackValue='Собеседник'}"

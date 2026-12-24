@@ -20,6 +20,7 @@ public sealed class BuddyRequestItemViewModel
     public string CompanionUniversity { get; }
     public string CompanionBio { get; }
     public string CompanionInitials { get; }
+    public string? CompanionAvatarPath { get; }
 
     public IReadOnlyList<ProfileSubject> CompanionSubjects { get; }
     public IReadOnlyList<AvailabilitySlot> CompanionSlots { get; }
@@ -46,6 +47,7 @@ public sealed class BuddyRequestItemViewModel
 
         CompanionBio = companionProfile?.Bio ?? string.Empty;
         CompanionInitials = BuildInitials(CompanionName);
+        CompanionAvatarPath = companionProfile?.AvatarPath;
 
         CompanionSubjects = companionProfile?.ProfileSubjects?.ToList() ?? [];
         CompanionSlots = companionProfile?.AvailabilitySlots?.ToList() ?? [];

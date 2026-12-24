@@ -46,6 +46,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private string _currentUserInitials = string.Empty;
 
     [ObservableProperty]
+    private string? _currentUserAvatarPath;
+
+    [ObservableProperty]
     private string _currentUserTimeZone = string.Empty;
 
     [ObservableProperty]
@@ -317,6 +320,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             CurrentTab = "Profile";
             var profileVm = ResolvePage<ProfileViewModel>();
+            profileVm.AvatarChanged += newAvatarPath =>
+            {
+                if (_currentUser?.Profile != null)
+                    _currentUser.Profile.AvatarPath = newAvatarPath;
+
+                CurrentUserAvatarPath = newAvatarPath;
+            };
             profileVm.ProfileSaved += async updatedProfile =>
             {
                 try
@@ -410,6 +420,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentUserEmail = string.Empty;
         CurrentUserInitials = string.Empty;
         CurrentUserTimeZone = string.Empty;
+        CurrentUserAvatarPath = null;
         PendingRequestsCount = 0;
         OutgoingRequestsCount = 0;
         UnreadMessagesCount = 0;
@@ -424,6 +435,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         _currentUser = user;
         IsAuthenticated = true;
+        CurrentUserAvatarPath = user.Profile?.AvatarPath;
         CurrentUserEmail = user.Email;
         string displayName = !string.IsNullOrWhiteSpace(user.Profile?.FullName)
             ? user.Profile.FullName

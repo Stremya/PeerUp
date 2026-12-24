@@ -935,13 +935,19 @@
 
 										<Grid Grid.Column="0" Width="46" Height="46" Margin="0,0,16,0" VerticalAlignment="Center">
 											<Border Background="{Binding Candidate, Converter={x:Static views:SearchView.CandidateAvatarBrushConverter}}"
-                                                    CornerRadius="999">
-												<TextBlock Text="{Binding Candidate, Converter={x:Static views:SearchView.CandidateInitialsConverter}}"
-                                                           FontSize="14"
-                                                           FontWeight="Bold"
-                                                           Foreground="#FFFFFF"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center" />
+                                                    CornerRadius="999"
+                                                    ClipToBounds="True">
+												<Grid>
+													<TextBlock Text="{Binding Candidate, Converter={x:Static views:SearchView.CandidateInitialsConverter}}"
+                                                               FontSize="14"
+                                                               FontWeight="Bold"
+                                                               Foreground="#FFFFFF"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               IsVisible="{Binding Candidate.Profile.AvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+													<Image Source="{Binding Candidate.Profile.AvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                           Stretch="UniformToFill" />
+												</Grid>
 											</Border>
 											<Border Width="10"
                                                     Height="10"
@@ -1113,13 +1119,19 @@
 						<Grid ColumnDefinitions="Auto,*,Auto">
 							<Grid Grid.Column="0" Width="56" Height="56" Margin="0,0,16,0" VerticalAlignment="Center">
 								<Border Background="{Binding SelectedCandidate.Candidate, Converter={x:Static views:SearchView.CandidateAvatarBrushConverter}}"
-                                        CornerRadius="999">
-									<TextBlock Text="{Binding SelectedCandidate.Candidate, Converter={x:Static views:SearchView.CandidateInitialsConverter}}"
-                                               FontSize="18"
-                                               FontWeight="Bold"
-                                               Foreground="#FFFFFF"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
+                                        CornerRadius="999"
+                                        ClipToBounds="True">
+									<Grid>
+										<TextBlock Text="{Binding SelectedCandidate.Candidate, Converter={x:Static views:SearchView.CandidateInitialsConverter}}"
+                                                   FontSize="18"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding SelectedCandidate.Candidate.Profile.AvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+										<Image Source="{Binding SelectedCandidate.Candidate.Profile.AvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                               Stretch="UniformToFill" />
+									</Grid>
 								</Border>
 								<Border Width="12"
                                         Height="12"
