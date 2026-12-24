@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
@@ -10,20 +11,45 @@ public partial class RegisterViewModel : ViewModelBase
 {
     private readonly IAuthService _authService;
     private readonly IEmailService? _emailService;
-
-    private string _email = string.Empty;
-    private string _password = string.Empty;
-    private string _confirmPassword = string.Empty;
-    private string _verificationCode = string.Empty;
     private string? _expectedVerificationCode;
+
+    [ObservableProperty]
+    private string _email = string.Empty;
+
+    [ObservableProperty]
+    private string _password = string.Empty;
+
+    [ObservableProperty]
+    private string _confirmPassword = string.Empty;
+
+    [ObservableProperty]
+    private string _verificationCode = string.Empty;
+
+    [ObservableProperty]
     private bool _isVerificationSent;
+
+    [ObservableProperty]
     private bool _isEmailVerified;
+
+    [ObservableProperty]
     private bool _isPasswordVisible;
+
+    [ObservableProperty]
     private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
     private string _statusMessage = string.Empty;
+
+    [ObservableProperty]
     private bool _hasEmailError;
+
+    [ObservableProperty]
     private bool _hasPasswordError;
+
+    [ObservableProperty]
     private bool _hasConfirmPasswordError;
+
+    [ObservableProperty]
     private bool _isBusy;
 
     public event Action<User>? RegistrationSucceeded;
@@ -40,100 +66,17 @@ public partial class RegisterViewModel : ViewModelBase
         _emailService = emailService;
     }
 
-    public string Email
+    partial void OnEmailChanged(string value)
     {
-        get => _email;
-        set
-        {
-            if (SetProperty(ref _email, value))
-            {
-                HasEmailError = false;
-                IsEmailVerified = false;
-                IsVerificationSent = false;
-                _expectedVerificationCode = null;
-            }
-        }
+        HasEmailError = false;
+        IsEmailVerified = false;
+        IsVerificationSent = false;
+        _expectedVerificationCode = null;
     }
 
-    public string Password
-    {
-        get => _password;
-        set
-        {
-            if (SetProperty(ref _password, value))
-                HasPasswordError = false;
-        }
-    }
+    partial void OnPasswordChanged(string value) => HasPasswordError = false;
 
-    public string ConfirmPassword
-    {
-        get => _confirmPassword;
-        set
-        {
-            if (SetProperty(ref _confirmPassword, value))
-                HasConfirmPasswordError = false;
-        }
-    }
-
-    public string VerificationCode
-    {
-        get => _verificationCode;
-        set => SetProperty(ref _verificationCode, value);
-    }
-
-    public bool IsVerificationSent
-    {
-        get => _isVerificationSent;
-        private set => SetProperty(ref _isVerificationSent, value);
-    }
-
-    public bool IsEmailVerified
-    {
-        get => _isEmailVerified;
-        private set => SetProperty(ref _isEmailVerified, value);
-    }
-
-    public bool IsPasswordVisible
-    {
-        get => _isPasswordVisible;
-        set => SetProperty(ref _isPasswordVisible, value);
-    }
-
-    public string ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set => SetProperty(ref _statusMessage, value);
-    }
-
-    public bool HasEmailError
-    {
-        get => _hasEmailError;
-        set => SetProperty(ref _hasEmailError, value);
-    }
-
-    public bool HasPasswordError
-    {
-        get => _hasPasswordError;
-        set => SetProperty(ref _hasPasswordError, value);
-    }
-
-    public bool HasConfirmPasswordError
-    {
-        get => _hasConfirmPasswordError;
-        set => SetProperty(ref _hasConfirmPasswordError, value);
-    }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
+    partial void OnConfirmPasswordChanged(string value) => HasConfirmPasswordError = false;
 
     [RelayCommand]
     private void TogglePasswordVisibility() => IsPasswordVisible = !IsPasswordVisible;

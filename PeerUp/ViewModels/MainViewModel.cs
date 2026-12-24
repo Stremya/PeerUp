@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using PeerUp.Interfaces;
@@ -23,19 +24,56 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private User? _currentUser;
     private bool _isSyncSubscribed;
 
+    [ObservableProperty]
     private ViewModelBase? _currentPage;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSearchTab))]
+    [NotifyPropertyChangedFor(nameof(IsRequestsTab))]
+    [NotifyPropertyChangedFor(nameof(IsChatTab))]
+    [NotifyPropertyChangedFor(nameof(IsProfileTab))]
+    [NotifyPropertyChangedFor(nameof(IsModerationTab))]
+    [NotifyPropertyChangedFor(nameof(IsAdminTab))]
     private string _currentTab = "Search";
+
+    [ObservableProperty]
     private string _currentUserFullName = string.Empty;
+
+    [ObservableProperty]
     private string _currentUserEmail = string.Empty;
+
+    [ObservableProperty]
     private string _currentUserInitials = string.Empty;
+
+    [ObservableProperty]
     private string _currentUserTimeZone = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHeaderVisible))]
+    [NotifyPropertyChangedFor(nameof(IsStatusBarVisible))]
     private bool _isAuthenticated;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingRequests))]
     private int _pendingRequestsCount;
+
+    [ObservableProperty]
     private int _outgoingRequestsCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnreadMessages))]
     private int _unreadMessagesCount;
+
+    [ObservableProperty]
     private string _statusSummaryText = "Активных заявок: 0";
+
+    [ObservableProperty]
     private bool _isDatabaseConnected;
+
+    [ObservableProperty]
     private string _databaseStatusText = "SQL Server: Проверка...";
+
+    [ObservableProperty]
     private bool _isDarkTheme = true;
 
     public MainViewModel(IServiceProvider serviceProvider, BackgroundSyncWorker syncWorker)
@@ -47,35 +85,15 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private T ResolvePage<T>() where T : notnull
     {
+        if (CurrentPage is IDisposable disposablePage)
+            disposablePage.Dispose();
+
         _pageScope?.Dispose();
         _pageScope = _serviceProvider.CreateScope();
         return _pageScope.ServiceProvider.GetRequiredService<T>();
     }
 
     public int? CurrentUserId => _currentUser?.Id;
-
-    public ViewModelBase? CurrentPage
-    {
-        get => _currentPage;
-        set => SetProperty(ref _currentPage, value);
-    }
-
-    public string CurrentTab
-    {
-        get => _currentTab;
-        set
-        {
-            if (SetProperty(ref _currentTab, value))
-            {
-                OnPropertyChanged(nameof(IsSearchTab));
-                OnPropertyChanged(nameof(IsRequestsTab));
-                OnPropertyChanged(nameof(IsChatTab));
-                OnPropertyChanged(nameof(IsProfileTab));
-                OnPropertyChanged(nameof(IsModerationTab));
-                OnPropertyChanged(nameof(IsAdminTab));
-            }
-        }
-    }
 
     public bool IsSearchTab => CurrentTab == "Search";
     public bool IsRequestsTab => CurrentTab == "Requests";
@@ -95,116 +113,24 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         _ => "Студент"
     };
 
-    public bool IsAuthenticated
-    {
-        get => _isAuthenticated;
-        set
-        {
-            if (SetProperty(ref _isAuthenticated, value))
-            {
-                OnPropertyChanged(nameof(IsHeaderVisible));
-                OnPropertyChanged(nameof(IsStatusBarVisible));
-            }
-        }
-    }
-
     public bool IsHeaderVisible => IsAuthenticated;
     public bool IsStatusBarVisible => IsAuthenticated;
-
-    public string CurrentUserFullName
-    {
-        get => _currentUserFullName;
-        set => SetProperty(ref _currentUserFullName, value);
-    }
-
-    public string CurrentUserEmail
-    {
-        get => _currentUserEmail;
-        set => SetProperty(ref _currentUserEmail, value);
-    }
-
-    public string CurrentUserInitials
-    {
-        get => _currentUserInitials;
-        set => SetProperty(ref _currentUserInitials, value);
-    }
-
-    public string CurrentUserTimeZone
-    {
-        get => _currentUserTimeZone;
-        set
-        {
-            if (SetProperty(ref _currentUserTimeZone, value))
-                UpdateStatusSummary();
-        }
-    }
-
-    public int PendingRequestsCount
-    {
-        get => _pendingRequestsCount;
-        set
-        {
-            if (SetProperty(ref _pendingRequestsCount, value))
-            {
-                OnPropertyChanged(nameof(HasPendingRequests));
-                UpdateStatusSummary();
-            }
-        }
-    }
-
     public bool HasPendingRequests => PendingRequestsCount > 0;
-
-    public int OutgoingRequestsCount
-    {
-        get => _outgoingRequestsCount;
-        set
-        {
-            if (SetProperty(ref _outgoingRequestsCount, value))
-                UpdateStatusSummary();
-        }
-    }
-
-    public int UnreadMessagesCount
-    {
-        get => _unreadMessagesCount;
-        set
-        {
-            if (SetProperty(ref _unreadMessagesCount, value))
-                OnPropertyChanged(nameof(HasUnreadMessages));
-        }
-    }
-
     public bool HasUnreadMessages => UnreadMessagesCount > 0;
 
-    public bool IsDatabaseConnected
-    {
-        get => _isDatabaseConnected;
-        set => SetProperty(ref _isDatabaseConnected, value);
-    }
+    partial void OnCurrentUserTimeZoneChanged(string value) => UpdateStatusSummary();
 
-    public string DatabaseStatusText
-    {
-        get => _databaseStatusText;
-        set => SetProperty(ref _databaseStatusText, value);
-    }
+    partial void OnPendingRequestsCountChanged(int value) => UpdateStatusSummary();
 
-    public string StatusSummaryText
-    {
-        get => _statusSummaryText;
-        set => SetProperty(ref _statusSummaryText, value);
-    }
+    partial void OnOutgoingRequestsCountChanged(int value) => UpdateStatusSummary();
 
-    public bool IsDarkTheme
+    partial void OnIsDarkThemeChanged(bool value)
     {
-        get => _isDarkTheme;
-        set
+        if (Application.Current != null)
         {
-            if (SetProperty(ref _isDarkTheme, value) && Application.Current != null)
-            {
-                Application.Current.RequestedThemeVariant = value
-                    ? ThemeVariant.Dark
-                    : ThemeVariant.Light;
-            }
+            Application.Current.RequestedThemeVariant = value
+                ? ThemeVariant.Dark
+                : ThemeVariant.Light;
         }
     }
 
@@ -304,7 +230,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         });
     }
 
-
     private async Task HydrateUserProfileAsync(User user)
     {
         try
@@ -322,7 +247,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         }
         catch (Exception)
         {
-            // Не блокируем вход, если профиль ещё не создан
         }
     }
 
@@ -363,19 +287,23 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void NavigateProfile() => OpenProfileScreen(isOnboarding: false);
+
     [RelayCommand]
     public async Task NavigateModeration()
     {
         if (_currentUser == null || !IsModeratorOrAdmin) return;
+
         CurrentTab = "Moderation";
         var moderationVm = ResolvePage<ModeratorViewModel>();
         CurrentPage = moderationVm;
         await moderationVm.LoadComplaintsAsync(_currentUser.Id);
     }
+
     [RelayCommand]
     public async Task NavigateAdmin()
     {
         if (_currentUser == null || !IsAdmin) return;
+
         CurrentTab = "Admin";
         var adminVm = ResolvePage<AdminViewModel>();
         CurrentPage = adminVm;
@@ -384,6 +312,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private async void OpenProfileScreen(bool isOnboarding)
     {
         if (_currentUser == null) return;
+
         try
         {
             CurrentTab = "Profile";
@@ -413,6 +342,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             DatabaseStatusText = "SQL Server: Ошибка загрузки профиля";
         }
     }
+
     [RelayCommand]
     public async Task RefreshCountersAndStatusAsync(CancellationToken ct = default)
     {
@@ -422,25 +352,31 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             DatabaseStatusText = "SQL Server: Ожидание входа";
             return;
         }
+
         try
         {
             using var scope = _serviceProvider.CreateScope();
             var requestService = scope.ServiceProvider.GetRequiredService<IRequestService>();
             var chatService = scope.ServiceProvider.GetRequiredService<IChatService>();
+
             var incoming = await requestService.GetIncomingRequestsAsync(_currentUser.Id);
             var outgoing = await requestService.GetOutgoingRequestsAsync(_currentUser.Id);
+
             PendingRequestsCount = CountPending(incoming);
             OutgoingRequestsCount = CountPending(outgoing);
+
             var acceptedRequests = incoming
-            .Concat(outgoing)
-            .Where(r => r.Status == RequestStatus.Accepted)
-            .DistinctBy(r => r.Id);
+                .Concat(outgoing)
+                .Where(r => r.Status == RequestStatus.Accepted)
+                .DistinctBy(r => r.Id);
+
             int unread = 0;
             foreach (var req in acceptedRequests)
             {
                 var messages = await chatService.GetMessagesAsync(req.Id);
                 unread += messages.Count(m => m.SenderId != _currentUser.Id && !m.IsRead);
             }
+
             UnreadMessagesCount = unread;
             IsDatabaseConnected = true;
             DatabaseStatusText = "SQL Server: Подключено";
@@ -452,15 +388,18 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             StatusSummaryText = "Ошибка подключения к БД";
         }
     }
+
     private static int CountPending(IEnumerable<BuddyRequest> requests) =>
-    requests.Count(r => r.Status == RequestStatus.Pending);
+        requests.Count(r => r.Status == RequestStatus.Pending);
+
     private void UpdateStatusSummary()
     {
         var summary = $"Входящих: {PendingRequestsCount} · Исходящих: {OutgoingRequestsCount}";
         StatusSummaryText = string.IsNullOrWhiteSpace(CurrentUserTimeZone)
-        ? summary
-        : $"{summary} · {CurrentUserTimeZone}";
+            ? summary
+            : $"{summary} · {CurrentUserTimeZone}";
     }
+
     [RelayCommand]
     private async Task Logout()
     {
@@ -480,21 +419,23 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         NotifyRolePropertiesChanged();
         ShowLogin();
     }
+
     public void SetCurrentUser(User user)
     {
         _currentUser = user;
         IsAuthenticated = true;
         CurrentUserEmail = user.Email;
         string displayName = !string.IsNullOrWhiteSpace(user.Profile?.FullName)
-        ? user.Profile.FullName
-        : user.Email;
+            ? user.Profile.FullName
+            : user.Email;
         CurrentUserFullName = displayName;
         CurrentUserInitials = BuildInitials(displayName, user.Email);
         CurrentUserTimeZone = user.Profile != null
-        ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
-        : string.Empty;
+            ? FormatTimeZoneOffset(user.Profile.TimeZoneOffset)
+            : string.Empty;
         NotifyRolePropertiesChanged();
     }
+
     private void NotifyRolePropertiesChanged()
     {
         OnPropertyChanged(nameof(CurrentUserRole));
@@ -502,6 +443,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsAdmin));
         OnPropertyChanged(nameof(CurrentUserRoleBadgeText));
     }
+
     private static string FormatTimeZoneOffset(int offset) => offset switch
     {
         2 => "Калининград (UTC+2)",
@@ -517,26 +459,35 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         12 => "Камчатка (UTC+12)",
         _ => offset >= 0 ? $"UTC+{offset}" : $"UTC{offset}"
     };
+
     private static string BuildInitials(string fullName, string email)
     {
         var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2)
             return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}";
+
         if (parts.Length == 1 && parts[0].Length > 0 && !parts[0].Contains('@'))
             return char.ToUpperInvariant(parts[0][0]).ToString();
+
         return !string.IsNullOrWhiteSpace(email)
-        ? char.ToUpperInvariant(email[0]).ToString()
-        : "U";
+            ? char.ToUpperInvariant(email[0]).ToString()
+            : "U";
     }
+
     public void Dispose()
     {
+        if (CurrentPage is IDisposable disposablePage)
+            disposablePage.Dispose();
+
         if (_isSyncSubscribed)
         {
             _syncWorker.OnDataUpdated -= HandleSyncUpdate;
             _isSyncSubscribed = false;
         }
+
         _syncWorker.Dispose();
         _pageScope?.Dispose();
         _pageScope = null;
     }
 }
+

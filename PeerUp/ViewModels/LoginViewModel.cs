@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
@@ -10,17 +11,37 @@ public partial class LoginViewModel : ViewModelBase
 {
     private readonly IAuthService _authService;
     private readonly IEmailService? _emailService;
-
-    private string _email = string.Empty;
-    private string _password = string.Empty;
-    private string _verificationCode = string.Empty;
     private string? _expectedVerificationCode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Login))]
+    private string _email = string.Empty;
+
+    [ObservableProperty]
+    private string _password = string.Empty;
+
+    [ObservableProperty]
+    private string _verificationCode = string.Empty;
+
+    [ObservableProperty]
     private bool _isVerificationSent;
+
+    [ObservableProperty]
     private bool _isEmailVerified;
+
+    [ObservableProperty]
     private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
     private string _statusMessage = string.Empty;
+
+    [ObservableProperty]
     private bool _hasEmailError;
+
+    [ObservableProperty]
     private bool _hasPasswordError;
+
+    [ObservableProperty]
     private bool _isBusy;
 
     public event Action<User>? LoginSucceeded;
@@ -37,85 +58,21 @@ public partial class LoginViewModel : ViewModelBase
         _emailService = emailService;
     }
 
-    public string Email
-    {
-        get => _email;
-        set
-        {
-            if (SetProperty(ref _email, value))
-            {
-                OnPropertyChanged(nameof(Login));
-                HasEmailError = false;
-                IsEmailVerified = false;
-                IsVerificationSent = false;
-                _expectedVerificationCode = null;
-            }
-        }
-    }
-
     public string Login
     {
-        get => _email;
+        get => Email;
         set => Email = value;
     }
 
-    public string Password
+    partial void OnEmailChanged(string value)
     {
-        get => _password;
-        set
-        {
-            if (SetProperty(ref _password, value))
-                HasPasswordError = false;
-        }
+        HasEmailError = false;
+        IsEmailVerified = false;
+        IsVerificationSent = false;
+        _expectedVerificationCode = null;
     }
 
-    public string VerificationCode
-    {
-        get => _verificationCode;
-        set => SetProperty(ref _verificationCode, value);
-    }
-
-    public bool IsVerificationSent
-    {
-        get => _isVerificationSent;
-        private set => SetProperty(ref _isVerificationSent, value);
-    }
-
-    public bool IsEmailVerified
-    {
-        get => _isEmailVerified;
-        private set => SetProperty(ref _isEmailVerified, value);
-    }
-
-    public string ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set => SetProperty(ref _statusMessage, value);
-    }
-
-    public bool HasEmailError
-    {
-        get => _hasEmailError;
-        set => SetProperty(ref _hasEmailError, value);
-    }
-
-    public bool HasPasswordError
-    {
-        get => _hasPasswordError;
-        set => SetProperty(ref _hasPasswordError, value);
-    }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
+    partial void OnPasswordChanged(string value) => HasPasswordError = false;
 
     [RelayCommand]
     private void NavigateToRegister() => NavigateToRegisterRequested?.Invoke();

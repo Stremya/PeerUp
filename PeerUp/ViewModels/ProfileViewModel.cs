@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
@@ -14,30 +15,60 @@ public partial class ProfileViewModel : ViewModelBase
 
     private int _profileId;
     private int _userId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScreenTitle))]
+    [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     private bool _isOnboardingMode;
+
+    [ObservableProperty]
     private string _fullName = string.Empty;
+
+    [ObservableProperty]
     private string _university = string.Empty;
+
+    [ObservableProperty]
     private string _bio = string.Empty;
+
+    [ObservableProperty]
     private int _timeZoneOffset = 9;
 
     // Поля для добавления нового предмета и цели обучения
+    [ObservableProperty]
     private Subject? _selectedSubject;
+
+    [ObservableProperty]
     private StudyGoal? _selectedStudyGoal;
+
+    [ObservableProperty]
     private int _selectedLevel = 1;
 
     // Поля для добавления нового свободного слота времени
+    [ObservableProperty]
     private byte _selectedDayOfWeek = 1;
+
+    [ObservableProperty]
     private byte _startHour = 18;
+
+    [ObservableProperty]
     private byte _endHour = 20;
 
     // Статусы, ошибки и индикатор загрузки
+    [ObservableProperty]
     private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
     private string _statusMessage = string.Empty;
+
+    [ObservableProperty]
     private bool _hasFullNameError;
+
+    [ObservableProperty]
     private bool _hasUniversityError;
+
+    [ObservableProperty]
     private bool _isBusy;
 
-    // Событие после успешного сохранения анкеты
     public event Action<Profile>? ProfileSaved;
 
     public ProfileViewModel(IProfileService profileService)
@@ -45,21 +76,6 @@ public partial class ProfileViewModel : ViewModelBase
         _profileService = profileService;
     }
 
-    // Флаг режима первичного заполнения после регистрации (true = мастер, false = редактирование)
-    public bool IsOnboardingMode
-    {
-        get => _isOnboardingMode;
-        set
-        {
-            if (SetProperty(ref _isOnboardingMode, value))
-            {
-                OnPropertyChanged(nameof(ScreenTitle));
-                OnPropertyChanged(nameof(SaveButtonText));
-            }
-        }
-    }
-
-    // Динамические подписи для UI в зависимости от режима
     public string ScreenTitle => IsOnboardingMode
         ? "Настройка профиля студента"
         : "Мой профиль";
@@ -68,117 +84,16 @@ public partial class ProfileViewModel : ViewModelBase
         ? "Завершить и перейти к поиску"
         : "Сохранить изменения";
 
-    // Основные поля анкеты
-    public string FullName
-    {
-        get => _fullName;
-        set
-        {
-            if (SetProperty(ref _fullName, value))
-                HasFullNameError = false;
-        }
-    }
+    public ObservableCollection<ProfileSubject> ProfileSubjects { get; } = [];
+    public ObservableCollection<AvailabilitySlot> AvailabilitySlots { get; } = [];
 
-    public string University
-    {
-        get => _university;
-        set
-        {
-            if (SetProperty(ref _university, value))
-                HasUniversityError = false;
-        }
-    }
+    public ObservableCollection<Subject> AvailableSubjects { get; } = [];
+    public ObservableCollection<StudyGoal> AvailableGoals { get; } = [];
 
-    public string Bio
-    {
-        get => _bio;
-        set => SetProperty(ref _bio, value);
-    }
+    partial void OnFullNameChanged(string value) => HasFullNameError = false;
 
-    public int TimeZoneOffset
-    {
-        get => _timeZoneOffset;
-        set => SetProperty(ref _timeZoneOffset, value);
-    }
+    partial void OnUniversityChanged(string value) => HasUniversityError = false;
 
-    // Коллекции выбранных дисциплин и свободных временных слотов студента
-    public ObservableCollection<ProfileSubject> ProfileSubjects { get; } = new();
-    public ObservableCollection<AvailabilitySlot> AvailabilitySlots { get; } = new();
-
-    // Справочники доступных предметов и целей (загружаются из IProfileService)
-    public ObservableCollection<Subject> AvailableSubjects { get; } = new();
-    public ObservableCollection<StudyGoal> AvailableGoals { get; } = new();
-
-    // Свойства для формы добавления новой дисциплины
-    public Subject? SelectedSubject
-    {
-        get => _selectedSubject;
-        set => SetProperty(ref _selectedSubject, value);
-    }
-
-    public StudyGoal? SelectedStudyGoal
-    {
-        get => _selectedStudyGoal;
-        set => SetProperty(ref _selectedStudyGoal, value);
-    }
-
-    public int SelectedLevel
-    {
-        get => _selectedLevel;
-        set => SetProperty(ref _selectedLevel, value);
-    }
-
-    // Свойства для формы добавления свободного слота
-    public byte SelectedDayOfWeek
-    {
-        get => _selectedDayOfWeek;
-        set => SetProperty(ref _selectedDayOfWeek, value);
-    }
-
-    public byte StartHour
-    {
-        get => _startHour;
-        set => SetProperty(ref _startHour, value);
-    }
-
-    public byte EndHour
-    {
-        get => _endHour;
-        set => SetProperty(ref _endHour, value);
-    }
-
-    // Сообщения об ошибках, статусе и флаги валидации UI
-    public string ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set => SetProperty(ref _statusMessage, value);
-    }
-
-    public bool HasFullNameError
-    {
-        get => _hasFullNameError;
-        set => SetProperty(ref _hasFullNameError, value);
-    }
-
-    public bool HasUniversityError
-    {
-        get => _hasUniversityError;
-        set => SetProperty(ref _hasUniversityError, value);
-    }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
-
-    // Загрузка справочников и существующего профиля пользователя по его UserId
     public async Task LoadProfileAsync(int userId, bool isOnboarding = false)
     {
         _userId = userId;
@@ -190,7 +105,6 @@ public partial class ProfileViewModel : ViewModelBase
         {
             IsBusy = true;
 
-            // 1. Загружаем справочники предметов и целей для выпадающих списков
             var subjects = await _profileService.GetSubjectAsync();
             AvailableSubjects.Clear();
             foreach (var subject in subjects)
@@ -205,7 +119,6 @@ public partial class ProfileViewModel : ViewModelBase
                 AvailableGoals.Add(goal);
             }
 
-            // 2. Загружаем сам профиль пользователя
             Profile? profile = await _profileService.GetProfileAsync(userId);
             if (profile == null)
             {
@@ -241,7 +154,6 @@ public partial class ProfileViewModel : ViewModelBase
         }
     }
 
-    // Команда добавления изучаемой дисциплины и цели обучения
     [RelayCommand]
     private void AddSubject()
     {
@@ -253,7 +165,6 @@ public partial class ProfileViewModel : ViewModelBase
             return;
         }
 
-        // Проверяем, чтобы один и тот же предмет с той же целью не дублировался
         bool alreadyExists = ProfileSubjects.Any(ps =>
             ps.SubjectId == SelectedSubject.Id && ps.GoalId == SelectedStudyGoal.Id);
 
@@ -274,7 +185,6 @@ public partial class ProfileViewModel : ViewModelBase
         });
     }
 
-    // Команда удаления дисциплины из списка
     [RelayCommand]
     private void RemoveSubject(ProfileSubject? item)
     {
@@ -284,19 +194,17 @@ public partial class ProfileViewModel : ViewModelBase
         }
     }
 
-    // Команда добавления свободного временного слота
     [RelayCommand]
     private void AddSlot()
     {
         ErrorMessage = string.Empty;
 
-        if (StartHour >= EndHour || EndHour > 24)
+        if (StartHour >= EndHour || EndHour > 23)
         {
-            ErrorMessage = "Время окончания должно быть больше времени начала.";
+            ErrorMessage = "Время окончания должно быть больше времени начала и не превышать 23:00.";
             return;
         }
 
-        // Проверка на пересечение с уже добавленными слотами в этот же день недели
         bool hasOverlap = AvailabilitySlots.Any(s =>
             s.DayOfWeek == SelectedDayOfWeek &&
             StartHour < s.EndHour &&
@@ -317,7 +225,6 @@ public partial class ProfileViewModel : ViewModelBase
         });
     }
 
-    // Команда удаления временного слота
     [RelayCommand]
     private void RemoveSlot(AvailabilitySlot? slot)
     {
@@ -327,7 +234,6 @@ public partial class ProfileViewModel : ViewModelBase
         }
     }
 
-    // Команда сохранения профиля через интерфейс IProfileService
     [RelayCommand]
     private async Task SaveProfileAsync()
     {
@@ -338,7 +244,6 @@ public partial class ProfileViewModel : ViewModelBase
         HasFullNameError = false;
         HasUniversityError = false;
 
-        // Проверка обязательных полей анкеты
         if (string.IsNullOrWhiteSpace(FullName))
         {
             HasFullNameError = true;
