@@ -15,6 +15,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using PeerUp.Models;
 using PeerUp.ViewModels;
+using System.IO;
 
 namespace PeerUp.Views;
 
@@ -106,6 +107,7 @@ public partial class ProfileView : UserControl
     private ProfileViewModel? _vm;
     private MainViewModel? _mainVm;
     private Bitmap? _avatarBitmap;
+    private string? _loadedAvatarPath;
     private bool _isSlotsTab;
     private bool _syncingTimeZone;
 
@@ -160,6 +162,7 @@ public partial class ProfileView : UserControl
             _vm.ProfileSubjects.CollectionChanged += OnVmCollectionChanged;
             _vm.AvailabilitySlots.CollectionChanged += OnVmCollectionChanged;
             _vm.AvailableGoals.CollectionChanged += OnVmCollectionChanged;
+            _loadedAvatarPath = null;
 
             SyncFromVm();
         }
@@ -260,7 +263,7 @@ public partial class ProfileView : UserControl
     }
 
     private static Control BuildCheckContent() =>
-        new Path
+        new Avalonia.Controls.Shapes.Path
         {
             Data = Geometry.Parse(CheckPathData),
             Stroke = Brushes.White,
@@ -350,6 +353,8 @@ public partial class ProfileView : UserControl
 
     private async void OnPickAvatarClick(object? sender, RoutedEventArgs e)
     {
+        if (_vm == null || _vm.IsBusy) return;
+
         var topLevel = TopLevel.GetTopLevel(this);
         if (topLevel?.StorageProvider == null) return;
 
@@ -364,19 +369,31 @@ public partial class ProfileView : UserControl
 
             if (files.Count == 0) return;
 
-            await using var stream = await files[0].OpenReadAsync();
-            var nextBitmap = new Bitmap(stream);
+            byte[] bytes;
+            await using (var stream = await files[0].OpenReadAsync())
+            using (var ms = new MemoryStream())
+            {
+                await stream.CopyToAsync(ms);
+                bytes = ms.ToArray();
+            }
 
-            _avatarBitmap?.Dispose();
-            _avatarBitmap = nextBitmap;
+            if (bytes.Length == 0) return;
+
+            using (var previewStream = new MemoryStream(bytes))
+            {
+                var nextBitmap = new Bitmap(previewStream);
+                _avatarBitmap?.Dispose();
+                _avatarBitmap = nextBitmap;
+            }
 
             AvatarImage.Source = _avatarBitmap;
             AvatarImage.IsVisible = true;
             AvatarInitialsText.IsVisible = false;
+
+            await _vm.UploadAvatarAsync(bytes, files[0].Name);
         }
         catch (Exception)
         {
-            // Игнорируем ошибку чтения неподдерживаемого файла
         }
     }
 
@@ -386,6 +403,25 @@ public partial class ProfileView : UserControl
 
         // 1. Инициалы
         AvatarInitialsText.Text = BuildInitials(_vm.FullName);
+        if (!string.Equals(_loadedAvatarPath, _vm.AvatarPath, StringComparison.Ordinal))
+        {
+            _loadedAvatarPath = _vm.AvatarPath;
+            var savedBitmap = AvatarHelper.LoadBitmap(_vm.AvatarPath);
+            if (savedBitmap != null)
+            {
+                AvatarImage.Source = savedBitmap;
+                AvatarImage.IsVisible = true;
+                AvatarInitialsText.IsVisible = false;
+                _avatarBitmap?.Dispose();
+                _avatarBitmap = null;
+            }
+            else if (_avatarBitmap == null)
+            {
+                AvatarImage.Source = null;
+                AvatarImage.IsVisible = false;
+                AvatarInitialsText.IsVisible = true;
+            }
+        }
 
         // 2. Часовой пояс
         var matchedTz = TimeZones.FirstOrDefault(t => t.Offset == _vm.TimeZoneOffset);

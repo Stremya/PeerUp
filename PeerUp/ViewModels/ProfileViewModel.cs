@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerUp.Interfaces;
 using PeerUp.Models;
+using System.IO;
 
 namespace PeerUp.ViewModels;
 
@@ -15,6 +16,14 @@ public partial class ProfileViewModel : ViewModelBase
 
     private int _profileId;
     private int _userId;
+
+    private byte[]? _pendingAvatarBytes;
+    private string? _pendingAvatarFileName;
+
+    [ObservableProperty]
+    private string? _avatarPath;
+
+    public event Action<string?>? AvatarChanged;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ScreenTitle))]
@@ -101,6 +110,10 @@ public partial class ProfileViewModel : ViewModelBase
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
 
+        _pendingAvatarBytes = null;
+        _pendingAvatarFileName = null;
+        AvatarPath = null;
+
         try
         {
             IsBusy = true;
@@ -131,6 +144,7 @@ public partial class ProfileViewModel : ViewModelBase
             University = profile.University;
             Bio = profile.Bio ?? string.Empty;
             TimeZoneOffset = profile.TimeZoneOffset;
+            AvatarPath = profile.AvatarPath;
 
             ProfileSubjects.Clear();
             foreach (var subject in profile.ProfileSubjects)
@@ -147,6 +161,51 @@ public partial class ProfileViewModel : ViewModelBase
         catch (Exception)
         {
             ErrorMessage = "Не удалось подключиться к базе данных. Проверьте соединение и повторите попытку.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+    public async Task<bool> UploadAvatarAsync(byte[] imageBytes, string originalFileName)
+    {
+        if (imageBytes == null || imageBytes.Length == 0)
+            return false;
+
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+
+        if (_profileId == 0)
+        {
+            _pendingAvatarBytes = imageBytes;
+            _pendingAvatarFileName = originalFileName;
+            StatusMessage = "Фото выбрано — сохранится вместе с профилем.";
+            return true;
+        }
+
+        try
+        {
+            IsBusy = true;
+            Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Avatars"));
+
+            using var ms = new MemoryStream(imageBytes);
+            bool ok = await _profileService.UpdateAvatarAsync(_userId, ms, originalFileName);
+            if (!ok)
+            {
+                ErrorMessage = "Не удалось сохранить аватарку.";
+                return false;
+            }
+
+            var refreshed = await _profileService.GetProfileAsync(_userId);
+            AvatarPath = refreshed?.AvatarPath;
+            AvatarChanged?.Invoke(AvatarPath);
+            StatusMessage = "Аватарка обновлена.";
+            return true;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Ошибка при сохранении аватарки.";
+            return false;
         }
         finally
         {
@@ -271,9 +330,29 @@ public partial class ProfileViewModel : ViewModelBase
                 Bio = string.IsNullOrWhiteSpace(Bio) ? null : Bio.Trim(),
                 TimeZoneOffset = TimeZoneOffset,
                 ProfileSubjects = ProfileSubjects.ToList(),
+                AvatarPath = AvatarPath,
                 AvailabilitySlots = AvailabilitySlots.ToList()
+
             };
             await _profileService.SaveProfileAsync(profile);
+            if (_profileId == 0)
+                _profileId = profile.Id;
+
+            if (_pendingAvatarBytes != null && !string.IsNullOrWhiteSpace(_pendingAvatarFileName))
+            {
+                Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Avatars"));
+                using var ms = new MemoryStream(_pendingAvatarBytes);
+                if (await _profileService.UpdateAvatarAsync(_userId, ms, _pendingAvatarFileName))
+                {
+                    var refreshed = await _profileService.GetProfileAsync(_userId);
+                    AvatarPath = refreshed?.AvatarPath;
+                    profile.AvatarPath = AvatarPath;
+                    AvatarChanged?.Invoke(AvatarPath);
+                }
+
+                _pendingAvatarBytes = null;
+                _pendingAvatarFileName = null;
+            }
             StatusMessage = "Профиль успешно сохранён.";
             ProfileSaved?.Invoke(profile);
         }

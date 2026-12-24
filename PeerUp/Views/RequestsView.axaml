@@ -117,13 +117,19 @@
                                                 Margin="0,0,16,0"
                                                 VerticalAlignment="Center"
                                                 CornerRadius="999"
+                                                ClipToBounds="True"
                                                 Background="{Binding Converter={x:Static views:RequestsView.IncomingAvatarBrushConverter}}">
-											<TextBlock Text="{Binding CompanionInitials}"
-                                                       FontSize="14"
-                                                       FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
+											<Grid>
+												<TextBlock Text="{Binding CompanionInitials}"
+                                                           FontSize="14"
+                                                           FontWeight="Bold"
+                                                           Foreground="#FFFFFF"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+												<Image Source="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                       Stretch="UniformToFill" />
+											</Grid>
 										</Border>
 
 										<StackPanel Grid.Column="1"
@@ -339,13 +345,19 @@
                                                 Margin="0,0,16,0"
                                                 VerticalAlignment="Center"
                                                 CornerRadius="999"
+                                                ClipToBounds="True"
                                                 Background="{Binding Converter={x:Static views:RequestsView.OutgoingAvatarBrushConverter}}">
-											<TextBlock Text="{Binding CompanionInitials}"
-                                                       FontSize="14"
-                                                       FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
+											<Grid>
+												<TextBlock Text="{Binding CompanionInitials}"
+                                                           FontSize="14"
+                                                           FontWeight="Bold"
+                                                           Foreground="#FFFFFF"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+												<Image Source="{Binding CompanionAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                       Stretch="UniformToFill" />
+											</Grid>
 										</Border>
 
 										<StackPanel Grid.Column="1"

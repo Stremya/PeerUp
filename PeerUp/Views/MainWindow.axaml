@@ -203,13 +203,19 @@
 						<StackPanel Orientation="Horizontal" Spacing="9">
 							<Grid Width="30" Height="30">
 								<Border Background="{Binding CurrentUserRole, Converter={x:Static views:MainWindow.RoleAvatarBrushConverter}}"
-                                        CornerRadius="999">
-									<TextBlock Text="{Binding CurrentUserInitials}"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="#FFFFFF"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
+                                        CornerRadius="999"
+                                        ClipToBounds="True">
+									<Grid>
+										<TextBlock Text="{Binding CurrentUserInitials}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding CurrentUserAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+										<Image Source="{Binding CurrentUserAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                               Stretch="UniformToFill" />
+									</Grid>
 								</Border>
 								<Border Width="9"
                                         Height="9"
@@ -249,13 +255,19 @@
 										<Border Width="34"
                                                 Height="34"
                                                 CornerRadius="999"
+                                                ClipToBounds="True"
                                                 Background="{Binding CurrentUserRole, Converter={x:Static views:MainWindow.RoleAvatarBrushConverter}}">
-											<TextBlock Text="{Binding CurrentUserInitials}"
-                                                       FontSize="12"
-                                                       FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
+											<Grid>
+												<TextBlock Text="{Binding CurrentUserInitials}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           Foreground="#FFFFFF"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding CurrentUserAvatarPath, Converter={x:Static views:AvatarHelper.NoAvatarConverter}}" />
+												<Image Source="{Binding CurrentUserAvatarPath, Converter={x:Static views:AvatarHelper.PathToBitmapConverter}}"
+                                                       Stretch="UniformToFill" />
+											</Grid>
 										</Border>
 										<StackPanel VerticalAlignment="Center" Spacing="1">
 											<TextBlock Text="{Binding CurrentUserFullName}"
