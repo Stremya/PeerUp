@@ -128,10 +128,7 @@ namespace PeerUp.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("ChatMessages", t =>
-                        {
-                            t.HasCheckConstraint("CK_ChatMessages_ContentNotEmpty", "[Content] <> ''");
-                        });
+                    b.ToTable("ChatMessages");
                 });
 
             modelBuilder.Entity("PeerUp.Models.Complaint", b =>

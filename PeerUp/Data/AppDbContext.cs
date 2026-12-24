@@ -161,8 +161,6 @@ namespace PeerUp.Data
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(m => m.SendAt).HasDefaultValueSql("GETDATE()");
-
-                entity.ToTable(t => t.HasCheckConstraint("CK_ChatMessages_ContentNotEmpty", "[Content] <> ''"));
             });
 
             // Настройка таблицы Complaints
