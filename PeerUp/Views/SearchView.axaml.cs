@@ -371,6 +371,7 @@ public partial class SearchView : UserControl
 
         AdminRoleBadge.IsVisible = isAdmin;
         ModerRoleBadge.IsVisible = isModer;
+        CandidateReportBtn.IsVisible = !isModer;
 
         HomeRequestsCard.IsVisible = !isAdmin && !isModer;
         HomeAdminCard.IsVisible = isAdmin;
@@ -399,7 +400,8 @@ public partial class SearchView : UserControl
 
     private void OnOpenReportModalClick(object? sender, RoutedEventArgs e)
     {
-        if (_searchVm?.SelectedCandidate == null) return;
+        if (_searchVm?.SelectedCandidate == null || _mainVm?.CurrentUserRole == UserRole.Moder)
+            return;
 
         ReportTargetNameRun.Text = GetCandidateDisplayName(_searchVm.SelectedCandidate.Candidate);
         ReportCommentBox.Text = string.Empty;

@@ -1,10 +1,17 @@
-﻿using System;
-using System.ComponentModel;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PeerUp.Data;
 using PeerUp.Models;
+using PeerUp.Services;
 using PeerUp.ViewModels;
+using System;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace PeerUp.Views;
 
@@ -73,6 +80,7 @@ public partial class ModeratorView : UserControl
         });
 
     private ModeratorViewModel? _vm;
+    private bool _isUnblocking;
 
     public ModeratorView()
     {
@@ -113,6 +121,88 @@ public partial class ModeratorView : UserControl
             _vm.RejectComplaintCommand.NotifyCanExecuteChanged();
             _vm.ResolveComplaintCommand.NotifyCanExecuteChanged();
             _vm.BanUserCommand.NotifyCanExecuteChanged();
+        }
+
+        if (e.PropertyName == nameof(ModeratorViewModel.IsProfileModalOpen) && _vm.IsProfileModalOpen)
+            _ = RefreshBlockedStatusAsync();
+    }
+
+    private async Task RefreshBlockedStatusAsync()
+    {
+        ProfileBlockedBadge.IsVisible = false;
+        UnblockUserBtn.IsVisible = false;
+        ProfileActionStatusText.Text = string.Empty;
+
+        var complaint = _vm?.SelectedComplaint;
+        if (complaint == null || App.Provider == null)
+            return;
+
+        int userId = complaint.ReportedUserId;
+        try
+        {
+            using var scope = App.Provider.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            bool isBlocked = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.IsBlocked)
+                .FirstOrDefaultAsync();
+
+            if (_vm?.SelectedComplaint?.ReportedUserId != userId || !_vm.IsProfileModalOpen)
+                return;
+
+            ProfileBlockedBadge.IsVisible = isBlocked;
+            UnblockUserBtn.IsVisible = isBlocked && !_vm.IsSelfReport;
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    private async void OnUnblockUserClick(object? sender, RoutedEventArgs e)
+    {
+        if (_isUnblocking || _vm?.SelectedComplaint == null || _vm.IsSelfReport || App.Provider == null)
+            return;
+
+        int userId = _vm.SelectedComplaint.ReportedUserId;
+        _isUnblocking = true;
+        UnblockUserBtn.IsEnabled = false;
+        ProfileActionStatusText.Text = string.Empty;
+
+        try
+        {
+            using var scope = App.Provider.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var logger = scope.ServiceProvider.GetService<FileLogger>();
+
+            var user = await db.Users.FindAsync(userId);
+            if (user == null)
+            {
+                ProfileActionStatusText.Text = "Пользователь не найден.";
+                return;
+            }
+
+            user.IsBlocked = false;
+            await db.SaveChangesAsync();
+
+            if (_vm.SelectedComplaint.ReportedUser != null)
+                _vm.SelectedComplaint.ReportedUser.IsBlocked = false;
+
+            logger?.Log($"[Mod] Пользователь {user.Id} разблокирован модератором");
+
+            ProfileBlockedBadge.IsVisible = false;
+            UnblockUserBtn.IsVisible = false;
+            ProfileActionStatusText.Text = "Пользователь разблокирован";
+            _vm.StatusMessage = "Пользователь разблокирован.";
+        }
+        catch (Exception)
+        {
+            ProfileActionStatusText.Text = "Не удалось разблокировать.";
+        }
+        finally
+        {
+            UnblockUserBtn.IsEnabled = true;
+            _isUnblocking = false;
         }
     }
 
