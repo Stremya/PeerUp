@@ -9,7 +9,6 @@
              Background="{DynamicResource BgPrimaryBrush}">
 
 	<UserControl.Styles>
-		<!-- Переключатель Анкета / Расписание слотов -->
 		<Style Selector="Button.seg-btn">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -37,7 +36,6 @@
 			<Setter Property="Padding" Value="14,0" />
 		</Style>
 
-		<!-- Карточки выбора «Основная цель обучения» -->
 		<Style Selector="ListBox.goal-list">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="BorderThickness" Value="0" />
@@ -71,7 +69,6 @@
 			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
 		</Style>
 
-		<!-- Ячейки интерактивного календаря слотов -->
 		<Style Selector="Button.slot-cell">
 			<Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
@@ -116,9 +113,7 @@
                     Margin="36,24,36,40"
                     Spacing="20">
 
-			<!-- ШАПКА: МОЙ ПРОФИЛЬ + ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК + ВЫЙТИ ИЗ АККАУНТА -->
 			<Grid ColumnDefinitions="Auto,*,Auto">
-
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
 					<TextBlock Text="{Binding ScreenTitle}"
                                FontSize="24"
@@ -126,7 +121,6 @@
                                Foreground="{DynamicResource TextPrimaryBrush}"
                                VerticalAlignment="Center" />
 
-					<!-- Сегментированный переключатель вкладок (Анкета / Расписание слотов) -->
 					<Border Background="{DynamicResource BgSurfaceBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                             BorderThickness="1"
@@ -146,7 +140,6 @@
 					</Border>
 				</StackPanel>
 
-				<!-- Правая часть: бейдж онбординга и кнопка выхода -->
 				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 					<Border Background="#246366F1"
                             BorderBrush="#556366F1"
@@ -187,10 +180,8 @@
 				</StackPanel>
 			</Grid>
 
-			<!-- Индикатор загрузки -->
 			<ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
 
-			<!-- Ошибка -->
 			<Border Background="#1FEF4444"
                     BorderBrush="#66EF4444"
                     BorderThickness="1"
@@ -204,7 +195,6 @@
                            TextWrapping="Wrap" />
 			</Border>
 
-			<!-- Успешное сохранение -->
 			<Border Background="#1F10B981"
                     BorderBrush="#5510B981"
                     BorderThickness="1"
@@ -218,9 +208,6 @@
                            TextWrapping="Wrap" />
 			</Border>
 
-			
-			<!-- ВКЛАДКА 1: АНКЕТА -->
-			
 			<Border x:Name="FormTabPanel"
                     Background="{DynamicResource BgSurfaceBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -228,11 +215,7 @@
                     CornerRadius="16"
                     Padding="28">
 				<StackPanel Spacing="22">
-
-					<!-- Верхняя строка карточки: аватар + имя/почта + бейдж заполненности -->
 					<Grid ColumnDefinitions="Auto,*,Auto">
-
-						<!-- Кликабельная аватарка (инициалы или локальное фото) -->
 						<Button Grid.Column="0"
                                 Click="OnPickAvatarClick"
                                 ToolTip.Tip="Нажмите, чтобы загрузить фото профиля"
@@ -285,7 +268,6 @@
 
 					<Border Height="1" Background="{DynamicResource BorderSoftBrush}" />
 
-					<!-- 3 колонки: Имя / Учебное заведение / Часовой пояс -->
 					<Grid ColumnDefinitions="*,16,*,16,*">
 						<StackPanel Grid.Column="0" Spacing="6">
 							<TextBlock Text="Имя"
@@ -314,7 +296,7 @@
                                              BorderBrush="{DynamicResource BorderDefaultBrush}"
                                              BorderThickness="1"
                                              CornerRadius="8"
-                                             Foreground="{DynamicResource TextPrimaryBrush}"                                         
+                                             Foreground="{DynamicResource TextPrimaryBrush}"
                                              IsEnabled="{Binding !IsBusy}" />
 						</StackPanel>
 
@@ -324,7 +306,7 @@
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TextMutedBrush}" />
 							<ComboBox x:Name="TimeZoneComboBox"
-                                      Classes="input"
+                                      Classes="input glass-combo"
                                       SelectionChanged="OnTimeZoneSelectionChanged"
                                       HorizontalAlignment="Stretch"
                                       Height="42"
@@ -332,14 +314,12 @@
 						</StackPanel>
 					</Grid>
 
-					<!-- Изучаемые дисциплины и уровень (1–5) -->
 					<StackPanel Spacing="10">
 						<TextBlock Text="Изучаемые дисциплины и уровень (1–5)"
                                    FontSize="12"
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource TextMutedBrush}" />
 
-						<!-- Теги дисциплин + кнопка «+ Добавить предмет» -->
 						<WrapPanel Orientation="Horizontal">
 							<ItemsControl ItemsSource="{Binding ProfileSubjects}">
 								<ItemsControl.ItemsPanel>
@@ -362,7 +342,6 @@
                                                            Foreground="{DynamicResource TextPrimaryBrush}"
                                                            VerticalAlignment="Center" />
 
-												<!-- 5 точек уровня как на макете Figma -->
 												<StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
 													<Border Width="5" Height="5" CornerRadius="999"
                                                             Background="{DynamicResource AccentIndigoBrush}"
@@ -427,7 +406,6 @@
                                     FontWeight="Medium" />
 						</WrapPanel>
 
-						<!-- Раскрываемая форма добавления предмета -->
 						<Border x:Name="AddSubjectPanel"
                                 IsVisible="False"
                                 Background="{DynamicResource BgPrimaryBrush}"
@@ -442,7 +420,7 @@
                                                    FontSize="11"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextMutedBrush}" />
-										<ComboBox Classes="input"
+										<ComboBox Classes="input glass-combo"
                                                   ItemsSource="{Binding AvailableSubjects}"
                                                   SelectedItem="{Binding SelectedSubject}"
                                                   PlaceholderText="Выберите предмет"
@@ -495,7 +473,6 @@
 						</Border>
 					</StackPanel>
 
-					<!-- Основная цель обучения -->
 					<StackPanel Spacing="8">
 						<TextBlock Text="Основная цель обучения"
                                    FontSize="12"
@@ -522,7 +499,6 @@
 						</ListBox>
 					</StackPanel>
 
-					<!-- О себе -->
 					<StackPanel Spacing="8">
 						<TextBlock Text="О себе"
                                    FontSize="12"
@@ -543,7 +519,6 @@
                                  IsEnabled="{Binding !IsBusy}" />
 					</StackPanel>
 
-					<!-- Кнопка сохранения -->
 					<Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
 						<Button Grid.Column="1"
                                 Content="{Binding SaveButtonText}"
@@ -558,13 +533,9 @@
                                 FontSize="14"
                                 FontWeight="SemiBold" />
 					</Grid>
-
 				</StackPanel>
 			</Border>
 
-			
-			<!-- ВКЛАДКА 2: РАСПИСАНИЕ СЛОТОВ  -->
-			
 			<Border x:Name="SlotsTabPanel"
                     IsVisible="False"
                     Background="{DynamicResource BgSurfaceBrush}"
@@ -573,8 +544,6 @@
                     CornerRadius="16"
                     Padding="28">
 				<StackPanel Spacing="22">
-
-					<!-- Шапка сетки -->
 					<Grid ColumnDefinitions="*,Auto">
 						<StackPanel Grid.Column="0" Spacing="4">
 							<TextBlock Text="Свободные слоты расписания"
@@ -602,12 +571,10 @@
 						</Border>
 					</Grid>
 
-					<!-- Интерактивная сетка 7 дней x 6 интервалов -->
 					<Grid x:Name="ScheduleGrid" />
 
 					<Border Height="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,8,0,0" />
 
-					<!-- Легенда + кнопки действий -->
 					<Grid ColumnDefinitions="*,Auto">
 						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
 							<StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
@@ -657,10 +624,8 @@
                                     FontWeight="SemiBold" />
 						</StackPanel>
 					</Grid>
-
 				</StackPanel>
 			</Border>
-
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

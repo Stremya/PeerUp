@@ -394,6 +394,7 @@ public partial class ProfileView : UserControl
         }
         catch (Exception)
         {
+            // Повреждённый или неподдерживаемый файл не должен ронять окно.
         }
     }
 
@@ -401,7 +402,6 @@ public partial class ProfileView : UserControl
     {
         if (_vm == null) return;
 
-        // 1. Инициалы
         AvatarInitialsText.Text = BuildInitials(_vm.FullName);
         if (!string.Equals(_loadedAvatarPath, _vm.AvatarPath, StringComparison.Ordinal))
         {
@@ -423,17 +423,16 @@ public partial class ProfileView : UserControl
             }
         }
 
-        // 2. Часовой пояс
         var matchedTz = TimeZones.FirstOrDefault(t => t.Offset == _vm.TimeZoneOffset);
         string tzShort = _vm.TimeZoneOffset >= 0 ? $"UTC+{_vm.TimeZoneOffset}" : $"UTC{_vm.TimeZoneOffset}";
 
+        // Не перезаписываем TimeZoneOffset во ViewModel при программной синхронизации.
         _syncingTimeZone = true;
         TimeZoneComboBox.SelectedItem = matchedTz;
         _syncingTimeZone = false;
 
         SlotsSubtitleText.Text = $"Нажимайте на ячейки, чтобы отметить удобное время для занятий ({tzShort})";
 
-        // 3. Автовыбор первой цели, если ничего не выбрано (для удобного добавления предметов)
         if (_vm.SelectedStudyGoal == null && _vm.AvailableGoals.Count > 0)
         {
             var firstProfileGoalId = _vm.ProfileSubjects.FirstOrDefault()?.GoalId;
@@ -441,7 +440,6 @@ public partial class ProfileView : UserControl
                                     ?? _vm.AvailableGoals[0];
         }
 
-        // 4. Процент заполненности анкеты
         int score = 0;
         if (!string.IsNullOrWhiteSpace(_vm.FullName)) score += 20;
         if (!string.IsNullOrWhiteSpace(_vm.University)) score += 20;
@@ -451,7 +449,6 @@ public partial class ProfileView : UserControl
 
         CompletenessBadgeText.Text = $"Заполнено на {score}%";
 
-        // 5. Счётчик слотов и подсветка сетки
         int slotsCount = _vm.AvailabilitySlots.Count;
         TabSlotsButton.Content = $"Расписание слотов ({slotsCount})";
         SlotsCounterBadge.Text = $"Выбрано: {slotsCount} {GetSlotsWord(slotsCount)}";

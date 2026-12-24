@@ -310,37 +310,37 @@
                                    LineHeight="22" />
 
 						<Border x:Name="HeroCtaContainer"
-			Classes="home-enter"
-			HorizontalAlignment="Center"
-			Margin="0,6,0,0">
+                                Classes="home-enter"
+                                HorizontalAlignment="Center"
+                                Margin="0,6,0,0">
 							<Button Click="OnOpenSearchCatalogClick"
-									Height="48"
-									MinWidth="260"
-									Padding="28,0"
-									CornerRadius="12"
-									HorizontalContentAlignment="Center"
-									VerticalContentAlignment="Center"
-									Background="{DynamicResource AccentIndigoBrush}"
-									Foreground="#FFFFFF"
-									FontSize="15"
-									FontWeight="SemiBold">
+                                    Height="48"
+                                    MinWidth="260"
+                                    Padding="28,0"
+                                    CornerRadius="12"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Background="{DynamicResource AccentIndigoBrush}"
+                                    Foreground="#FFFFFF"
+                                    FontSize="15"
+                                    FontWeight="SemiBold">
 								<StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
 									<Viewbox Width="18" Height="18" VerticalAlignment="Center">
 										<Canvas Width="24" Height="24">
 											<Path Data="M11,4.5 A6.5,6.5 0 1,0 11,17.5 A6.5,6.5 0 1,0 11,4.5 Z M15.6,15.6 L20,20"
-												  Stroke="#FFFFFF"
-												  StrokeThickness="2.1"
-												  StrokeLineCap="Round" />
+                                                  Stroke="#FFFFFF"
+                                                  StrokeThickness="2.1"
+                                                  StrokeLineCap="Round" />
 										</Canvas>
 									</Viewbox>
 									<TextBlock Text="Поиск напарников" VerticalAlignment="Center" />
 									<Viewbox Width="18" Height="18" VerticalAlignment="Center">
 										<Canvas Width="24" Height="24">
 											<Path Data="M5,12 H19 M13,6 L19,12 L13,18"
-												  Stroke="#FFFFFF"
-												  StrokeThickness="2.1"
-												  StrokeLineCap="Round"
-												  StrokeJoin="Round" />
+                                                  Stroke="#FFFFFF"
+                                                  StrokeThickness="2.1"
+                                                  StrokeLineCap="Round"
+                                                  StrokeJoin="Round" />
 										</Canvas>
 									</Viewbox>
 								</StackPanel>
@@ -419,51 +419,51 @@
 
 								<Grid ColumnDefinitions="Auto,*">
 									<Border Grid.Column="0"
-											Width="44"
-											Height="44"
-											Margin="0,0,14,0"
-											VerticalAlignment="Center"
-											CornerRadius="999"
-											Background="{DynamicResource AccentIndigoBrush}">
+                                            Width="44"
+                                            Height="44"
+                                            Margin="0,0,14,0"
+                                            VerticalAlignment="Center"
+                                            CornerRadius="999"
+                                            Background="{DynamicResource AccentIndigoBrush}">
 										<Viewbox Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
 											<Canvas Width="24" Height="24">
 												<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
-													  Fill="#FFFFFF" />
+                                                      Fill="#FFFFFF" />
 											</Canvas>
 										</Viewbox>
 									</Border>
 
 									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
 										<TextBlock Text="Созвоны и диалоги с напарниками"
-												   FontSize="15"
-												   FontWeight="Bold"
-												   Foreground="{DynamicResource TextPrimaryBrush}"
-												   TextWrapping="Wrap" />
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextWrapping="Wrap" />
 										<TextBlock x:Name="HomeChatSubtitleText"
-												   Text="Обсуждайте задачи и запускайте видеозвонки прямо в чате"
-												   FontSize="12"
-												   Foreground="{DynamicResource TextMutedBrush}"
-												   TextWrapping="Wrap" />
+                                                   Text="Обсуждайте задачи и запускайте видеозвонки прямо в чате"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextWrapping="Wrap" />
 									</StackPanel>
 								</Grid>
 
 								<Grid ColumnDefinitions="*,12,*">
 									<Button Grid.Column="0"
-											Click="OnOpenChatClick"
-											Height="42"
-											HorizontalAlignment="Stretch"
-											HorizontalContentAlignment="Center"
-											VerticalContentAlignment="Center"
-											CornerRadius="10"
-											Background="{DynamicResource AccentIndigoBrush}"
-											Foreground="#FFFFFF"
-											FontSize="13"
-											FontWeight="SemiBold">
+                                            Click="OnOpenChatClick"
+                                            Height="42"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource AccentIndigoBrush}"
+                                            Foreground="#FFFFFF"
+                                            FontSize="13"
+                                            FontWeight="SemiBold">
 										<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 											<Viewbox Width="18" Height="18" VerticalAlignment="Center">
 												<Canvas Width="24" Height="24">
 													<Path Data="M17,10.5 V7 C17,6.45 16.55,6 16,6 H4 C3.45,6 3,6.45 3,7 V17 C3,17.55 3.45,18 4,18 H16 C16.55,18 17,17.55 17,17 V13.5 L21,17.5 V6.5 L17,10.5 Z"
-														  Fill="#FFFFFF" />
+                                                          Fill="#FFFFFF" />
 												</Canvas>
 											</Viewbox>
 											<TextBlock Text="Подключиться" VerticalAlignment="Center" />
@@ -471,23 +471,23 @@
 									</Button>
 
 									<Button Grid.Column="2"
-											Click="OnOpenChatClick"
-											Height="42"
-											HorizontalAlignment="Stretch"
-											HorizontalContentAlignment="Center"
-											VerticalContentAlignment="Center"
-											CornerRadius="10"
-											Background="Transparent"
-											BorderBrush="{DynamicResource BorderDefaultBrush}"
-											BorderThickness="1"
-											Foreground="{DynamicResource TextPrimaryBrush}"
-											FontSize="13"
-											FontWeight="Medium">
+                                            Click="OnOpenChatClick"
+                                            Height="42"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"
+                                            CornerRadius="10"
+                                            Background="Transparent"
+                                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                            FontSize="13"
+                                            FontWeight="Medium">
 										<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 											<Viewbox Width="16" Height="16" VerticalAlignment="Center">
 												<Canvas Width="24" Height="24">
 													<Path Data="M20,2 H4 C2.9,2 2,2.9 2,4 V22 L6,18 H20 C21.1,18 22,17.1 22,16 V4 C22,2.9 21.1,2 20,2 Z"
-														  Fill="{DynamicResource TextSecondaryBrush}" />
+                                                          Fill="{DynamicResource TextSecondaryBrush}" />
 												</Canvas>
 											</Viewbox>
 											<TextBlock Text="Перейти в чат" VerticalAlignment="Center" />
@@ -605,10 +605,10 @@
 										<Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
 											<Canvas Width="24" Height="24">
 												<Path Data="M4,6 C4,4.34 7.58,3 12,3 C16.42,3 20,4.34 20,6 C20,7.66 16.42,9 12,9 C7.58,9 4,7.66 4,6 Z M4,6 V18 C4,19.66 7.58,21 12,21 C16.42,21 20,19.66 20,18 V6 M4,12 C4,13.66 7.58,15 12,15 C16.42,15 20,13.66 20,12"
-													  Stroke="{DynamicResource DangerRedBrush}"
-													  StrokeThickness="1.9"
-													  StrokeLineCap="Round"
-													  StrokeJoin="Round" />
+                                                      Stroke="{DynamicResource DangerRedBrush}"
+                                                      StrokeThickness="1.9"
+                                                      StrokeLineCap="Round"
+                                                      StrokeJoin="Round" />
 											</Canvas>
 										</Viewbox>
 									</Border>
@@ -685,9 +685,9 @@
 										<Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
 											<Canvas Width="24" Height="24">
 												<Path Data="M12,2 L4,5 V11 C4,16.55 7.84,21.74 12,23 C16.16,21.74 20,16.55 20,11 V5 L12,2 Z"
-													  Stroke="{DynamicResource WarningAmberBrush}"
-													  StrokeThickness="1.9"
-													  StrokeJoin="Round" />
+                                                      Stroke="{DynamicResource WarningAmberBrush}"
+                                                      StrokeThickness="1.9"
+                                                      StrokeJoin="Round" />
 											</Canvas>
 										</Viewbox>
 									</Border>
@@ -779,12 +779,12 @@
                                 Spacing="10"
                                 VerticalAlignment="Center">
 
-						<ComboBox Classes="input"
-                                  Width="195"
-                                  Height="38"
-                                  PlaceholderText="Предмет: Все"
+						<ComboBox Classes="input glass-combo"
                                   ItemsSource="{Binding Subjects}"
-                                  SelectedItem="{Binding SelectedSubject}">
+                                  SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
+                                  PlaceholderText="Предмет: Все"
+                                  MinWidth="185"
+                                  Height="38">
 							<ComboBox.ItemTemplate>
 								<DataTemplate x:DataType="models:Subject">
 									<TextBlock Text="{Binding Name}" />
@@ -792,12 +792,12 @@
 							</ComboBox.ItemTemplate>
 						</ComboBox>
 
-						<ComboBox Classes="input"
-                                  Width="215"
-                                  Height="38"
-                                  PlaceholderText="Цель: Любая"
+						<ComboBox Classes="input glass-combo"
                                   ItemsSource="{Binding Goals}"
-                                  SelectedItem="{Binding SelectedGoal}">
+                                  SelectedItem="{Binding SelectedGoal, Mode=TwoWay}"
+                                  PlaceholderText="Цель: Любая"
+                                  MinWidth="205"
+                                  Height="38">
 							<ComboBox.ItemTemplate>
 								<DataTemplate x:DataType="models:StudyGoal">
 									<TextBlock Text="{Binding Title}" />
@@ -845,12 +845,12 @@
 					</TextBox>
 
 					<ComboBox Grid.Column="2"
-                              Classes="input"
-                              Height="38"
-                              HorizontalAlignment="Stretch"
-                              PlaceholderText="Все слоты"
+                              Classes="input glass-combo"
                               ItemsSource="{Binding ScheduleFilters}"
-                              SelectedItem="{Binding SelectedScheduleFilter}" />
+                              SelectedItem="{Binding SelectedScheduleFilter, Mode=TwoWay}"
+                              PlaceholderText="Все слоты"
+                              HorizontalAlignment="Stretch"
+                              Height="38" />
 
 					<Button Grid.Column="4"
                             Command="{Binding ApplyFiltersCommand}"

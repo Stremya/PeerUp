@@ -37,6 +37,15 @@
 						<GradientStop Offset="1" Color="#008B5CF6" />
 					</RadialGradientBrush>
 
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#1E293B" />
+						<GradientStop Offset="1" Color="#141C2E" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#475569" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#1FFFFFFF" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#386366F1" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#4D6366F1" />
+
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
 					<SolidColorBrush x:Key="BorderHoverBrush" Color="#475569" />
@@ -77,6 +86,15 @@
 						<GradientStop Offset="0.5" Color="#108B5CF6" />
 						<GradientStop Offset="1" Color="#008B5CF6" />
 					</RadialGradientBrush>
+
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#1E293B" />
+						<GradientStop Offset="1" Color="#141C2E" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#475569" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#1FFFFFFF" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#386366F1" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#4D6366F1" />
 
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#334155" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#283548" />
@@ -119,6 +137,15 @@
 						<GradientStop Offset="1" Color="#000EA5E9" />
 					</RadialGradientBrush>
 
+					<LinearGradientBrush x:Key="ComboPopupBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+						<GradientStop Offset="0" Color="#FFFFFF" />
+						<GradientStop Offset="1" Color="#F8FAFC" />
+					</LinearGradientBrush>
+					<SolidColorBrush x:Key="ComboPopupBorderBrush" Color="#CBD5E1" />
+					<SolidColorBrush x:Key="ComboItemHoverBrush" Color="#144F46E5" />
+					<SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#244F46E5" />
+					<SolidColorBrush x:Key="ComboItemSelectedHoverBrush" Color="#334F46E5" />
+
 					<SolidColorBrush x:Key="BorderDefaultBrush" Color="#CBD5E1" />
 					<SolidColorBrush x:Key="BorderSoftBrush" Color="#E2E8F0" />
 					<SolidColorBrush x:Key="BorderHoverBrush" Color="#94A3B8" />
@@ -142,5 +169,37 @@
 	<Application.Styles>
 		<FluentTheme />
 		<StyleInclude Source="avares://PeerUp/Assets/Styles/AppTheme.axaml" />
+
+		<Style Selector="ComboBox.glass-combo /template/ Border#PopupBorder">
+			<Setter Property="Background" Value="{DynamicResource ComboPopupBgBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ComboPopupBorderBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="6" />
+			<Setter Property="ClipToBounds" Value="True" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem">
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Margin" Value="0,1" />
+			<Setter Property="Padding" Value="12,8" />
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemHoverBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemSelectedBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
+		<Style Selector="ComboBox.glass-combo ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource ComboItemSelectedHoverBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+			<Setter Property="CornerRadius" Value="8" />
+		</Style>
 	</Application.Styles>
 </Application>
