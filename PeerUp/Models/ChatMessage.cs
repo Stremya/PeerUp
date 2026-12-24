@@ -11,6 +11,7 @@ namespace PeerUp.Models
         public string Content { get; set; } = string.Empty; // текст сообщения
         public DateTime SendAt { get; set; } // когда отправлено
         public bool IsRead { get; set; } // прочитано ли
+        public string? ImagePath { get; set; } // Путь к файлу на сервере/клиенте
 
         public BuddyRequest? Request { get; set; } 
     }

@@ -1,5 +1,6 @@
 ﻿using PeerUp.Models;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace PeerUp.Interfaces
@@ -14,5 +15,8 @@ namespace PeerUp.Interfaces
 
         // Пометить прочитанными все входящие сообщения диалога для указанного читателя
         Task MarkAsReadAsync(int requestId, int readerId);
+
+        // метод для картинок
+        Task SendImageAsync(int requestId, int senderId, Stream imageStream, string fileName);
     }
 }
